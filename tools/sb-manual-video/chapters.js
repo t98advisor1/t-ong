@@ -95,9 +95,9 @@ module.exports = [
   },
   {
     id: 'c03-shapes',
-    title: '도형 · 텍스트 · 꾹 눌러 도형',
+    title: '도형 · 텍스트 · 포스트잇',
     async run(page, d) {
-      await d.titleCard('3장', '도형 · 텍스트 · 꾹 눌러 도형', 'R 사각형 · C 원 · L 직선 · T 텍스트', '3장. 도형과 텍스트, 그리고 꾹 눌러 도형 만들기입니다.');
+      await d.titleCard('3장', '도형 · 텍스트 · 포스트잇', 'R 사각형 · C 원 · L 직선 · T 텍스트 · N 포스트잇', '3장. 도형과 텍스트, 꾹 눌러 도형, 그리고 포스트잇 메모입니다.');
       await d.say('<b>도형</b> 메뉴에 직선 · 사각형 · 원 · 채움사각 · 텍스트', '도형 메뉴에는 직선, 사각형, 원, 텍스트가 있습니다.');
       await d.click('#sbMoreToolsBtn', 1100);
       await d.click('#sbMoreToolsMenu [data-sb-tool="rect"]', 400);
@@ -125,6 +125,27 @@ module.exports = [
       await holdStroke(page, d, wob(poly(sv), 3));
       await d.say('멈추지 않고 떼면 손글씨 그대로 남습니다', '멈추지 않고 바로 떼면 손글씨 그대로 남습니다.');
       await d.stroke(shapes.wave(420, 660, 240, 20));
+      await d.wait(500);
+      await d.say('<b>N</b> 포스트잇 메모 — 끌어서 크기를 정해 붙입니다', '엔 키는 포스트잇 메모입니다. 끌어서 크기를 정해 붙입니다.');
+      await d.press('n', 'N  포스트잇');
+      await d.drag(260, 110, 1040, 600);
+      await d.say('메모 안에 쓴 것은 <b>메모에만</b> — 흐름도를 그려 봅니다', '메모 안에 쓴 필기는 메모에만 남습니다. 화살표로 흐름을 그려 봅니다.');
+      await d.setSize(8);
+      await d.press('t', 'T  텍스트');
+      await d.tapAt(300, 260, 300); await page.keyboard.type('출결 기록', { delay: 70 }); await page.keyboard.press('Enter');
+      await d.tapAt(560, 260, 300); await page.keyboard.type('구글 시트', { delay: 70 }); await page.keyboard.press('Enter');
+      await d.tapAt(820, 260, 300); await page.keyboard.type('가정통신', { delay: 70 }); await page.keyboard.press('Enter');
+      await d.setSize(4);
+      await d.press('Shift+L', 'Shift+L  화살표');
+      await d.drag(450, 250, 545, 250);
+      await d.drag(710, 250, 805, 250);
+      await d.press('p', 'P  펜');
+      await d.stroke(shapes.wave(320, 420, 600, 16));
+      await d.say('윗줄을 끌면 이동 · 모서리로 크기 · <b>–</b> 접기', '윗줄을 끌면 옮겨지고, 모서리로 크기를 바꾸고, 빼기 버튼으로 접습니다.');
+      await d.drag(500, 128, 440, 150);
+      await d.tapAt(1040 - 60 - 52, 150 + 19, 900);
+      await d.say('접으면 이름표만 — 누르면 다시 펼쳐집니다', '접으면 작은 이름표만 남고, 누르면 다시 펼쳐집니다.');
+      await d.tapAt(260, 169, 1400);
     }
   },
   {
