@@ -43,7 +43,7 @@
     palmReject: false,
     spenAuto: (function () { try { return localStorage.getItem('sbSpenAuto_v1') !== 'off'; } catch (e) { return true; } })(), // S펜이 닿으면 S펜 전용 모드를 자동으로 켭니다
     spenManualOff: false,
-    spenEraserOnBtn: true, // 갤럭시 S펜 옆 버튼 누르기 / 에어액션 시 [지우개] <-> [펜] 양방향 스위치
+    spenEraserOnBtn: false, // (기능 삭제) S펜 버튼·길게 누르기로 지우개 전환하지 않음 — 지우개는 E 키나 지우개 버튼
     lastSpenSwitchTime: 0,
     lastDrawTool: 'pen',
     autoHide: false,        // 상단 팔레트 자동 숨김 (판서 시작 시 자동으로 위로 숨김)
@@ -4382,32 +4382,11 @@
     });
 
     // S펜 옆 버튼 & 에어액션 → [지우개] <-> [펜] 양방향 스위치 토글
-    if (el('sbSpenEraserModeBtn')) {
-      el('sbSpenEraserModeBtn').addEventListener('click', function () {
-        state.spenEraserOnBtn = !state.spenEraserOnBtn;
-        this.classList.toggle('active', state.spenEraserOnBtn);
-        this.textContent = state.spenEraserOnBtn ? 'S펜버튼: 지우개↔펜 스위치' : 'S펜버튼: 꺼짐';
-        showToast(state.spenEraserOnBtn
-          ? 'S펜 버튼 양방향 스위치 ON (펜 버튼을 누르면 [지우개], 다시 누르면 [펜]으로 전환됩니다)'
-          : 'S펜 옆 버튼 스위치 OFF');
-      });
-    }
 
-    // 갤럭시탭(안드로이드 크롬/삼성 인터넷)에서 S펜 옆 버튼을 누를 때 발생하는 contextmenu / auxclick 가로채기 → [지우개] <-> [펜] 스위치
-    liveCanvas.addEventListener('contextmenu', function (ev) {
-      ev.preventDefault();
-      if (state.spenEraserOnBtn) {
-        activateSpenEraserButton(true, 'S펜 버튼 스위치');
-      }
-    });
-    liveCanvas.addEventListener('auxclick', function (ev) {
-      if (ev.button === 2 || ev.button === 5) {
-        ev.preventDefault();
-        if (state.spenEraserOnBtn) {
-          activateSpenEraserButton(true, 'S펜 버튼 스위치');
-        }
-      }
-    });
+    // 판서 화면을 길게 누르거나 S펜 옆 버튼을 눌러도 지우개로 바뀌지 않습니다. (선을 긋다 꾹 눌려 지우개로 바뀌는 문제로 기능 삭제)
+    // 브라우저 오른쪽 클릭 메뉴만 막습니다. 지우개는 E 키나 지우개 버튼으로 켭니다.
+    liveCanvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+    liveCanvas.addEventListener('auxclick', function (ev) { if (ev.button === 2 || ev.button === 5) ev.preventDefault(); });
 
     // S펜 전용 토글
     if (el('sbPalmRejectBtn')) {

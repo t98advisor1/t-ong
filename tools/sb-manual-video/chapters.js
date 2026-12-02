@@ -188,7 +188,7 @@ module.exports = [
       await d.say('잘못 지웠다면 <b>Z</b> 또는 Esc — 지운 것도 되살아납니다', '잘못 지웠다면 제트 키로 되살립니다.');
       await d.press('z', 'Z  되돌리기');
       await d.wait(600);
-      await d.say('갤럭시 <b>S펜 옆 버튼</b>을 누르면 지우개와 펜이 바로 바뀝니다', '갤럭시 에스펜 옆 버튼을 누르면 지우개와 펜이 바로 바뀝니다.');
+      await d.say('지우개는 <b>E</b> 키 — 한 번 더 누르면 펜으로 돌아옵니다', '지우개는 이 키로 켜고, 한 번 더 누르면 펜으로 돌아옵니다.');
       await d.press('p', 'P  펜');
       await d.press('s', 'S  원형 스탬프');
       for (const x of [900, 980, 1060]) await d.tapAt(x, 520, 300);
@@ -473,13 +473,13 @@ module.exports = [
     id: 'c16-settings',
     title: '설정 · S펜 · 버전',
     async run(page, d) {
-      await d.titleCard('16장', '설정 · S펜 · 버전', 'S펜 자동 · S펜 버튼 · 수정 이력', '16장. 설정과 에스펜, 버전 확인입니다.');
+      await d.titleCard('16장', '설정 · S펜 · 버전', 'S펜 자동 · S펜 전용 · 수정 이력', '16장. 설정과 에스펜, 버전 확인입니다.');
       await d.say('<b>설정 ▾</b>을 엽니다', '설정 메뉴를 엽니다.');
       await d.click('#sbBoardMoreBtn', 1000);
       await d.say('<b>S펜 자동</b> — S펜이 닿으면 손바닥은 무시하고 손가락은 확대 · 이동', '에스펜 자동을 켜 두면, 에스펜이 닿을 때 손바닥은 무시하고 손가락으로는 확대와 이동만 합니다.');
       await d.highlight('#sbSpenAutoBtn', 1800).catch(() => d.wait(1800));
-      await d.say('<b>S펜 버튼</b> — 옆 버튼으로 지우개 ↔ 펜 바꾸기', '에스펜 버튼 설정을 켜면 옆 버튼으로 지우개와 펜을 바꿉니다.');
-      await d.highlight('#sbSpenEraserModeBtn', 1800).catch(() => d.wait(1800));
+      await d.say('<b>S펜 전용</b> — 직접 켜고 끕니다', '에스펜 전용은 직접 켜고 끌 수 있습니다.');
+      await d.highlight('#sbPalmRejectBtn', 1800).catch(() => d.wait(1800));
       await d.say('<b>꽉찬화면</b> · <b>AI 손글씨 OCR 설정</b>도 여기에 있습니다', '꽉 찬 화면과 손글씨 변환 설정도 여기에 있습니다.');
       await d.highlight('#sbOcrCfgBtn', 1500).catch(() => d.wait(1500));
       await d.say('맨 아래에서 <b>버전</b>과 <b>수정 이력</b>을 확인합니다', '맨 아래에서 버전과 수정 이력을 확인할 수 있습니다.');
