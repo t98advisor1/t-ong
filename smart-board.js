@@ -712,10 +712,131 @@
     ctx.restore();
   }
 
+  // ===================================================================
+  // 포스트잇 메모 — 쪽 위에 붙는 메모 칸. 안에 쓴 필기는 메모에만 보이고(바깥 판서와 섞이지 않음),
+  // 메모를 옮기면 함께 움직이며, 접으면 작은 이름표만 남습니다. 노트 저장·PNG/PDF에 함께 들어갑니다.
+  // 메모 객체: { type:'note', id, x, y, w, h, color, title, collapsed } · 메모 안 필기: 일반 객체 + noteId
+  // ===================================================================
+  var NOTE_BAR = 38, NOTE_TAB_W = 170, NOTE_GRIP = 28;
+  var NOTE_COLORS = [
+    { bg: '#fef9c3', bar: '#facc15', line: '#eab308', name: '노랑' },
+    { bg: '#fce7f3', bar: '#f472b6', line: '#ec4899', name: '분홍' },
+    { bg: '#dcfce7', bar: '#4ade80', line: '#22c55e', name: '연두' },
+    { bg: '#dbeafe', bar: '#60a5fa', line: '#3b82f6', name: '하늘' },
+    { bg: '#f8fafc', bar: '#cbd5e1', line: '#94a3b8', name: '흰색' }
+  ];
+  function noteTheme(n) { return NOTE_COLORS[(n.color || 0) % NOTE_COLORS.length]; }
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  // 밝은 메모 바탕에서 안 보이는 흰색·노랑 펜은 메모 안에서만 진한 색으로 보여 줍니다.
+  var NOTE_INK_SWAP = { '#f8fafc': '#1e293b', '#ffffff': '#1e293b', '#facc15': '#b45309' };
+  function drawNote(ctx, n, children) {
+    var t = noteTheme(n);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+    if (n.collapsed) {
+      roundRectPath(ctx, n.x, n.y, NOTE_TAB_W, NOTE_BAR, 10);
+      ctx.fillStyle = t.bar; ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = '#1e293b'; ctx.font = '800 16px Pretendard, "Noto Sans KR", sans-serif'; ctx.textBaseline = 'middle';
+      var label = (n.title || '메모');
+      while (ctx.measureText(label + ' ▸').width > NOTE_TAB_W - 38 && label.length > 1) label = label.slice(0, -1);
+      ctx.fillText('📌 ' + label + ' ▸', n.x + 10, n.y + NOTE_BAR / 2 + 1);
+      ctx.restore();
+      return;
+    }
+    roundRectPath(ctx, n.x, n.y, n.w, n.h, 12);
+    ctx.fillStyle = t.bg; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 2; ctx.strokeStyle = t.line; ctx.stroke();
+    // 메모 안 필기 (메모 칸 밖으로 나가지 않게 잘라서 그림)
+    ctx.save();
+    ctx.beginPath(); ctx.rect(n.x + 1, n.y + NOTE_BAR, n.w - 2, n.h - NOTE_BAR - 1); ctx.clip();
+    children.forEach(function (o) {
+      var c = o.color && NOTE_INK_SWAP[String(o.color).toLowerCase()] ? Object.assign({}, o, { color: NOTE_INK_SWAP[String(o.color).toLowerCase()] }) : o;
+      drawInkObject(ctx, c);
+    });
+    ctx.restore();
+    // 윗줄(제목 · 색 · 접기 · 닫기)
+    ctx.save();
+    roundRectPath(ctx, n.x, n.y, n.w, NOTE_BAR, 12); ctx.clip();
+    ctx.fillStyle = t.bar; ctx.fillRect(n.x, n.y, n.w, NOTE_BAR);
+    ctx.restore();
+    ctx.fillStyle = '#1e293b'; ctx.textBaseline = 'middle';
+    ctx.font = '800 17px Pretendard, "Noto Sans KR", sans-serif';
+    var title = n.title || '메모', maxW = n.w - 130;
+    while (ctx.measureText(title).width > maxW && title.length > 1) title = title.slice(0, -1);
+    ctx.fillText('📌 ' + title, n.x + 12, n.y + NOTE_BAR / 2 + 1);
+    var r = n.x + n.w, cy = n.y + NOTE_BAR / 2;
+    ctx.font = '900 20px Pretendard, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('×', r - 18, cy + 1);
+    ctx.fillText('–', r - 52, cy);
+    ctx.beginPath(); ctx.arc(r - 86, cy, 8, 0, Math.PI * 2);
+    ctx.fillStyle = NOTE_COLORS[((n.color || 0) + 1) % NOTE_COLORS.length].bar; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#1e293b'; ctx.stroke();
+    ctx.textAlign = 'left';
+    // 오른쪽 아래 크기 조절 손잡이
+    ctx.strokeStyle = t.line; ctx.lineWidth = 2.5;
+    for (var g = 0; g < 3; g++) {
+      ctx.beginPath();
+      ctx.moveTo(r - 6 - g * 7, n.y + n.h - 4); ctx.lineTo(r - 4, n.y + n.h - 6 - g * 7); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // 쪽의 필기를 그립니다: 일반 필기 → 메모(메모 안 필기 포함) 순서. 메모가 항상 위에 보입니다.
+  function drawPageObjects(ctx, objs) {
+    var notes = [], ids = {};
+    objs.forEach(function (o) { if (o.type === 'note') { notes.push(o); ids[o.id] = o; } });
+    var kids = {};
+    objs.forEach(function (o) {
+      if (o.type === 'note') return;
+      if (o.noteId && ids[o.noteId]) { (kids[o.noteId] = kids[o.noteId] || []).push(o); return; }
+      drawInkObject(ctx, o);
+    });
+    notes.forEach(function (n) { drawNote(ctx, n, n.collapsed ? [] : (kids[n.id] || [])); });
+  }
+  function pageNotes(pg) { return (pg || curPage()).objects.filter(function (o) { return o.type === 'note'; }); }
+  function noteRect(n) { return n.collapsed ? { x: n.x, y: n.y, w: NOTE_TAB_W, h: NOTE_BAR } : { x: n.x, y: n.y, w: n.w, h: n.h }; }
+  function noteAt(x, y) {
+    var ns = pageNotes();
+    for (var i = ns.length - 1; i >= 0; i--) {
+      var r = noteRect(ns[i]);
+      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return ns[i];
+    }
+    return null;
+  }
+  function notePart(n, x, y) {
+    if (n.collapsed) return 'tab';
+    var r = n.x + n.w;
+    if (y <= n.y + NOTE_BAR) {
+      if (x >= r - 36) return 'close';
+      if (x >= r - 70) return 'fold';
+      if (x >= r - 104) return 'color';
+      return 'bar';
+    }
+    if (x >= r - NOTE_GRIP && y >= n.y + n.h - NOTE_GRIP) return 'resize';
+    return 'body';
+  }
+  function moveNote(pg, n, dx, dy) {
+    n.x += dx; n.y += dy;
+    pg.objects.forEach(function (o) { if (o.noteId === n.id) translateObj(o, dx, dy); });
+  }
+  function nextNoteTitle(pg) {
+    var k = 1, used = {};
+    pageNotes(pg).forEach(function (n) { used[n.title] = true; });
+    while (used['메모 ' + k]) k++;
+    return '메모 ' + k;
+  }
+
   function renderInk() {
     var pg = curPage();
     inkCtx.clearRect(0, 0, pg.width, pg.height);
-    pg.objects.forEach(function (o) { drawInkObject(inkCtx, o); });
+    drawPageObjects(inkCtx, pg.objects);
     renderSelectionOverlay();
     if (el('sbStampNum')) el('sbStampNum').textContent = nextStampNumber();
   }
@@ -898,7 +1019,7 @@
       else if (pg.kind === 'image' && pg.imageObj) c.drawImage(pg.imageObj, 0, 0, pg.width, pg.height);
       else if (pg.kind === 'pdf' && state.pdfCache[pg.pdfPageNum]) c.drawImage(state.pdfCache[pg.pdfPageNum], 0, 0, pg.width, pg.height);
       else if (pg.kind === 'pptx' && pg.pptxSlide) renderPptxSlideToCtx(pg.pptxSlide, state.pptxShowAll ? 9999 : (pg.pptxStep || 0), c, pg.width, pg.height);
-      pg.objects.forEach(function (o) { drawInkObject(c, o); });
+      drawPageObjects(c, pg.objects);
     }
     return cv;
   }
@@ -1273,10 +1394,10 @@
     }
     // 도형·스탬프 드롭다운 메뉴 안의 도구가 선택되면 트리거 버튼에 현재 도구 표시
     var SUB_TOOL_LABELS = {
-      line: '직선', arrow: '화살표', arrow2: '양쪽화살표', rect: '사각형', circle: '원', fillRect: '채움사각',
+      line: '직선', arrow: '화살표', arrow2: '양쪽화살표', rect: '사각형', circle: '원', fillRect: '채움사각', note: '포스트잇',
       cover: '가림막', text: '텍스트', stamp: '①스탬프', sqStamp: '▣스탬프'
     };
-    var SUB_TOOL_KEYS = { line: 'l', arrow: 'l', arrow2: 'l', rect: 'r', circle: 'c', text: 't', stamp: 's', sqStamp: 'q' };
+    var SUB_TOOL_KEYS = { note: 'n', line: 'l', arrow: 'l', arrow2: 'l', rect: 'r', circle: 'c', text: 't', stamp: 's', sqStamp: 'q' };
     var moreBtn = el('sbMoreToolsBtn');
     var moreLbl = el('sbMoreToolsLabel');
     var moreKey = el('sbMoreToolsKey');
@@ -1441,6 +1562,7 @@
     if (txt) {
       var pg = curPage();
       var fs = Math.max(18, state.size * 3.8);
+      var tNote = noteAt(pendingTextPos.x, pendingTextPos.y);
       pg.objects.push({
         id: uid(),
         type: 'text',
@@ -1448,7 +1570,8 @@
         y: pendingTextPos.y + fs * 0.5,
         text: txt,
         color: state.color,
-        fontSize: fs
+        fontSize: fs,
+        noteId: tNote && !tNote.collapsed ? tNote.id : undefined
       });
       pg.redoStack = [];
       renderInk();
@@ -1476,7 +1599,12 @@
     var er = Math.max(12, state.size * 2.6);
     var before = pg.objects.length;
     var orig = pg.objects;
+    var inNote = noteAt(bx, by);
+    if (inNote && inNote.collapsed) return;
     pg.objects = pg.objects.filter(function (o) {
+      // 메모 자체는 지우개로 지우지 않고(× 버튼으로 삭제), 메모 위에서는 그 메모 안의 필기만 지웁니다.
+      if (o.type === 'note') return true;
+      if (inNote ? o.noteId !== inNote.id : !!o.noteId) return true;
       if (o.type === 'stroke' || o.type === 'highlighter') {
         return !o.points.some(function (pt) {
           var dx = pt.x - bx, dy = pt.y - by;
@@ -2256,6 +2384,117 @@
 
   liveCanvas.addEventListener('pointerup', finishPointer);
   liveCanvas.addEventListener('pointercancel', finishPointer);
+
+  // ── 포스트잇 메모: 윗줄·이름표·손잡이 조작과 새 메모 만들기 (판서 처리보다 먼저 받음) ──
+  var noteDrag = null;
+  var NOTE_PASS_TOOLS = ['hand', 'laser'];
+  boardFrame.addEventListener('pointerdown', function (ev) {
+    if (state.mode !== 'draw' && state.mode !== 'edit') return;
+    if (ev.button > 0 || Object.keys(pointer.pinchMap || {}).length >= 1 && ev.pointerType === 'touch' && pointer.down) return;
+    if (state.palmReject && ev.pointerType === 'touch') return;
+    var pt = clientToBoard(ev.clientX, ev.clientY);
+    var pg = curPage();
+    var n = noteAt(pt.x, pt.y);
+    pointer.noteTarget = null;
+    pointer.noteLenBefore = pg.objects.length;
+    var part = n ? notePart(n, pt.x, pt.y) : null;
+    if (n && part !== 'body') {
+      ev.stopPropagation(); ev.preventDefault();
+      commitInlineText();
+      if (part === 'close') {
+        var orig = pg.objects;
+        pg.objects = pg.objects.filter(function (o) { return o !== n && o.noteId !== n.id; });
+        pushUndoSnap(pg, orig, pg.objects);
+        renderInk();
+        showToast('[' + (n.title || '메모') + ']를 떼어냈습니다. 되돌리기(Z)로 다시 붙일 수 있습니다.');
+        return;
+      }
+      if (part === 'fold') { n.collapsed = true; renderInk(); showToast('메모를 접었습니다. 이름표를 누르면 다시 펼쳐집니다.'); return; }
+      if (part === 'color') { n.color = ((n.color || 0) + 1) % NOTE_COLORS.length; renderInk(); return; }
+      noteDrag = { n: n, part: part, sx: pt.x, sy: pt.y, ox: n.x, oy: n.y, ow: n.w, oh: n.h, moved: false, pid: ev.pointerId };
+      try { boardFrame.setPointerCapture(ev.pointerId); } catch (e) {}
+      return;
+    }
+    if (state.tool === 'note') {
+      ev.stopPropagation(); ev.preventDefault();
+      noteDrag = { create: true, sx: pt.x, sy: pt.y, pid: ev.pointerId, cx: pt.x, cy: pt.y };
+      try { boardFrame.setPointerCapture(ev.pointerId); } catch (e) {}
+      return;
+    }
+    if (n && part === 'body' && NOTE_PASS_TOOLS.indexOf(state.tool) < 0 && state.tool !== 'eraser' && state.tool !== 'select') {
+      pointer.noteTarget = n;   // 이 획은 메모 안 필기로 붙입니다(손을 뗄 때)
+    }
+  }, true);
+  boardFrame.addEventListener('pointermove', function (ev) {
+    if (!noteDrag || ev.pointerId !== noteDrag.pid) return;
+    ev.stopPropagation();
+    var pt = clientToBoard(ev.clientX, ev.clientY), pg = curPage();
+    var dx = pt.x - noteDrag.sx, dy = pt.y - noteDrag.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 4) noteDrag.moved = true;
+    if (noteDrag.create) {
+      noteDrag.cx = pt.x; noteDrag.cy = pt.y;
+      liveCtx.clearRect(0, 0, pg.width, pg.height);
+      var x = Math.min(noteDrag.sx, pt.x), y = Math.min(noteDrag.sy, pt.y);
+      drawNote(liveCtx, { x: x, y: y, w: Math.max(40, Math.abs(dx)), h: Math.max(NOTE_BAR + 10, Math.abs(dy)), color: state.noteColor || 0, title: '새 메모' }, []);
+      return;
+    }
+    var n = noteDrag.n;
+    if (noteDrag.part === 'resize') {
+      n.w = Math.max(180, Math.min(pg.width - n.x, noteDrag.ow + dx));
+      n.h = Math.max(120, Math.min(pg.height - n.y, noteDrag.oh + dy));
+    } else {
+      var r = noteRect(n);
+      var nx = Math.max(-r.w + 60, Math.min(pg.width - 60, noteDrag.ox + dx));
+      var ny = Math.max(0, Math.min(pg.height - NOTE_BAR, noteDrag.oy + dy));
+      moveNote(pg, n, nx - n.x, ny - n.y);
+    }
+    renderInk();
+  }, true);
+  function endNoteDrag(ev) {
+    if (!noteDrag || ev.pointerId !== noteDrag.pid) return;
+    ev.stopPropagation();
+    var d = noteDrag; noteDrag = null;
+    try { boardFrame.releasePointerCapture(ev.pointerId); } catch (e) {}
+    var pg = curPage();
+    if (d.create) {
+      liveCtx.clearRect(0, 0, pg.width, pg.height);
+      var w = Math.abs(d.cx - d.sx), h = Math.abs(d.cy - d.sy);
+      var x = Math.min(d.sx, d.cx), y = Math.min(d.sy, d.cy);
+      if (w < 120 || h < 90) { w = Math.min(560, pg.width - 20); h = Math.min(400, pg.height - 20); x = d.sx; y = d.sy; }
+      x = Math.max(0, Math.min(pg.width - w, x)); y = Math.max(0, Math.min(pg.height - h, y));
+      pg.objects.push({ id: uid(), type: 'note', x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), color: state.noteColor || 0, title: nextNoteTitle(pg), collapsed: false });
+      pg.redoStack = [];
+      renderInk();
+      setTool(state.lastDrawTool && state.lastDrawTool !== 'note' ? state.lastDrawTool : 'pen');
+      showToast('메모를 붙였습니다. 안에 바로 쓰세요 · 윗줄 끌기: 이동 · 모서리: 크기 · – 접기 · × 떼기 · 제목 두 번 누르기: 이름 바꾸기');
+      return;
+    }
+    if (d.part === 'tab' && !d.moved) { d.n.collapsed = false; renderInk(); }
+  }
+  boardFrame.addEventListener('pointerup', endNoteDrag, true);
+  boardFrame.addEventListener('pointercancel', endNoteDrag, true);
+  boardFrame.addEventListener('dblclick', function (ev) {
+    var pt = clientToBoard(ev.clientX, ev.clientY);
+    var n = noteAt(pt.x, pt.y);
+    if (!n || n.collapsed || notePart(n, pt.x, pt.y) !== 'bar') return;
+    ev.stopPropagation();
+    var t = prompt('메모 이름', n.title || '메모');
+    if (t != null && t.trim()) { n.title = t.trim().slice(0, 30); renderInk(); }
+  }, true);
+  // 손을 뗄 때, 메모 안에서 시작한 필기(펜·도형·화살표·스탬프 등)를 그 메모에 붙입니다.
+  liveCanvas.addEventListener('pointerup', function () {
+    var n = pointer.noteTarget;
+    pointer.noteTarget = null;
+    if (!n) return;
+    var pg = curPage();
+    if (pg.objects.indexOf(n) < 0) return;
+    var from = Math.min(pointer.noteLenBefore || 0, pg.objects.length);
+    for (var i = from; i < pg.objects.length; i++) {
+      var o = pg.objects[i];
+      if (o && o.type !== 'note' && !o.noteId) o.noteId = n.id;
+    }
+    renderInk();
+  });
 
   stageWrap.addEventListener('wheel', function (e) {
     if (state.webActive && state.webInteract) return;
@@ -5188,6 +5427,7 @@
       { g: '필기 도구', k: 'v', n: '선택·옮기기', i: '🖱️' },
       { g: '필기 도구', k: 'm', n: '화면 이동(손)', i: '✋' },
       { g: '필기 도구', k: 't', n: '텍스트', i: '🔤' },
+      { g: '도형', k: 'n', n: '포스트잇 메모', i: '📌' },
       { g: '도형', k: 'l', n: '직선', i: '📏', sh: 'Shift: 화살표 → 양쪽화살표' },
       { g: '도형', k: 'r', n: '사각형', i: '▭', sh: 'Shift: 채움 사각형' },
       { g: '도형', k: 'c', n: '원', i: '◯' },
@@ -5424,6 +5664,7 @@
         else if (k === 't') setTool(state.tool === 'text' ? (state.lastDrawTool || 'pen') : 'text');
         else if (k === 'r') setTool(e.shiftKey ? 'fillRect' : 'rect');
         else if (k === 'c') setTool('circle');
+        else if (k === 'n') setTool(state.tool === 'note' ? (state.lastDrawTool || 'pen') : 'note');
         else if (e.shiftKey && k === 'l') setTool(state.tool === 'arrow' ? 'arrow2' : 'arrow');
         else if (k === 'l') setTool('line');
         else if (k === 'p') setTool('pen');
