@@ -3958,6 +3958,36 @@
     if (!last || !last.id) return false;
     return await loadNoteFromVault(last.id, { resumed: true, pageIndex: last.page || 0 });
   }
+  // 새 판서 — 지금 판서(PDF·PPTX 포함)를 노트함에 저장한 뒤 빈 칠판으로 새로 시작합니다.
+  async function startNewBoard() {
+    commitInlineText();
+    var had = boardHasContent();
+    var oldTitle = state.currentNoteTitle;
+    var ok = await autoSaveNow('new');
+    if (had && ok === false && !confirm('지금 판서를 저장하지 못했습니다. 저장하지 않고 새 판서를 시작할까요?')) return;
+    if (had) oldTitle = state.currentNoteTitle;
+    closeWebBrowser();
+    clearSelection();
+    state.laserStrokes = [];
+    var bg = state.bgMode === 'light' || state.bgMode === 'grid' ? state.bgMode : 'dark';
+    state.pages = [createBlankPage(bg)];
+    state.pageIndex = 0;
+    state.currentNoteId = null;
+    state.currentNoteTitle = '새 판서 노트';
+    state.pdfDoc = null;
+    state.pdfCache = {};
+    state.pptxShowAll = false;
+    forgetLastNote();
+    resetStampNumber(true);
+    updateNoteBadge();
+    resetZoom();
+    resizeBoardToPage();
+    await renderBackground();
+    renderInk();
+    autoSaveSig = boardSignature();
+    if (typeof updateFooterUi === 'function') { try { updateFooterUi(); } catch (e) {} }
+    showToast(had ? '"' + (oldTitle || '이전 판서') + '"는 노트함에 저장했습니다. 새 판서를 시작합니다. (노트함에서 언제든 다시 열 수 있어요)' : '새 판서를 시작합니다.');
+  }
   async function goHomeSaved() {
     showToast('판서를 저장하고 홈으로 이동합니다…');
     await autoSaveNow('home');
@@ -5096,6 +5126,7 @@
         }
       });
     }
+    if (el('sbNewBoardBtn')) el('sbNewBoardBtn').addEventListener('click', function () { closeAllPopovers(); startNewBoard(); });
     if (el('sbOpenFileHubBtn')) {
       el('sbOpenFileHubBtn').addEventListener('click', function () {
         if (el('sbFileHubModal')) el('sbFileHubModal').classList.add('show');
