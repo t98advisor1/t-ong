@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>추정분할점수 산출기 사용법</title>
-<meta name="description" content="통 추정분할점수 산출기를 처음 쓰는 선생님을 위한 그림 사용 설명서">
+<title>TONG 추정분할점수 산출기 사용법</title>
+<meta name="description" content="TONG 추정분할점수 산출기를 처음 쓰는 선생님을 위한 그림 사용 설명서">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Cpath d='M14 46h36M14 36h36M14 26h36' stroke='%2393c5fd' stroke-width='4'/%3E%3Cpath d='M22 18v32' stroke='%23fde047' stroke-width='5'/%3E%3C/svg%3E">
 <style>
   :root { --navy:#1b2e5a; --blue:#2f5fb3; --sky:#e8f0fc; --line:#d5deec; --bg:#f3f5f9; --text:#1f2937; --muted:#64748b; --red:#e11d48; --ok:#0f8a5f; --warn:#c2410c; --amber:#fff4e0; }
@@ -69,19 +69,27 @@
     .gnb b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; } .gnb a { padding: 5px 8px; font-size: 13px; }
   }
   @media print { .gnb, nav.toc { display: none; } .wrap { display: block; } section { break-inside: avoid; } }
+
+  /* 메뉴와 본문 색 구분 · 눈부심 줄이기 */
+  body { background: #e8edf4; }
+  nav.toc { background: #eef2f8; border-right: 1px solid #c3cee0; }
+  nav.toc b { background: #1b2e5a; color: #fff; font-size: 14px; font-weight: 900; padding: 9px 12px; border-radius: 8px; margin: 14px 0 6px; }
+  nav.toc a { padding-left: 16px; }
+  section { border-color: #cfd8e6; box-shadow: 0 2px 8px rgba(27,46,90,.06); }
+  @media (max-width: 900px) { nav.toc b { display: none; } }
 </style>
 </head>
 <body>
 <header class="gnb">
-  <b>📖 추정분할점수 산출기 사용법</b><span class="sp"></span>
+  <b>📖 TONG 추정분할점수 산출기 사용법</b><span class="sp"></span>
   <a href="./" >산출기 열기 →</a>
 </header>
 <div class="wrap">
 <nav class="toc" aria-label="목차">
   <b>먼저 이해하기</b>
-  <a href="#flow"><span class="n">★</span>한눈에 보는 전체 흐름</a>
   <a href="#concept"><span class="n">?</span>추정분할점수란</a>
   <a href="#calc"><span class="n">=</span>점수는 이렇게 계산돼요</a>
+  <a href="#flow"><span class="n">★</span>한눈에 보는 전체 흐름</a>
   <b>따라 하기</b>
   <a href="#s1"><span class="n">1</span>시작하기 · 예시 보기</a>
   <a href="#s2"><span class="n">2</span>평가계획 입력</a>
@@ -102,58 +110,6 @@
     <p>정기시험·수행평가의 <b>추정분할점수</b>를 나이스에 입력하기 전에, 교과협의회에서 함께 계산하고 협의록까지 만드는 도구입니다.<br>그림과 화면을 따라 <b>1 → 8 단계</b>로 진행하세요.</p>
     <div class="chips"><span>⏱ 처음 30분이면 충분</span><span>👥 교사 여러 명 공동 입력</span><span>💾 자료는 내 기기에만 저장</span><span>🏫 최종 확정은 나이스에서</span></div>
   </div>
-
-  <!-- ★ 전체 흐름 -->
-  <section id="flow">
-    <h2><span class="tag">한눈에</span>전체 흐름 — 시험 보기 <u>전</u>에 끝냅니다</h2>
-    <p class="lead">왼쪽 메뉴 순서가 곧 작업 순서입니다. 핵심은 가운데 <b>라운드 반복</b>입니다.</p>
-    <div class="svgbox">
-      <svg viewBox="0 0 980 430" role="img" aria-label="전체 작업 흐름: 준비, 산출, 마무리 세 단계">
-        <defs>
-          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
-          <marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e11d48"/></marker>
-        </defs>
-        <!-- 단계 띠 -->
-        <rect x="10" y="10" width="220" height="410" rx="16" fill="#eef4ff"/>
-        <rect x="245" y="10" width="440" height="410" rx="16" fill="#fff7ed"/>
-        <rect x="700" y="10" width="270" height="410" rx="16" fill="#ecfdf5"/>
-        <text x="120" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#1b2e5a">① 준비</text>
-        <text x="465" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#9a3412">② 산출 (교과협의회)</text>
-        <text x="835" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#065f46">③ 마무리</text>
-        <!-- 준비 -->
-        <g font-size="15"><rect x="30" y="70" width="180" height="70" rx="12" fill="#fff" stroke="#2f5fb3" stroke-width="2"/><text x="120" y="98" text-anchor="middle" font-weight="800" fill="#1b2e5a">STEP 2 평가계획</text><text x="120" y="122" text-anchor="middle" fill="#475569" font-size="13">과목·교사·만점·반영비율</text>
-        <rect x="30" y="180" width="180" height="70" rx="12" fill="#fff" stroke="#2f5fb3" stroke-width="2"/><text x="120" y="208" text-anchor="middle" font-weight="800" fill="#1b2e5a">STEP 3 문항정보표</text><text x="120" y="232" text-anchor="middle" fill="#475569" font-size="13">유형·난이도·배점 → 범주</text></g>
-        <line x1="120" y1="140" x2="120" y2="176" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-        <line x1="210" y1="215" x2="262" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-        <!-- 산출 루프 -->
-        <g font-size="15">
-        <rect x="265" y="180" width="170" height="70" rx="12" fill="#fff" stroke="#ea580c" stroke-width="2"/><text x="350" y="208" text-anchor="middle" font-weight="800" fill="#9a3412">STEP 4 정답률 입력</text><text x="350" y="232" text-anchor="middle" fill="#475569" font-size="13">교사마다 각자 (QR 가능)</text>
-        <rect x="480" y="180" width="185" height="70" rx="12" fill="#fff" stroke="#ea580c" stroke-width="2"/><text x="572" y="208" text-anchor="middle" font-weight="800" fill="#9a3412">STEP 5 결과 확인</text><text x="572" y="232" text-anchor="middle" fill="#475569" font-size="13">교사별 점수·평균·차이</text>
-        <polygon points="572,280 662,325 572,370 482,325" fill="#fff" stroke="#e11d48" stroke-width="2"/>
-        <text x="572" y="320" text-anchor="middle" font-weight="800" fill="#be123c" font-size="14">2라운드 이상 &amp;</text><text x="572" y="340" text-anchor="middle" font-weight="800" fill="#be123c" font-size="14">차이 20%p 미만?</text>
-        </g>
-        <line x1="435" y1="215" x2="476" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-        <line x1="572" y1="250" x2="572" y2="276" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-        <path d="M482 325 H350 V254" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arR)"/>
-        <rect x="300" y="330" width="150" height="58" rx="10" fill="#fff1f2" stroke="#fecdd3"/>
-        <text x="375" y="354" text-anchor="middle" font-size="14" font-weight="800" fill="#be123c">아니요 → 협의 후</text><text x="375" y="376" text-anchor="middle" font-size="14" font-weight="800" fill="#be123c">다음 라운드</text>
-        <text x="600" y="395" font-size="14" font-weight="800" fill="#065f46">예 → [확정]</text>
-        <path d="M662 325 H720" fill="none" stroke="#0f8a5f" stroke-width="2.5" marker-end="url(#ar)"/>
-        <!-- 마무리 -->
-        <g font-size="15">
-        <rect x="722" y="70" width="230" height="62" rx="12" fill="#fff" stroke="#0f8a5f" stroke-width="2"/><text x="837" y="96" text-anchor="middle" font-weight="800" fill="#065f46">STEP 6 수행평가</text><text x="837" y="118" text-anchor="middle" fill="#475569" font-size="13">채점기준표 → 최소 능력자 점수</text>
-        <rect x="722" y="160" width="230" height="62" rx="12" fill="#fff" stroke="#0f8a5f" stroke-width="2"/><text x="837" y="186" text-anchor="middle" font-weight="800" fill="#065f46">STEP 7 학기말 산출</text><text x="837" y="208" text-anchor="middle" fill="#475569" font-size="13">÷ 만점 × 반영비율 합산</text>
-        <rect x="722" y="250" width="230" height="62" rx="12" fill="#fff" stroke="#0f8a5f" stroke-width="2"/><text x="837" y="276" text-anchor="middle" font-weight="800" fill="#065f46">STEP 8 출력</text><text x="837" y="298" text-anchor="middle" fill="#475569" font-size="13">협의록 · 안내문 표</text>
-        <rect x="722" y="340" width="230" height="62" rx="12" fill="#065f46"/><text x="837" y="366" text-anchor="middle" font-weight="800" fill="#fff">🏫 나이스 입력 · 확정</text><text x="837" y="388" text-anchor="middle" fill="#d1fae5" font-size="13">학업성적관리위원회 심의 → 공지</text>
-        </g>
-        <line x1="837" y1="132" x2="837" y2="156" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-        <line x1="837" y1="222" x2="837" y2="246" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-        <line x1="837" y1="312" x2="837" y2="336" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-        <path d="M720 325 V101 H724" fill="none" stroke="#0f8a5f" stroke-width="0"/>
-      </svg>
-    </div>
-    <div class="warn"><b>⚠️ 순서가 중요해요</b>추정분할점수는 <b>평가를 시행하기 전에</b> 산출·심의하고 학생·학부모에게 공지합니다. 시험이 끝난 뒤 결과를 보고 바꾸는 점수가 아닙니다.</div>
-  </section>
 
   <!-- ? 개념 -->
   <section id="concept">
@@ -219,6 +175,58 @@
     </div>
     <div class="ex"><b>📌 정답률은 어떻게 정하나요?</b>A~D는 <b>5% 단위</b>, E는 <b>1% 단위</b>로 적습니다. 어떤 수준을 목표로 낸 문항이면, 그 수준에 겨우 닿은 학생은 선택형에서 <b>약 65%</b>를 맞힌다고 보고 시작합니다. 더 어려운 문항이 섞이면 65%보다 낮게, 쉬운 문항이 섞이면 높게 잡습니다. 산출관리 화면의 [목표 성취수준으로 참고값 채우기] 버튼을 누르면 이 기준으로 초안이 채워집니다.</div>
     <p class="src">숫자는 [예시 ①] 통합사회1 1라운드 값으로, 산출기 화면과 같습니다.</p>
+  </section>
+
+  <!-- ★ 전체 흐름 -->
+  <section id="flow">
+    <h2><span class="tag">한눈에</span>전체 흐름 — 시험 보기 <u>전</u>에 끝냅니다</h2>
+    <p class="lead">왼쪽 메뉴 순서가 곧 작업 순서입니다. 핵심은 가운데 <b>라운드 반복</b>입니다.</p>
+    <div class="svgbox">
+      <svg viewBox="0 0 980 430" role="img" aria-label="전체 작업 흐름: 준비, 산출, 마무리 세 단계">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+          <marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e11d48"/></marker>
+        </defs>
+        <!-- 단계 띠 -->
+        <rect x="10" y="10" width="220" height="410" rx="16" fill="#eef4ff"/>
+        <rect x="245" y="10" width="440" height="410" rx="16" fill="#fff7ed"/>
+        <rect x="700" y="10" width="270" height="410" rx="16" fill="#ecfdf5"/>
+        <text x="120" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#1b2e5a">① 준비</text>
+        <text x="465" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#9a3412">② 산출 (교과협의회)</text>
+        <text x="835" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#065f46">③ 마무리</text>
+        <!-- 준비 -->
+        <g font-size="15"><rect x="30" y="70" width="180" height="70" rx="12" fill="#fff" stroke="#2f5fb3" stroke-width="2"/><text x="120" y="98" text-anchor="middle" font-weight="800" fill="#1b2e5a">STEP 2 평가계획</text><text x="120" y="122" text-anchor="middle" fill="#475569" font-size="13">과목·교사·만점·반영비율</text>
+        <rect x="30" y="180" width="180" height="70" rx="12" fill="#fff" stroke="#2f5fb3" stroke-width="2"/><text x="120" y="208" text-anchor="middle" font-weight="800" fill="#1b2e5a">STEP 3 문항정보표</text><text x="120" y="232" text-anchor="middle" fill="#475569" font-size="13">유형·난이도·배점 → 범주</text></g>
+        <line x1="120" y1="140" x2="120" y2="176" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="210" y1="215" x2="262" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+        <!-- 산출 루프 -->
+        <g font-size="15">
+        <rect x="265" y="180" width="170" height="70" rx="12" fill="#fff" stroke="#ea580c" stroke-width="2"/><text x="350" y="208" text-anchor="middle" font-weight="800" fill="#9a3412">STEP 4 정답률 입력</text><text x="350" y="232" text-anchor="middle" fill="#475569" font-size="13">교사마다 각자 (QR 가능)</text>
+        <rect x="480" y="180" width="185" height="70" rx="12" fill="#fff" stroke="#ea580c" stroke-width="2"/><text x="572" y="208" text-anchor="middle" font-weight="800" fill="#9a3412">STEP 5 결과 확인</text><text x="572" y="232" text-anchor="middle" fill="#475569" font-size="13">교사별 점수·평균·차이</text>
+        <polygon points="572,280 662,325 572,370 482,325" fill="#fff" stroke="#e11d48" stroke-width="2"/>
+        <text x="572" y="320" text-anchor="middle" font-weight="800" fill="#be123c" font-size="14">2라운드 이상 &amp;</text><text x="572" y="340" text-anchor="middle" font-weight="800" fill="#be123c" font-size="14">차이 20%p 미만?</text>
+        </g>
+        <line x1="435" y1="215" x2="476" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="572" y1="250" x2="572" y2="276" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M482 325 H350 V254" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arR)"/>
+        <rect x="300" y="330" width="150" height="58" rx="10" fill="#fff1f2" stroke="#fecdd3"/>
+        <text x="375" y="354" text-anchor="middle" font-size="14" font-weight="800" fill="#be123c">아니요 → 협의 후</text><text x="375" y="376" text-anchor="middle" font-size="14" font-weight="800" fill="#be123c">다음 라운드</text>
+        <text x="600" y="395" font-size="14" font-weight="800" fill="#065f46">예 → [확정]</text>
+        <path d="M662 325 H720" fill="none" stroke="#0f8a5f" stroke-width="2.5" marker-end="url(#ar)"/>
+        <!-- 마무리 -->
+        <g font-size="15">
+        <rect x="722" y="70" width="230" height="62" rx="12" fill="#fff" stroke="#0f8a5f" stroke-width="2"/><text x="837" y="96" text-anchor="middle" font-weight="800" fill="#065f46">STEP 6 수행평가</text><text x="837" y="118" text-anchor="middle" fill="#475569" font-size="13">채점기준표 → 최소 능력자 점수</text>
+        <rect x="722" y="160" width="230" height="62" rx="12" fill="#fff" stroke="#0f8a5f" stroke-width="2"/><text x="837" y="186" text-anchor="middle" font-weight="800" fill="#065f46">STEP 7 학기말 산출</text><text x="837" y="208" text-anchor="middle" fill="#475569" font-size="13">÷ 만점 × 반영비율 합산</text>
+        <rect x="722" y="250" width="230" height="62" rx="12" fill="#fff" stroke="#0f8a5f" stroke-width="2"/><text x="837" y="276" text-anchor="middle" font-weight="800" fill="#065f46">STEP 8 출력</text><text x="837" y="298" text-anchor="middle" fill="#475569" font-size="13">협의록 · 안내문 표</text>
+        <rect x="722" y="340" width="230" height="62" rx="12" fill="#065f46"/><text x="837" y="366" text-anchor="middle" font-weight="800" fill="#fff">🏫 나이스 입력 · 확정</text><text x="837" y="388" text-anchor="middle" fill="#d1fae5" font-size="13">학업성적관리위원회 심의 → 공지</text>
+        </g>
+        <line x1="837" y1="132" x2="837" y2="156" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="837" y1="222" x2="837" y2="246" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="837" y1="312" x2="837" y2="336" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M720 325 V101 H724" fill="none" stroke="#0f8a5f" stroke-width="0"/>
+      </svg>
+    </div>
+    <div class="warn"><b>⚠️ 순서가 중요해요</b>추정분할점수는 <b>평가를 시행하기 전에</b> 산출·심의하고 학생·학부모에게 공지합니다. 시험이 끝난 뒤 결과를 보고 바꾸는 점수가 아닙니다.</div>
   </section>
 
   <!-- STEP 1 -->
