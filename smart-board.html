@@ -101,6 +101,9 @@
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><circle cx="17" cy="7" r="4"/><path d="M4 20l6-6 4 4 6-6"/></svg>
             <span id="sbMoreToolsLabel">도형</span><kbd id="sbMoreToolsKey" hidden></kbd> ▾
           </button>
+          <button type="button" class="sb-tool-btn sb-tool-icon-btn" id="sbIconBtn" title="앱 아이콘 모음 창 열기/닫기 — 구글·바이브 코딩·생성형 AI·협업 아이콘을 그림처럼 붙입니다 (I)">
+            <span aria-hidden="true">🧩</span><span>아이콘</span><kbd>I</kbd>
+          </button>
           <button type="button" class="sb-autostamp-pill active" id="sbAutoStampToggleBtn" aria-pressed="true" title="밑줄(직선)·원 도형을 그릴 때 좌측 상단에 번호 스탬프 자동 표시 켜기/끄기 (단축키 A)">
             <span id="sbAutoStampToggleLabel">자동① ON</span><kbd>A</kbd>
           </button>
@@ -420,6 +423,7 @@
               <tr><td><b>원형·사각 스탬프 &amp; 번호 초기화</b></td><td><kbd>S</kbd> (<kbd>SS</kbd>) / <kbd>Q</kbd> (<kbd>QQ</kbd>) / <kbd>0</kbd> / <kbd>A</kbd></td><td><b>①②③ 원형 스탬프(<kbd>S</kbd>)</b> · <b>▣ 사각 스탬프(<kbd>Q</kbd>)</b> · <b>밑줄·원 좌측상단 자동스탬프 토글(<kbd>A</kbd>)</b> — <b>슬라이드·페이지 전환 시 자동 1번 초기화</b>되며, 같은 페이지 안에서도 <b><kbd>SS</kbd> / <kbd>QQ</kbd></b> 또는 <b><kbd>0</kbd></b>을 누르면 즉시 1번부터 찍힙니다</td></tr>
               <tr><td><b>도형 그리기 (사각형·원·선)</b></td><td><kbd>R</kbd> / <kbd>C</kbd> / <kbd>L</kbd></td><td><b>사각형(<kbd>R</kbd> · Rectangle)</b> / <b>원·타원(<kbd>C</kbd> · Circle, <kbd>Shift</kbd> 누른 채 끌면 정원)</b> / <b>직선·밑줄(<kbd>L</kbd> · Line)</b> / <b>화살표(<kbd>Shift</kbd>+<kbd>L</kbd>, 한 번 더 누르면 양쪽 화살표)</b> — 자동스탬프(<kbd>A</kbd>)가 켜져 있으면 밑줄·원의 좌측 상단에 번호 스탬프가 함께 찍힙니다</td></tr>
               <tr><td><b>포스트잇 메모</b></td><td><kbd>N</kbd></td><td><b>접었다 펴는 메모 칸(<kbd>N</kbd> · Note)</b> — 끌어서 크기를 정해 붙이고, 안에 쓴 필기는 메모에만 남습니다. 윗줄 끌기: 이동 · 모서리: 크기 · – 접기 · × 떼기(<kbd>Z</kbd>로 되살림)</td></tr>
+              <tr><td><b>아이콘 모음</b></td><td><kbd>I</kbd></td><td><b>앱 아이콘 창 열기/닫기(<kbd>I</kbd> · Icon)</b> — 구글 워크스페이스 · 바이브 코딩 · 생성형 AI · 협업 아이콘 175개. 고른 뒤 판서를 누르면 붙고, 끌면 크기를 정합니다. 화살표(<kbd>Shift</kbd>+<kbd>L</kbd>)로 이어 워크플로를 그립니다</td></tr>
               <tr><td><b>뒤로 취소 · 앞으로 다시 실행</b></td><td><kbd>Z</kbd> / <kbd>X</kbd> · <kbd>Esc</kbd> · <kbd>,</kbd>/<kbd>.</kbd></td><td><b>직전 필기 즉시 취소(<kbd>Z</kbd> 또는 <kbd>Esc</kbd> · 방향키 옆 <kbd>,</kbd> · <kbd>Ctrl+Z</kbd>)</b> / <b>앞으로 다시 실행(<kbd>X</kbd> · 방향키 옆 <kbd>.</kbd> · <kbd>Ctrl+Y</kbd>)</b> — 창·메뉴가 열려 있으면 <kbd>Esc</kbd>는 먼저 창을 닫습니다</td></tr>
               <tr><td><b>홈으로</b></td><td><kbd>Backspace (백스페이스)</kbd></td><td><b>판서를 저장하고 T-ong 홈으로 이동</b> — 다시 스마트 판서를 열면 마지막 판서로 돌아옵니다 / 편집 모드에서 영역을 골랐을 때는 선택 판서 삭제</td></tr>
               <tr><td><b>펜 색상 (숫자 1~6)</b></td><td><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd></td><td>빨강(<kbd>1</kbd>) · 초록(<kbd>2</kbd>) · 파랑(<kbd>3</kbd>) · 노랑(<kbd>4</kbd>) · 아이보리/흰색(<kbd>5</kbd>) · 검정(<kbd>6</kbd>) 즉시 변경</td></tr>
@@ -742,6 +746,31 @@
     </div>
   </div>
 
+  <!-- 아이콘 모음 창 (#sbIconPanel · 떠 있는 위젯) -->
+  <div class="sb-icon-panel" id="sbIconPanel" role="dialog" aria-label="아이콘 모음">
+    <div class="sb-icon-head" id="sbIconHead">
+      <b>🧩 아이콘 모음</b><small>눌러서 고르고 → 판서를 누르면 붙음 · 끌면 크기</small>
+      <span class="sp"></span>
+      <button type="button" id="sbIconMinBtn" title="접기/펴기">–</button>
+      <button type="button" id="sbIconCloseBtn" title="닫기 (I)">×</button>
+    </div>
+    <div class="sb-icon-body">
+      <input type="search" id="sbIconSearch" placeholder="🔍 이름으로 찾기 (예: 시트, 깃허브, 제미나이)" autocomplete="off">
+      <div class="sb-icon-tabs" id="sbIconTabs"></div>
+      <div class="sb-icon-grid" id="sbIconGrid"></div>
+      <div class="sb-icon-opts">
+        <label><input type="checkbox" id="sbIconLabelChk" checked> 아래에 이름 표시</label>
+        <span class="sb-icon-size">크기 <button type="button" data-isize="64">작게</button><button type="button" data-isize="96">보통</button><button type="button" data-isize="140">크게</button></span>
+      </div>
+      <div class="sb-icon-make">
+        <input type="text" id="sbIconMakeName" maxlength="12" placeholder="목록에 없는 앱 이름 (예: 피클)">
+        <input type="color" id="sbIconMakeColor" value="#2563eb" title="아이콘 색">
+        <button type="button" id="sbIconMakeBtn">글자 아이콘 만들기</button>
+      </div>
+      <p class="sb-icon-note">붙인 아이콘은 일반 필기처럼 선택(V)해서 옮기고, 지우개로 지웁니다. 선택한 뒤 [크기] 버튼을 누르면 크기가 바뀝니다. 화살표(Shift+L)로 이어 흐름을 그려 보세요. 로고는 각 회사의 상표이며 앱을 가리키는 용도로만 씁니다.</p>
+    </div>
+  </div>
+
   <!-- 단축키 내 마음대로 설정 모달 (#sbScModal) -->
   <div class="sb-modal" id="sbScModal">
     <div class="sb-modal-card sb-modal-wide sb-sc-modal">
@@ -967,6 +996,7 @@
     </div>
   </div>
 
+  <script src="./smart-board-icons.js?v=1"></script>
   <script src="./smart-board.js?v=2.8.4"></script></script>
 </body>
 </html>

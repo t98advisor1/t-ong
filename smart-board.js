@@ -410,6 +410,11 @@
       var r = o.radius || 22;
       return { x: o.x - r, y: o.y - r, w: r * 2, h: r * 2 };
     }
+    if (o.type === 'icon') {
+      var lh = o.label ? Math.max(14, o.w * 0.17) * 1.5 : 0;
+      var lw = o.label ? Math.max(o.w, String(o.label).length * Math.max(14, o.w * 0.17) * 0.95) : o.w;
+      return { x: o.x + o.w / 2 - lw / 2, y: o.y, w: lw, h: o.h + lh };
+    }
     if (o.type === 'text') {
       var lines = String(o.text || '').split('\n');
       var fs = o.fontSize || 26;
@@ -428,7 +433,7 @@
       o.points.forEach(function (pt) { pt.x += dx; pt.y += dy; });
     } else if (o.type === 'line') {
       o.x1 += dx; o.y1 += dy; o.x2 += dx; o.y2 += dy;
-    } else if (o.type === 'rect' || o.type === 'fillRect' || o.type === 'cover' || o.type === 'circle' || o.type === 'stamp' || o.type === 'text') {
+    } else if (o.type === 'rect' || o.type === 'fillRect' || o.type === 'cover' || o.type === 'circle' || o.type === 'stamp' || o.type === 'text' || o.type === 'icon') {
       o.x += dx; o.y += dy;
     }
   }
@@ -700,6 +705,17 @@
         : fontPx * 0.08;
       var textY = sy + (asc - desc) / 2;
       ctx.fillText(numStr, sx, textY);
+    } else if (o.type === 'icon') {
+      var im = iconImage(o.iconId);
+      if (im && im.complete && im.naturalWidth) ctx.drawImage(im, o.x, o.y, o.w, o.h);
+      else { roundRectPath(ctx, o.x, o.y, o.w, o.h, o.w * 0.2); ctx.fillStyle = 'rgba(148,163,184,.35)'; ctx.fill(); }
+      if (o.label) {
+        var lfs = Math.max(14, Math.round(o.w * 0.17));
+        ctx.font = '800 ' + lfs + 'px Pretendard, "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillStyle = o.labelColor || '#f1f5f9';
+        ctx.fillText(String(o.label), o.x + o.w / 2, o.y + o.h + lfs * 0.3);
+      }
     } else if (o.type === 'text') {
       var fs = o.fontSize || 26;
       ctx.fillStyle = o.color || '#f8fafc';
@@ -710,6 +726,62 @@
       });
     }
     ctx.restore();
+  }
+
+  // ===================================================================
+  // 아이콘 — 앱 로고·일반 아이콘을 그림처럼 붙입니다. (자료: smart-board-icons.js)
+  // 아이콘 객체: { type:'icon', id, iconId, x, y, w, h, label, labelColor }
+  // ===================================================================
+  var ICON_DEFS = {};
+  function customIcons() { try { return JSON.parse(localStorage.getItem('sbCustomIcons_v1') || '[]') || []; } catch (e) { return []; } }
+  function rebuildIconDefs() {
+    ICON_DEFS = {};
+    (window.SB_ICON_GROUPS || []).forEach(function (g) { g.items.forEach(function (it) { ICON_DEFS[it.id] = it; }); });
+    customIcons().forEach(function (it) { ICON_DEFS[it.id] = it; });
+  }
+  rebuildIconDefs();
+  function hexLum(h) {
+    h = String(h || '#000').replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&');
+    var r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function escXml(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // 아이콘 한 개를 256×256 SVG(둥근 흰 타일 + 로고)로 만듭니다.
+  function iconSvg(def) {
+    var head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">';
+    if (!def) return head + '<rect x="8" y="8" width="240" height="240" rx="52" fill="#e2e8f0"/></svg>';
+    if (def.t) {
+      var lab = String(def.t), fsz = lab.length <= 2 ? 104 : lab.length <= 3 ? 86 : lab.length <= 5 ? 62 : lab.length <= 7 ? 48 : 38;
+      return head + '<rect x="8" y="8" width="240" height="240" rx="52" fill="' + def.c + '"/>' +
+        '<text x="128" y="132" text-anchor="middle" dominant-baseline="middle" font-family="Pretendard, Noto Sans KR, Malgun Gothic, sans-serif" font-weight="900" font-size="' + fsz + '" fill="' + (def.f || '#ffffff') + '">' + escXml(lab) + '</text></svg>';
+    }
+    if (def.s) {
+      return head + '<rect x="8" y="8" width="240" height="240" rx="52" fill="#ffffff" stroke="' + def.c + '" stroke-opacity=".35" stroke-width="6"/>' +
+        '<g transform="translate(40 40) scale(7.333)" fill="none" stroke="' + def.c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + def.s + '</g></svg>';
+    }
+    // 브랜드 로고: 밝은 대표색(카카오 노랑 등)은 색 타일 + 검은 로고, 나머지는 흰 타일 + 대표색 로고
+    var light = hexLum(def.c) > 0.72;
+    var bg = light ? def.c : '#ffffff', fg = light ? '#191919' : def.c;
+    return head + '<rect x="8" y="8" width="240" height="240" rx="52" fill="' + bg + '" stroke="#cbd5e1" stroke-width="' + (light ? 0 : 4) + '"/>' +
+      '<g transform="translate(48 48) scale(6.667)"><path fill="' + fg + '" d="' + def.d + '"/></g></svg>';
+  }
+  var iconImgCache = {};
+  function iconDataUrl(id) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg(ICON_DEFS[id])); }
+  function iconImage(id) {
+    var im = iconImgCache[id];
+    if (im) return im;
+    im = new Image();
+    im.onload = function () { try { renderInk(); } catch (e) {} };
+    im.src = iconDataUrl(id);
+    iconImgCache[id] = im;
+    return im;
+  }
+  function iconLabelColorAt(x, y) {
+    var n = typeof noteAt === 'function' ? noteAt(x, y) : null;
+    if (n && !n.collapsed) return '#1e293b';
+    var pg = curPage();
+    if (pg.kind === 'blank' && (pg.bgMode || state.bgMode) === 'dark') return '#f1f5f9';
+    return '#1e293b';
   }
 
   // ===================================================================
@@ -1343,6 +1415,7 @@
   }
 
   // 단축키 설정에서 바꾼 키를 버튼 글자에 보여 주기 위한 함수(단축키 설정 코드가 실제 내용으로 바꿔 끼웁니다)
+  var openIconPanel = null, toggleIconPanel = function () {}, pushRecentIcon = null;
   var scDisplayKey = function (defKey) { return String(defKey || '').toUpperCase(); };
   function setKbd(kb, defKey, prefix) {
     if (!kb) return;
@@ -1394,7 +1467,7 @@
     }
     // 도형·스탬프 드롭다운 메뉴 안의 도구가 선택되면 트리거 버튼에 현재 도구 표시
     var SUB_TOOL_LABELS = {
-      line: '직선', arrow: '화살표', arrow2: '양쪽화살표', rect: '사각형', circle: '원', fillRect: '채움사각', note: '포스트잇',
+      line: '직선', arrow: '화살표', arrow2: '양쪽화살표', rect: '사각형', circle: '원', fillRect: '채움사각', note: '포스트잇', icon: '아이콘',
       cover: '가림막', text: '텍스트', stamp: '①스탬프', sqStamp: '▣스탬프'
     };
     var SUB_TOOL_KEYS = { note: 'n', line: 'l', arrow: 'l', arrow2: 'l', rect: 'r', circle: 'c', text: 't', stamp: 's', sqStamp: 'q' };
@@ -2175,6 +2248,10 @@
       pointer.currentStroke.points.push({ x: pt.x, y: pt.y, p: Math.round(smoothP * 100) / 100 });
       liveCtx.clearRect(0, 0, curPg.width, curPg.height);
       drawInkObject(liveCtx, pointer.currentStroke);
+    } else if (eff === 'icon') {
+      liveCtx.clearRect(0, 0, curPg.width, curPg.height);
+      var isz = Math.max(40, Math.max(Math.abs(pt.x - pointer.startX), Math.abs(pt.y - pointer.startY)));
+      if (pointer.moved || isz > 40) drawInkObject(liveCtx, { type: 'icon', iconId: state.iconId, x: pt.x >= pointer.startX ? pointer.startX : pointer.startX - isz, y: pt.y >= pointer.startY ? pointer.startY : pointer.startY - isz, w: isz, h: isz });
     } else if (eff === 'line' || eff === 'arrow' || eff === 'arrow2' || eff === 'rect' || eff === 'fillRect' || eff === 'cover' || eff === 'circle') {
       liveCtx.clearRect(0, 0, curPg.width, curPg.height);
       if (eff === 'line' || eff === 'arrow' || eff === 'arrow2') {
@@ -2366,6 +2443,20 @@
       redoSnaps.delete(curPg);
       liveCtx.clearRect(0, 0, curPg.width, curPg.height);
       renderInk();
+    } else if (eff === 'icon') {
+      liveCtx.clearRect(0, 0, curPg.width, curPg.height);
+      if (!ICON_DEFS[state.iconId]) { showToast('아이콘 창에서 붙일 아이콘을 먼저 고르세요. (I)'); openIconPanel && openIconPanel(); return; }
+      var dz = Math.max(Math.abs(pt.x - pointer.startX), Math.abs(pt.y - pointer.startY));
+      var isz2, ix, iy;
+      if (dz < 30) { isz2 = state.iconSize || 96; ix = pointer.startX - isz2 / 2; iy = pointer.startY - isz2 / 2; }
+      else { isz2 = Math.max(40, dz); ix = pt.x >= pointer.startX ? pointer.startX : pointer.startX - isz2; iy = pt.y >= pointer.startY ? pointer.startY : pointer.startY - isz2; }
+      var idef = ICON_DEFS[state.iconId];
+      curPg.objects.push({ id: uid(), type: 'icon', iconId: state.iconId, x: Math.round(ix), y: Math.round(iy), w: Math.round(isz2), h: Math.round(isz2),
+        label: state.iconShowLabel === false ? '' : idef.n, labelColor: iconLabelColorAt(pointer.startX, pointer.startY) });
+      curPg.redoStack = [];
+      redoSnaps.delete(curPg);
+      renderInk();
+      if (typeof pushRecentIcon === 'function') pushRecentIcon(state.iconId);
     } else if ((eff === 'arrow' || eff === 'arrow2') && pointer.moved) {
       // 화살표는 자동 번호 스탬프를 붙이지 않습니다.
       curPg.objects.push({ id: uid(), type: 'line', arrow: eff === 'arrow' ? 1 : 2, x1: pointer.startX, y1: pointer.startY, x2: pt.x, y2: pt.y, color: state.color, size: Math.max(2, state.size) });
@@ -5417,6 +5508,123 @@
     });
 
     // ===================================================================
+    // 아이콘 모음 창 (떠 있는 위젯 · 검색 · 분류 · 최근 · 내 글자 아이콘)
+    // ===================================================================
+    var iconPanel = el('sbIconPanel');
+    var iconTab = '최근';
+    function recentIcons() { try { return JSON.parse(localStorage.getItem('sbRecentIcons_v1') || '[]') || []; } catch (e) { return []; } }
+    pushRecentIcon = function (id) {
+      var r = recentIcons().filter(function (x) { return x !== id; }); r.unshift(id);
+      try { localStorage.setItem('sbRecentIcons_v1', JSON.stringify(r.slice(0, 16))); } catch (e) {}
+      if (iconPanel && iconPanel.classList.contains('show') && iconTab === '최근') renderIconGrid();
+    };
+    function iconGroups() {
+      var gs = [{ g: '최근', items: recentIcons().map(function (id) { return ICON_DEFS[id]; }).filter(Boolean) }];
+      (window.SB_ICON_GROUPS || []).forEach(function (g) { gs.push(g); });
+      gs.push({ g: '내 아이콘', items: customIcons() });
+      return gs;
+    }
+    function renderIconGrid() {
+      if (!iconPanel) return;
+      var q = (el('sbIconSearch').value || '').trim().toLowerCase();
+      var gs = iconGroups();
+      el('sbIconTabs').innerHTML = gs.map(function (g) { return '<button type="button" class="' + (!q && g.g === iconTab ? 'on' : '') + '" data-itab="' + escXml(g.g) + '">' + escXml(g.g) + '</button>'; }).join('');
+      var items;
+      if (q) {
+        items = []; gs.slice(1).forEach(function (g) { g.items.forEach(function (it) { if ((it.n + ' ' + it.id + ' ' + (it.t || '')).toLowerCase().indexOf(q) >= 0) items.push(it); }); });
+      } else {
+        items = (gs.filter(function (g) { return g.g === iconTab; })[0] || gs[1]).items;
+      }
+      var grid = el('sbIconGrid');
+      grid.innerHTML = items.length ? items.map(function (it) {
+        return '<button type="button" class="sb-icon-cell' + (state.iconId === it.id && state.tool === 'icon' ? ' on' : '') + '" data-icon="' + escXml(it.id) + '" title="' + escXml(it.n) + '"><img alt="" src="' + iconDataUrl(it.id) + '"><span>' + escXml(it.n) + '</span></button>';
+      }).join('') : '<p class="sb-icon-empty">' + (iconTab === '최근' && !q ? '아직 붙인 아이콘이 없습니다. 다른 분류에서 골라 보세요.' : iconTab === '내 아이콘' && !q ? '아래 [글자 아이콘 만들기]로 목록에 없는 앱 아이콘을 만들 수 있습니다.' : '찾는 아이콘이 없습니다. 아래에서 글자 아이콘으로 만들어 보세요.') + '</p>';
+      el('sbIconTabs').querySelectorAll('[data-itab]').forEach(function (b) { b.onclick = function () { iconTab = b.getAttribute('data-itab'); el('sbIconSearch').value = ''; renderIconGrid(); }; });
+      grid.querySelectorAll('[data-icon]').forEach(function (b) {
+        b.onclick = function () {
+          state.iconId = b.getAttribute('data-icon');
+          setTool('icon');
+          renderIconGrid();
+          showToast('[' + (ICON_DEFS[state.iconId] || {}).n + '] 판서를 누르면 붙습니다 · 끌면 원하는 크기로');
+        };
+        b.oncontextmenu = function (ev) {
+          var id = b.getAttribute('data-icon');
+          if (id.indexOf('my-') !== 0) return;
+          ev.preventDefault();
+          if (!confirm('내 아이콘 [' + ICON_DEFS[id].n + ']을 목록에서 지울까요? (이미 붙인 것은 남습니다)')) return;
+          try { localStorage.setItem('sbCustomIcons_v1', JSON.stringify(customIcons().filter(function (x) { return x.id !== id; }))); } catch (e) {}
+          renderIconGrid();
+        };
+      });
+    }
+    openIconPanel = function () {
+      if (!iconPanel) return;
+      if (!recentIcons().length && iconTab === '최근') iconTab = (window.SB_ICON_GROUPS && window.SB_ICON_GROUPS[0]) ? window.SB_ICON_GROUPS[0].g : '최근';
+      iconPanel.classList.add('show'); iconPanel.classList.remove('min');
+      renderIconGrid();
+    };
+    toggleIconPanel = function () {
+      if (!iconPanel) return;
+      if (iconPanel.classList.contains('show') && !iconPanel.classList.contains('min')) iconPanel.classList.remove('show');
+      else openIconPanel();
+    };
+    if (iconPanel) {
+      try { var ip = JSON.parse(localStorage.getItem('sbIconPanelPos_v1') || 'null'); if (ip) { iconPanel.style.left = ip.x + 'px'; iconPanel.style.top = ip.y + 'px'; iconPanel.style.right = 'auto'; } } catch (e) {}
+      state.iconShowLabel = localStorage.getItem('sbIconLabel_v1') !== 'off';
+      state.iconSize = +(localStorage.getItem('sbIconSize_v1') || 96) || 96;
+      el('sbIconLabelChk').checked = state.iconShowLabel;
+      el('sbIconLabelChk').onchange = function () { state.iconShowLabel = this.checked; try { localStorage.setItem('sbIconLabel_v1', this.checked ? 'on' : 'off'); } catch (e) {} };
+      iconPanel.querySelectorAll('[data-isize]').forEach(function (b) {
+        b.classList.toggle('on', +b.getAttribute('data-isize') === state.iconSize);
+        b.onclick = function () {
+          state.iconSize = +b.getAttribute('data-isize');
+          try { localStorage.setItem('sbIconSize_v1', String(state.iconSize)); } catch (e) {}
+          iconPanel.querySelectorAll('[data-isize]').forEach(function (x) { x.classList.toggle('on', x === b); });
+          // 선택해 둔 아이콘이 있으면 그 크기로 바꿉니다.
+          var pg = curPage(), sel = state.selection, changed = 0;
+          if (sel && sel.ids) pg.objects.forEach(function (o) {
+            if (o.type === 'icon' && sel.ids.indexOf(o.id) >= 0) { var cx = o.x + o.w / 2, cy = o.y + o.h / 2; o.w = o.h = state.iconSize; o.x = Math.round(cx - o.w / 2); o.y = Math.round(cy - o.h / 2); changed++; }
+          });
+          if (changed) { clearSelection(); renderInk(); showToast('선택한 아이콘 ' + changed + '개의 크기를 바꿨습니다.'); }
+        };
+      });
+      el('sbIconSearch').addEventListener('input', renderIconGrid);
+      el('sbIconCloseBtn').onclick = function () { iconPanel.classList.remove('show'); };
+      el('sbIconMinBtn').onclick = function () { iconPanel.classList.toggle('min'); };
+      el('sbIconMakeBtn').onclick = function () {
+        var name = (el('sbIconMakeName').value || '').trim();
+        if (!name) { showToast('아이콘에 넣을 이름(예: 피클, 학교앱)을 적어 주세요.'); el('sbIconMakeName').focus(); return; }
+        var list = customIcons();
+        var it = { id: 'my-' + Date.now(), n: name, t: name.length > 6 ? name.slice(0, 6) : name, c: el('sbIconMakeColor').value || '#2563eb' };
+        list.push(it);
+        try { localStorage.setItem('sbCustomIcons_v1', JSON.stringify(list)); } catch (e) {}
+        rebuildIconDefs();
+        el('sbIconMakeName').value = '';
+        iconTab = '내 아이콘'; state.iconId = it.id; setTool('icon'); renderIconGrid();
+        showToast('[' + name + '] 글자 아이콘을 만들었습니다. 판서를 누르면 붙습니다.');
+      };
+      // 윗줄을 끌어 창 옮기기
+      var head = el('sbIconHead'), dragI = null;
+      head.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button')) return;
+        var r = iconPanel.getBoundingClientRect();
+        dragI = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
+        try { head.setPointerCapture(e.pointerId); } catch (er) {}
+      });
+      head.addEventListener('pointermove', function (e) {
+        if (!dragI || e.pointerId !== dragI.id) return;
+        var x = Math.max(0, Math.min(window.innerWidth - 120, e.clientX - dragI.dx)), y = Math.max(0, Math.min(window.innerHeight - 40, e.clientY - dragI.dy));
+        iconPanel.style.left = x + 'px'; iconPanel.style.top = y + 'px'; iconPanel.style.right = 'auto';
+      });
+      head.addEventListener('pointerup', function () {
+        if (!dragI) return; dragI = null;
+        try { localStorage.setItem('sbIconPanelPos_v1', JSON.stringify({ x: parseInt(iconPanel.style.left, 10) || 0, y: parseInt(iconPanel.style.top, 10) || 0 })); } catch (e) {}
+      });
+      ['pointerdown', 'wheel', 'keydown'].forEach(function (t) { iconPanel.addEventListener(t, function (e) { e.stopPropagation(); }); });
+    }
+    if (el('sbIconBtn')) el('sbIconBtn').addEventListener('click', function () { closeAllPopovers(); toggleIconPanel(); });
+
+    // ===================================================================
     // 단축키 내 마음대로 설정 (위젯처럼 카드에서 키를 바꾸거나 끄기 · 초기화)
     // ===================================================================
     var SC_ACTIONS = [
@@ -5428,6 +5636,7 @@
       { g: '필기 도구', k: 'm', n: '화면 이동(손)', i: '✋' },
       { g: '필기 도구', k: 't', n: '텍스트', i: '🔤' },
       { g: '도형', k: 'n', n: '포스트잇 메모', i: '📌' },
+      { g: '도형', k: 'i', n: '아이콘 모음 창', i: '🧩' },
       { g: '도형', k: 'l', n: '직선', i: '📏', sh: 'Shift: 화살표 → 양쪽화살표' },
       { g: '도형', k: 'r', n: '사각형', i: '▭', sh: 'Shift: 채움 사각형' },
       { g: '도형', k: 'c', n: '원', i: '◯' },
@@ -5665,6 +5874,7 @@
         else if (k === 'r') setTool(e.shiftKey ? 'fillRect' : 'rect');
         else if (k === 'c') setTool('circle');
         else if (k === 'n') setTool(state.tool === 'note' ? (state.lastDrawTool || 'pen') : 'note');
+        else if (k === 'i') { if (!e.repeat) toggleIconPanel(); }
         else if (e.shiftKey && k === 'l') setTool(state.tool === 'arrow' ? 'arrow2' : 'arrow');
         else if (k === 'l') setTool('line');
         else if (k === 'p') setTool('pen');
