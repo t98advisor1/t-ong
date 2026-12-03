@@ -322,12 +322,58 @@
   // ===================================================================
   // 배경 렌더링 (칠판 / 백지 / 모눈 / 이미지 / PDF / PPTX)
   // ===================================================================
+  // ── 웹 쪽: PDF·슬라이드 중간에 끼워 넣는 웹 페이지 쪽. 그 쪽으로 가면 웹 화면이 열리고, 다른 쪽으로 가면 닫힙니다. ──
+  function webPageLabel(url) {
+    var host = String(url || '').replace(/^https?:\/\//i, '').split(/[\/?#]/)[0].replace(/^www\./, '');
+    if (/youtube\.com|youtu\.be/i.test(host)) return '웹: 유튜브';
+    if (/geogebra/i.test(host)) return '웹: 지오지브라';
+    if (/desmos/i.test(host)) return '웹: 데스모스';
+    return '웹: ' + (host || '페이지');
+  }
+  function createWebPage(url) {
+    var base = curPage();
+    return { kind: 'web', label: webPageLabel(url), url: url, width: base.width || 1280, height: base.height || 720, objects: [], redoStack: [] };
+  }
+  async function insertWebPage(url) {
+    url = String(url || '').trim();
+    if (!url) return;
+    if (state.webActive && curPage().kind !== 'web') closeWebBrowser();
+    var at = state.pageIndex + 1;
+    state.pages.splice(at, 0, createWebPage(url));
+    await goPage(at);
+    showToast('웹 쪽을 ' + (at + 1) + '쪽에 끼웠습니다. ←/→로 앞뒤 쪽(PDF·슬라이드)과 오가며 수업하세요.');
+  }
+  function syncWebPage(pg) {
+    if (pg.kind === 'web') {
+      if (state.webSuppressPage === pg) return;
+      var want = pg.url;
+      var have = el('sbWebUrlInput') ? el('sbWebUrlInput').value : '';
+      if (!state.webActive || !state.webFromPage || state.webPageRef !== pg) {
+        state.webPageRef = pg;
+        openWebBrowser(want, { fromPage: true, quiet: true });
+      } else if (have !== want && !have) {
+        openWebBrowser(want, { fromPage: true, quiet: true });
+      }
+    } else {
+      state.webSuppressPage = null;
+      if (state.webActive && state.webFromPage) { closeWebBrowser(); }
+      state.webPageRef = null;
+    }
+  }
+
   async function renderBackground() {
     var pg = curPage();
     var w = pg.width, h = pg.height;
     bgCtx.clearRect(0, 0, w, h);
+    syncWebPage(pg);
 
-    if (pg.kind === 'blank') {
+    if (pg.kind === 'web') {
+      bgCtx.fillStyle = '#141c27';
+      bgCtx.fillRect(0, 0, w, h);
+      bgCtx.fillStyle = '#64748b';
+      bgCtx.font = '700 22px Pretendard, sans-serif';
+      bgCtx.fillText('🌐 ' + (pg.label || '웹 쪽') + ' — 웹 화면이 닫혀 있으면 아래 [열기]를 누르세요', 40, 60);
+    } else if (pg.kind === 'blank') {
       drawBlankBg(bgCtx, w, h, pg.bgMode || state.bgMode);
     } else if (pg.kind === 'image') {
       bgCtx.fillStyle = '#0f172a';
@@ -1230,7 +1276,7 @@
       c.drawImage(bgCanvas, 0, 0);
       c.drawImage(inkCanvas, 0, 0);
     } else {
-      if (pg.kind === 'blank') drawBlankBg(c, pg.width, pg.height, pg.bgMode || state.bgMode);
+      if (pg.kind === 'blank' || pg.kind === 'web') drawBlankBg(c, pg.width, pg.height, pg.kind === 'web' ? 'dark' : (pg.bgMode || state.bgMode));
       else if (pg.kind === 'image' && pg.imageObj) c.drawImage(pg.imageObj, 0, 0, pg.width, pg.height);
       else if (pg.kind === 'pdf' && state.pdfCache[pg.pdfPageNum]) c.drawImage(state.pdfCache[pg.pdfPageNum], 0, 0, pg.width, pg.height);
       else if (pg.kind === 'pptx' && pg.pptxSlide) renderPptxSlideToCtx(pg.pptxSlide, state.pptxShowAll ? 9999 : (pg.pptxStep || 0), c, pg.width, pg.height);
@@ -1408,7 +1454,8 @@
     if (el('sbPalette')) webLayoutObserver.observe(el('sbPalette'));
   }
 
-  function openWebBrowser(urlStr) {
+  function openWebBrowser(urlStr, opts) {
+    opts = opts || {};
     var raw = String(urlStr || (el('sbWebUrlInput') && el('sbWebUrlInput').value) || '').trim();
     if (!raw) raw = 'https://ko.m.wikipedia.org/wiki/%EC%A1%B0%EA%B1%B4%EB%B6%80_%ED%99%95%EB%A5%A0';
     // Search portals forbid third-party framing. Keep the board and use a normal tab.
@@ -1429,6 +1476,11 @@
       }
     }
     if (el('sbWebUrlInput')) el('sbWebUrlInput').value = targetUrl;
+    // 웹 쪽에서 주소를 바꿔 열면 그 쪽의 주소도 함께 바꿉니다.
+    var curPgW = curPage();
+    if (curPgW.kind === 'web' && !opts.fromPage) { curPgW.url = raw; curPgW.label = webPageLabel(raw); }
+    state.webFromPage = !!opts.fromPage || curPgW.kind === 'web';
+    state.webSuppressPage = null;
     state.webActive = true;
     state.webSlides = /^https:\/\/docs\.google\.com\/presentation\//i.test(targetUrl);
     document.body.classList.add('sb-web-active');
@@ -1442,7 +1494,9 @@
     }
     fitViewport();
     // 유튜브·구글 드라이브는 바로 재생/페이지 넘김할 수 있도록 웹 조작 모드로, 일반 웹은 현재 도구 유지
-    if (ytEmbed) {
+    if (opts.quiet) {
+      setWebInteractMode(!!(ytEmbed || driveEmbed));
+    } else if (ytEmbed) {
       setWebInteractMode(true);
       showToast('유튜브 영상을 보드 안에서 열었습니다. 재생 후 하단 [① 원형스탬프] 또는 [펜 필기]로 영상 위에 필기하세요.');
     } else if (driveEmbed) {
@@ -1455,6 +1509,9 @@
   }
 
   function closeWebBrowser() {
+    // 웹 쪽에서 [웹 닫기]를 누르면 그 쪽을 떠날 때까지 다시 열지 않습니다.
+    if (state.webActive && curPage().kind === 'web') state.webSuppressPage = curPage();
+    state.webFromPage = false;
     state.webActive = false;
     state.webSlides = false;
     document.body.classList.remove('sb-web-active');
@@ -3803,6 +3860,16 @@
           stampSeries: pg.stampSeries || 0,
           objects: JSON.parse(JSON.stringify(pg.objects || []))
         });
+      } else if (pg.kind === 'web') {
+        serializedPages.push({
+          kind: 'web',
+          label: pg.label || '웹',
+          url: pg.url || '',
+          width: pg.width || 1280,
+          height: pg.height || 720,
+          stampSeries: pg.stampSeries || 0,
+          objects: JSON.parse(JSON.stringify(pg.objects || []))
+        });
       } else if (pg.kind === 'image') {
         var imgUrl = pg.imageDataUrl;
         if (!imgUrl && pg.imageObj) {
@@ -4363,6 +4430,7 @@
     if (el('sbPageIndicator')) {
       el('sbPageIndicator').textContent = pageStr + ' (' + (pg.label || '보드').slice(0, 12) + ')';
     }
+    if (el('sbWebPgLabel')) el('sbWebPgLabel').textContent = pageStr + '쪽';
     var pptxBar = el('sbPptxActionBar');
     var miniLbl = el('sbMiniNavLabel');
     if (pg.kind === 'pptx' && pg.pptxSlide) {
@@ -5383,6 +5451,18 @@
     // 페이지 & PPTX 액션 버튼 + 우측 하단 미니 네비게이터
     if (el('sbPrevPageBtn')) el('sbPrevPageBtn').addEventListener('click', function () { goPage(state.pageIndex - 1); });
     if (el('sbNextPageBtn')) el('sbNextPageBtn').addEventListener('click', function () { goPage(state.pageIndex + 1); });
+    if (el('sbWebPrevPgBtn')) el('sbWebPrevPgBtn').addEventListener('click', function () { goPage(state.pageIndex - 1); });
+    if (el('sbWebNextPgBtn')) el('sbWebNextPgBtn').addEventListener('click', function () { goPage(state.pageIndex + 1); });
+    if (el('sbAddWebPageBtn')) el('sbAddWebPageBtn').addEventListener('click', function () {
+      var def = (el('sbWebUrlInput') && el('sbWebUrlInput').value) || 'https://www.geogebra.org/classic?lang=ko';
+      var u = prompt('지금 쪽 바로 뒤에 끼울 웹 주소를 넣으세요.\n(유튜브 · 지오지브라 · 데스모스 · 패들렛 · 수업 사이트 등)', def);
+      if (u) insertWebPage(u);
+    });
+    if (el('sbWebInsertPageBtn')) el('sbWebInsertPageBtn').addEventListener('click', function () {
+      var u = el('sbWebUrlInput') && el('sbWebUrlInput').value;
+      if (curPage().kind === 'web') { showToast('이미 웹 쪽입니다. 다른 주소를 넣고 [열기]를 누르면 이 쪽의 주소가 바뀝니다.'); return; }
+      insertWebPage(u);
+    });
     if (el('sbAddPageBtn')) el('sbAddPageBtn').addEventListener('click', function () {
       state.pages.push(createBlankPage(state.bgMode));
       goPage(state.pages.length - 1);
