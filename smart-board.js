@@ -440,7 +440,55 @@
 
   // 화살표: 직선(line) 객체에 arrow = 1(한쪽) / 2(양쪽)을 붙여 그립니다. 선택·이동·지우개는 직선과 똑같이 동작합니다.
   function arrowHeadSize(o) { return Math.max(20, (o.size || 5) * 4.2); }
+  // 꺾인(elbow)·곡선(curve) 화살표의 경로 — 가로로 더 길면 가로로 나갔다 들어오고, 세로로 더 길면 세로로 나갔다 들어옵니다.
+  function arrowRoutePath(ctx, o, sx, sy, ex, ey) {
+    var horiz = Math.abs(o.x2 - o.x1) >= Math.abs(o.y2 - o.y1);
+    if (o.route === 'elbow') {
+      ctx.moveTo(sx, sy);
+      if (horiz) { var mx = (o.x1 + o.x2) / 2; ctx.lineTo(mx, sy); ctx.lineTo(mx, ey); }
+      else { var my = (o.y1 + o.y2) / 2; ctx.lineTo(sx, my); ctx.lineTo(ex, my); }
+      ctx.lineTo(ex, ey);
+    } else {
+      var c = arrowCurveCtrl(o);
+      ctx.moveTo(sx, sy); ctx.bezierCurveTo(c.c1x, c.c1y, c.c2x, c.c2y, ex, ey);
+    }
+  }
+  function arrowCurveCtrl(o) {
+    var horiz = Math.abs(o.x2 - o.x1) >= Math.abs(o.y2 - o.y1);
+    var k = 0.55;
+    if (horiz) { var hx = (o.x2 - o.x1) * k; return { c1x: o.x1 + hx, c1y: o.y1, c2x: o.x2 - hx, c2y: o.y2 }; }
+    var vy = (o.y2 - o.y1) * k; return { c1x: o.x1, c1y: o.y1 + vy, c2x: o.x2, c2y: o.y2 - vy };
+  }
+  // 화살촉 방향(끝점에서 들어오는 방향, 시작점에서 나가는 반대 방향)
+  function arrowEndDirs(o) {
+    function norm(x, y) { var l = Math.sqrt(x * x + y * y) || 1; return { x: x / l, y: y / l }; }
+    if (!o.route) { var d = norm(o.x2 - o.x1, o.y2 - o.y1); return { end: d, start: { x: -d.x, y: -d.y } }; }
+    var horiz = Math.abs(o.x2 - o.x1) >= Math.abs(o.y2 - o.y1);
+    if (o.route === 'elbow') {
+      var e = horiz ? norm(o.x2 - (o.x1 + o.x2) / 2 || 1, 0) : norm(0, o.y2 - (o.y1 + o.y2) / 2 || 1);
+      var st = horiz ? norm(o.x1 - (o.x1 + o.x2) / 2 || -1, 0) : norm(0, o.y1 - (o.y1 + o.y2) / 2 || -1);
+      return { end: e, start: st };
+    }
+    var c = arrowCurveCtrl(o);
+    return { end: norm(o.x2 - c.c2x || (o.x2 - o.x1), o.y2 - c.c2y || (o.y2 - o.y1)), start: norm(o.x1 - c.c1x || (o.x1 - o.x2), o.y1 - c.c1y || (o.y1 - o.y2)) };
+  }
   function drawArrowLine(ctx, o) {
+    if (o.route) {
+      var dirs = arrowEndDirs(o);
+      var hs0 = arrowHeadSize(o);
+      var rsx = o.x1, rsy = o.y1, rex = o.x2 - dirs.end.x * hs0 * 0.5, rey = o.y2 - dirs.end.y * hs0 * 0.5;
+      if (o.arrow === 2) { rsx -= dirs.start.x * hs0 * 0.5; rsy -= dirs.start.y * hs0 * 0.5; }
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); arrowRoutePath(ctx, o, rsx, rsy, rex, rey); ctx.stroke();
+      ctx.fillStyle = o.color || '#ef4444';
+      var headR = function (tx, ty, vx, vy) {
+        var bx = tx - vx * hs0, by = ty - vy * hs0, w = hs0 * 0.55;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(bx - vy * w, by + vx * w); ctx.lineTo(bx + vy * w, by - vx * w); ctx.closePath(); ctx.fill();
+      };
+      if (o.arrow) headR(o.x2, o.y2, dirs.end.x, dirs.end.y);
+      if (o.arrow === 2) headR(o.x1, o.y1, dirs.start.x, dirs.start.y);
+      return;
+    }
     var dx = o.x2 - o.x1, dy = o.y2 - o.y1, len = Math.sqrt(dx * dx + dy * dy) || 1;
     var ux = dx / len, uy = dy / len, hs = Math.min(arrowHeadSize(o), len * 0.6);
     var sx = o.x1, sy = o.y1, ex = o.x2, ey = o.y2;
@@ -462,6 +510,10 @@
     head(o.x2, o.y2, ux, uy);
     if (o.arrow === 2) head(o.x1, o.y1, -ux, -uy);
   }
+
+  // 화살표 종류: 직선 · 양쪽 · 꺾인 · 곡선 (Shift+L을 누를 때마다 차례로 바뀜)
+  var ARROW_TOOLS = { arrow: { arrow: 1 }, arrow2: { arrow: 2 }, arrowElbow: { arrow: 1, route: 'elbow' }, arrowCurve: { arrow: 1, route: 'curve' } };
+  var ARROW_CYCLE = ['arrow', 'arrowElbow', 'arrowCurve', 'arrow2'];
 
   function drawInkObject(ctx, o) {
     ctx.save();
@@ -750,6 +802,13 @@
   function iconSvg(def) {
     var head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">';
     if (!def) return head + '<rect x="8" y="8" width="240" height="240" rx="52" fill="#e2e8f0"/></svg>';
+    if (def.img) {
+      // 앱 공식 아이콘 그림(둥근 모서리로 잘라 흰 테두리 타일 위에)
+      return head + '<defs><clipPath id="rc"><rect x="8" y="8" width="240" height="240" rx="52"/></clipPath></defs>' +
+        '<rect x="8" y="8" width="240" height="240" rx="52" fill="#ffffff"/>' +
+        '<image href="' + def.img + '" x="8" y="8" width="240" height="240" clip-path="url(#rc)" preserveAspectRatio="xMidYMid slice"/>' +
+        '<rect x="8" y="8" width="240" height="240" rx="52" fill="none" stroke="#cbd5e1" stroke-width="4"/></svg>';
+    }
     if (def.t) {
       var lab = String(def.t), fsz = lab.length <= 2 ? 104 : lab.length <= 3 ? 86 : lab.length <= 5 ? 62 : lab.length <= 7 ? 48 : 38;
       return head + '<rect x="8" y="8" width="240" height="240" rx="52" fill="' + def.c + '"/>' +
@@ -1020,6 +1079,20 @@
   var LASER_HOLD_MS = 3000;
   try { var _lh = parseInt(localStorage.getItem('sbLaserHold_v1'), 10); if (LASER_HOLD_OPTIONS.indexOf(_lh) >= 0) LASER_HOLD_MS = _lh; } catch (e) {}
   var LASER_FADE_MS = 600;
+  // 레이저 모양(네온 · 점선 · 혜성 꼬리 · 형광 띠 · 점만)과 색
+  var LASER_STYLES = { neon: '네온 선', dash: '점선', comet: '혜성 꼬리', marker: '형광 띠', dot: '점만(포인터)' };
+  var LASER_COLORS = { red: [239, 68, 68], green: [34, 197, 94], blue: [59, 130, 246], yellow: [250, 204, 21], purple: [168, 85, 247], white: [248, 250, 252] };
+  var laserStyle = 'neon', laserColorKey = 'red';
+  try { var _ls = localStorage.getItem('sbLaserStyle_v1'); if (LASER_STYLES[_ls]) laserStyle = _ls; var _lc = localStorage.getItem('sbLaserColor_v1'); if (LASER_COLORS[_lc]) laserColorKey = _lc; } catch (e) {}
+  function setLaserLook(styleKey, colorKey) {
+    if (styleKey && LASER_STYLES[styleKey]) laserStyle = styleKey;
+    if (colorKey && LASER_COLORS[colorKey]) laserColorKey = colorKey;
+    try { localStorage.setItem('sbLaserStyle_v1', laserStyle); localStorage.setItem('sbLaserColor_v1', laserColorKey); } catch (e) {}
+    document.querySelectorAll('[data-laser-style]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-laser-style') === laserStyle); });
+    document.querySelectorAll('[data-laser-color]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-laser-color') === laserColorKey); });
+  }
+  function laserRgba(a, key) { var c = LASER_COLORS[key || laserColorKey] || LASER_COLORS.red; return 'rgba(' + c[0] + ', ' + c[1] + ', ' + c[2] + ', ' + a + ')'; }
+  var COMET_MS = 650;
   function laserHoldLabel(ms) { return ms ? (ms / 1000) + '초' : '계속 유지'; }
   function setLaserHold(ms, quiet) {
     LASER_HOLD_MS = ms;
@@ -1050,6 +1123,8 @@
     state.laserStrokes = (state.laserStrokes || []).filter(function (s) {
       if (!s || !s.points || !s.points.length) return false;
       if (s.active) return true;
+      if ((s.style || laserStyle) === 'comet') return (now - (s.endT || s.lastT || now)) < COMET_MS;
+      if ((s.style || laserStyle) === 'dot') return (now - (s.endT || s.lastT || now)) < 350;
       if (!LASER_HOLD_MS) return true;
       return (now - (s.endT || s.lastT || now)) < LASER_HOLD_MS + LASER_FADE_MS;
     });
@@ -1070,15 +1145,25 @@
         liveCtx.save();
         liveCtx.lineCap = 'round';
         liveCtx.lineJoin = 'round';
-        liveCtx.shadowColor = '#ef4444';
-        liveCtx.shadowBlur = 13;
-        liveCtx.strokeStyle = 'rgba(239, 68, 68, ' + alpha + ')';
-        liveCtx.lineWidth = 4.6 * alpha + 2.2;
-
-        if (pts.length === 1) {
-          liveCtx.fillStyle = 'rgba(239, 68, 68, ' + alpha + ')';
+        var lst = s.style || laserStyle, lcol = s.col || laserColorKey;
+        var glow = laserRgba(1, lcol);
+        if (lst === 'comet') {
+          // 혜성 꼬리: 최근에 지나간 자리만 밝고, 오래된 자리일수록 가늘고 흐려집니다.
+          liveCtx.shadowColor = glow; liveCtx.shadowBlur = 12;
+          for (var ci = 1; ci < pts.length; ci++) {
+            var cage = now - (pts[ci].t || now);
+            if (cage > COMET_MS) continue;
+            var cf = 1 - cage / COMET_MS;
+            liveCtx.strokeStyle = laserRgba(0.95 * cf, lcol);
+            liveCtx.lineWidth = 1.5 + 7 * cf;
+            liveCtx.beginPath(); liveCtx.moveTo(pts[ci - 1].x, pts[ci - 1].y); liveCtx.lineTo(pts[ci].x, pts[ci].y); liveCtx.stroke();
+          }
+        } else if (lst === 'dot') {
+          // 점만: 선은 남기지 않고 펜 끝에 큰 빛점만 보여 줍니다.
+        } else if (pts.length === 1) {
+          liveCtx.fillStyle = laserRgba(alpha, lcol);
           liveCtx.beginPath();
-          liveCtx.arc(pts[0].x, pts[0].y, 4.5, 0, Math.PI * 2);
+          liveCtx.arc(pts[0].x, pts[0].y, lst === 'marker' ? 10 : 4.5, 0, Math.PI * 2);
           liveCtx.fill();
         } else {
           liveCtx.beginPath();
@@ -1086,24 +1171,42 @@
           for (var i = 1; i < pts.length; i++) {
             liveCtx.lineTo(pts[i].x, pts[i].y);
           }
-          liveCtx.stroke();
-
-          // 중심부 밝은 코어 선을 한 겹 더해 여러 획이 겹쳐도 선명하게 보이도록 표현
-          liveCtx.shadowBlur = 0;
-          liveCtx.strokeStyle = 'rgba(255, 235, 235, ' + (alpha * 0.72) + ')';
-          liveCtx.lineWidth = Math.max(1.4, 2.0 * alpha);
-          liveCtx.stroke();
+          if (lst === 'marker') {
+            liveCtx.strokeStyle = laserRgba(0.38 * alpha, lcol);
+            liveCtx.lineWidth = 22;
+            liveCtx.stroke();
+          } else {
+            if (lst === 'dash') liveCtx.setLineDash([16, 12]);
+            liveCtx.shadowColor = glow;
+            liveCtx.shadowBlur = 13;
+            liveCtx.strokeStyle = laserRgba(alpha, lcol);
+            liveCtx.lineWidth = 4.6 * alpha + 2.2;
+            liveCtx.stroke();
+            // 중심부 밝은 코어 선을 한 겹 더해 여러 획이 겹쳐도 선명하게 보이도록 표현
+            liveCtx.shadowBlur = 0;
+            liveCtx.strokeStyle = 'rgba(255, 255, 255, ' + (alpha * 0.6) + ')';
+            liveCtx.lineWidth = Math.max(1.4, 2.0 * alpha);
+            liveCtx.stroke();
+            liveCtx.setLineDash([]);
+          }
         }
 
         // 현재 그리고 있는 획 또는 방금 끝난 획 끝에 포인터 광점 표시
         if (s.active || age < 350) {
           var head = pts[pts.length - 1];
           liveCtx.globalAlpha = s.active ? 1 : Math.max(0, 1 - age / 350);
+          liveCtx.shadowColor = glow;
+          if (lst === 'dot') {
+            liveCtx.shadowBlur = 30;
+            liveCtx.fillStyle = laserRgba(0.35, lcol);
+            liveCtx.beginPath(); liveCtx.arc(head.x, head.y, 22, 0, Math.PI * 2); liveCtx.fill();
+            liveCtx.fillStyle = laserRgba(0.95, lcol);
+            liveCtx.beginPath(); liveCtx.arc(head.x, head.y, 9, 0, Math.PI * 2); liveCtx.fill();
+          }
           liveCtx.fillStyle = '#ffffff';
-          liveCtx.shadowColor = '#ef4444';
           liveCtx.shadowBlur = 16;
           liveCtx.beginPath();
-          liveCtx.arc(head.x, head.y, 5.5, 0, Math.PI * 2);
+          liveCtx.arc(head.x, head.y, lst === 'dot' ? 4 : 5.5, 0, Math.PI * 2);
           liveCtx.fill();
         }
         liveCtx.restore();
@@ -1507,10 +1610,10 @@
     }
     // 도형·스탬프 드롭다운 메뉴 안의 도구가 선택되면 트리거 버튼에 현재 도구 표시
     var SUB_TOOL_LABELS = {
-      line: '직선', arrow: '화살표', arrow2: '양쪽화살표', rect: '사각형', circle: '원', fillRect: '채움사각', note: '포스트잇', icon: '아이콘',
+      line: '직선', arrow: '화살표', arrow2: '양쪽화살표', arrowElbow: '꺾인화살표', arrowCurve: '곡선화살표', rect: '사각형', circle: '원', fillRect: '채움사각', note: '포스트잇', icon: '아이콘',
       cover: '가림막', text: '텍스트', stamp: '①스탬프', sqStamp: '▣스탬프'
     };
-    var SUB_TOOL_KEYS = { note: 'n', line: 'l', arrow: 'l', arrow2: 'l', rect: 'r', circle: 'c', text: 't', stamp: 's', sqStamp: 'q' };
+    var SUB_TOOL_KEYS = { note: 'n', line: 'l', arrow: 'l', arrow2: 'l', arrowElbow: 'l', arrowCurve: 'l', rect: 'r', circle: 'c', text: 't', stamp: 's', sqStamp: 'q' };
     var moreBtn = el('sbMoreToolsBtn');
     var moreLbl = el('sbMoreToolsLabel');
     var moreKey = el('sbMoreToolsKey');
@@ -1524,7 +1627,7 @@
       }
       // 지금 고른 도형의 단축키를 버튼 옆에 보여 줍니다(단축키가 없는 도구는 숨김).
       if (moreKey) {
-        if (SUB_TOOL_KEYS[nextTool]) setKbd(moreKey, SUB_TOOL_KEYS[nextTool], (nextTool === 'arrow' || nextTool === 'arrow2') ? '⇧' : '');
+        if (SUB_TOOL_KEYS[nextTool]) setKbd(moreKey, SUB_TOOL_KEYS[nextTool], ARROW_TOOLS[nextTool] ? '⇧' : '');
         else { moreKey.textContent = ''; moreKey.hidden = true; moreKey.removeAttribute('data-sc-def'); }
       }
     }
@@ -2108,7 +2211,7 @@
     var eff = state.tool;
     if (ev.ctrlKey && ev.shiftKey) eff = 'fillRect';
     else if (ev.ctrlKey) eff = 'rect';
-    else if (ev.shiftKey && eff !== 'circle' && eff !== 'arrow' && eff !== 'arrow2') eff = 'line';
+    else if (ev.shiftKey && eff !== 'circle' && !ARROW_TOOLS[eff]) eff = 'line';
     pointer.effectiveTool = eff;
 
     if (eff === 'text') {
@@ -2141,7 +2244,7 @@
     }
     if (eff === 'laser') {
       var lNow = Date.now();
-      var newLaserStroke = { points: [{ x: pt.x, y: pt.y, t: lNow }], lastT: lNow, endT: 0, active: true };
+      var newLaserStroke = { points: [{ x: pt.x, y: pt.y, t: lNow }], lastT: lNow, endT: 0, active: true, style: laserStyle, col: laserColorKey };
       state.laserStrokes.push(newLaserStroke);
       pointer.currentLaserStroke = newLaserStroke;
       if (!state.laserRaf) state.laserRaf = requestAnimationFrame(renderLaserLoop);
@@ -2323,10 +2426,11 @@
       liveCtx.save(); liveCtx.globalAlpha = 0.6;
       drawInkObject(liveCtx, { type: 'icon', iconId: state.iconId, x: pt.x - isz / 2, y: pt.y - isz / 2, w: isz, h: isz });
       liveCtx.restore();
-    } else if (eff === 'line' || eff === 'arrow' || eff === 'arrow2' || eff === 'rect' || eff === 'fillRect' || eff === 'cover' || eff === 'circle') {
+    } else if (eff === 'line' || ARROW_TOOLS[eff] || eff === 'rect' || eff === 'fillRect' || eff === 'cover' || eff === 'circle') {
       liveCtx.clearRect(0, 0, curPg.width, curPg.height);
-      if (eff === 'line' || eff === 'arrow' || eff === 'arrow2') {
-        drawInkObject(liveCtx, { type: 'line', arrow: eff === 'arrow' ? 1 : eff === 'arrow2' ? 2 : 0, x1: pointer.startX, y1: pointer.startY, x2: pt.x, y2: pt.y, color: state.color, size: state.size });
+      if (eff === 'line' || ARROW_TOOLS[eff]) {
+        var at = ARROW_TOOLS[eff] || { arrow: 0 };
+        drawInkObject(liveCtx, { type: 'line', arrow: at.arrow, route: at.route, x1: pointer.startX, y1: pointer.startY, x2: pt.x, y2: pt.y, color: state.color, size: Math.max(2, state.size) });
       } else {
         drawInkObject(liveCtx, { type: eff, x: pointer.startX, y: pointer.startY, w: pt.x - pointer.startX, h: pt.y - pointer.startY, color: state.color, size: state.size, revealed: false, perfect: !!ev.shiftKey });
       }
@@ -2520,9 +2624,12 @@
       if (!ICON_DEFS[state.iconId]) { showToast('아이콘 창에서 붙일 아이콘을 먼저 고르세요. (I)'); openIconPanel && openIconPanel(); return; }
       pointer.noteTarget = null;   // placeIconAt이 메모 소속을 직접 정합니다
       placeIconAt(state.iconId, pt.x, pt.y);
-    } else if ((eff === 'arrow' || eff === 'arrow2') && pointer.moved) {
+    } else if (ARROW_TOOLS[eff] && pointer.moved) {
       // 화살표는 자동 번호 스탬프를 붙이지 않습니다.
-      curPg.objects.push({ id: uid(), type: 'line', arrow: eff === 'arrow' ? 1 : 2, x1: pointer.startX, y1: pointer.startY, x2: pt.x, y2: pt.y, color: state.color, size: Math.max(2, state.size) });
+      var at2 = ARROW_TOOLS[eff];
+      var ao = { id: uid(), type: 'line', arrow: at2.arrow, x1: pointer.startX, y1: pointer.startY, x2: pt.x, y2: pt.y, color: state.color, size: Math.max(2, state.size) };
+      if (at2.route) ao.route = at2.route;
+      curPg.objects.push(ao);
       curPg.redoStack = [];
       redoSnaps.delete(curPg);
       liveCtx.clearRect(0, 0, curPg.width, curPg.height);
@@ -5332,6 +5439,13 @@
       menu.querySelectorAll('[data-laser-hold]').forEach(function (b) {
         b.addEventListener('click', function () { setLaserHold(+b.getAttribute('data-laser-hold')); closeAllPopovers(); if (state.tool !== 'laser') setTool('laser'); });
       });
+      menu.querySelectorAll('[data-laser-style]').forEach(function (b) {
+        b.addEventListener('click', function () { setLaserLook(b.getAttribute('data-laser-style'), null); if (state.tool !== 'laser') setTool('laser'); showToast('레이저 모양: ' + LASER_STYLES[laserStyle]); });
+      });
+      menu.querySelectorAll('[data-laser-color]').forEach(function (b) {
+        b.addEventListener('click', function () { setLaserLook(null, b.getAttribute('data-laser-color')); if (state.tool !== 'laser') setTool('laser'); });
+      });
+      setLaserLook(null, null);
       if (el('sbLaserClearBtn')) el('sbLaserClearBtn').addEventListener('click', function () { clearLaserStrokes(); closeAllPopovers(); showToast('레이저 선을 모두 지웠습니다.'); });
       syncLaserHoldUi();
     })();
@@ -5982,7 +6096,7 @@
         else if (k === 'c') setTool('circle');
         else if (k === 'n') setTool(state.tool === 'note' ? (state.lastDrawTool || 'pen') : 'note');
         else if (k === 'i') { if (!e.repeat) toggleIconPanel(); }
-        else if (e.shiftKey && k === 'l') setTool(state.tool === 'arrow' ? 'arrow2' : 'arrow');
+        else if (e.shiftKey && k === 'l') { var ai = ARROW_CYCLE.indexOf(state.tool); setTool(ARROW_CYCLE[(ai + 1) % ARROW_CYCLE.length]); showToast(({ arrow: '→ 화살표', arrowElbow: '⤷ 꺾인 화살표', arrowCurve: '↷ 곡선 화살표', arrow2: '↔ 양쪽 화살표' })[state.tool] + ' (Shift+L로 다음 모양)'); }
         else if (k === 'l') setTool('line');
         else if (k === 'p') setTool('pen');
         else if (k === 'h') setTool('highlighter');
