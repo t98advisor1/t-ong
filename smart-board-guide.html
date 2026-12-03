@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>스마트 판서 사용설명서 — 영상 · 단축키 핸드아웃</title>
   <meta name="description" content="스마트 판서 보드(v2.8)의 모든 기능을 음성 해설 영상과 단계별 설명, 단축키 핸드아웃으로 안내합니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f4f6fb; --surface: #ffffff; --soft: #eef2ff; --text: #172033; --muted: #5b6478; --line: #e2e6ef;
@@ -155,6 +158,33 @@
       .explain { grid-template-columns: 1.4fr 1fr; }
       .card { break-inside: avoid; }
     }
+
+    /* ── 읽기 편한 화면 (나이스 도움말처럼 차분한 글꼴 · 눈부심 줄인 배경 · 상위/하위 메뉴 구분) ── */
+    :root { --bg: #e9eef5; --surface: #ffffff; --line: #cfd8e6; --text: #1c2536; --navy: #1b2e5a; }
+    body { font-family: 'Noto Sans KR', 'Pretendard', 'Malgun Gothic', system-ui, sans-serif; font-weight: 400; letter-spacing: -0.01em; }
+    b, strong { font-weight: 700; }
+    /* 왼쪽 메뉴: 연한 회청색 바탕 + 상위 메뉴(묶음)는 크고 굵게, 하위 메뉴는 한 칸 들여서 */
+    .side { background: #f2f5fa; border-right: 1px solid var(--line); padding: 12px 12px 40px; }
+    .side h4 { margin: 20px 0 6px; padding: 9px 12px; font-size: 1.02rem; font-weight: 900; letter-spacing: -0.01em; color: #fff;
+      background: var(--navy); border-radius: 10px; box-shadow: 0 2px 6px rgba(27,46,90,.18); }
+    .side h4:first-child { margin-top: 2px; }
+    .side a { margin-left: 12px; padding: 7px 10px; font-weight: 500; font-size: 0.9rem; color: #33405a; border-left: 3px solid #d3dbea; border-radius: 0 10px 10px 0; }
+    .side a i { flex: 0 0 24px; height: 24px; font-size: 0.72rem; font-weight: 700; background: #e3e9f6; color: var(--navy); }
+    .side a:hover { background: #e4ebf8; border-left-color: #93a8d6; }
+    .side a.active { background: #dbe6fb; color: var(--navy); font-weight: 700; border-left-color: var(--accent); }
+    .side a.active i { background: var(--accent); color: #fff; }
+    /* 본문: 흰 종이 한 장처럼 테두리와 그림자로 감싸 눈부심을 줄임 */
+    .content { padding: 24px 28px 70px; }
+    .page.show { background: #fbfcfe; border: 1px solid var(--line); border-radius: 18px; padding: 26px 30px 30px; box-shadow: 0 6px 22px rgba(27,46,90,.08); }
+    .crumb { font-weight: 500; font-size: 0.85rem; color: #6a7488; }
+    .page h2 { font-size: 1.9rem; font-weight: 900; color: var(--navy); padding: 0 0 10px 14px; margin-bottom: 10px; border-left: 6px solid var(--accent); border-bottom: 2px solid #dfe6f2; line-height: 1.3; }
+    .page .lead { font-size: 1.04rem; color: #4b566b; font-weight: 500; }
+    .card { background: #ffffff; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(27,46,90,.06); }
+    .card h3 { font-size: 1.12rem; font-weight: 900; color: var(--navy); padding-bottom: 8px; border-bottom: 1px dashed #d6deeb; }
+    ol.steps li { line-height: 1.75; margin-bottom: 10px; }
+    .sec-title { font-weight: 900; color: var(--navy); }
+    .hello h2 { color: #fff; border: 0; padding: 0; }
+    @media (max-width: 900px) { .page.show { padding: 18px 16px 22px; border-radius: 14px; } .side a { margin-left: 0; } }
   </style>
 </head>
 <body>
