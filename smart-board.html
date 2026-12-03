@@ -190,6 +190,7 @@
           <button type="button" class="sb-mini-btn" data-web-url="https://www.daum.net/" title="새 탭에서 열기">다음 ↗</button>
           <button type="button" class="sb-mini-btn sb-web-adblock-btn" id="sbAdBlockGuideBtn" title="모바일(Firefox + uBlock Origin) 및 PC 유튜브 광고제거 스크린샷 설치 매뉴얼">광고제거(?)</button>
           <div class="sb-web-quick-tools" id="sbWebQuickTools">
+            <button type="button" class="sb-web-qtool" id="sbWebWinToggleBtn" title="웹 화면을 판서판 안의 창으로 만들어 끌어서 옮기고 크기를 바꿉니다">🪟 창 모드</button>
             <button type="button" class="sb-web-qtool" id="sbWebInteractToggleBtn" data-web-qtool="interact" title="웹페이지·유튜브 클릭 및 스크롤 조작">웹 조작</button>
             <button type="button" class="sb-web-qtool active" id="sbWebPenBtn" data-web-qtool="pen" title="웹 화면 위 펜 필기">펜 필기</button>
             <button type="button" class="sb-web-qtool" id="sbWebCircleStampBtn" data-web-qtool="stamp" title="웹 화면 위 완벽한 원형 ①②③ 스탬프 찍기">① 원형스탬프</button>
@@ -216,6 +217,8 @@
       <div class="sb-canvas-viewport" id="sbViewport">
         <div class="sb-board-frame" id="sbBoardFrame">
           <canvas id="sbBgCanvas" width="1280" height="720"></canvas>
+          <div class="sb-webwin-bar" id="sbWebWinBar" style="display:none;"><span class="sb-webwin-grab">⠿ 🌐 웹 창 — 여기를 끌면 이동 · ◢ 모서리로 크기</span><button type="button" id="sbWebWinMaxBtn" title="웹 화면을 판서판 가득 채우기">⛶ 꽉 차게</button></div>
+          <div class="sb-webwin-grip" id="sbWebWinGrip" style="display:none;" title="끌어서 웹 창 크기 조절"></div>
           <iframe id="sbWebFrame" class="sb-web-frame" title="내장 수업 웹 브라우저" referrerpolicy="no-referrer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="display:none;"></iframe>
           <canvas id="sbInkCanvas" width="1280" height="720"></canvas>
           <canvas id="sbLiveCanvas" width="1280" height="720"></canvas>
