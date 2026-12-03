@@ -1442,6 +1442,61 @@
     });
   }
 
+  // ── 웹 창 모드: 웹 화면을 판서판 안의 창으로 띄워 끌어서 옮기고 크기를 바꿉니다(창 밖·창 위 모두 판서 가능) ──
+  var webWin = { on: false, x: 0.05, y: 0.08, w: 0.6, h: 0.78 };
+  try { var _ww = JSON.parse(localStorage.getItem('sbWebWin_v1') || 'null'); if (_ww && typeof _ww.w === 'number') webWin = Object.assign(webWin, _ww); } catch (e) {}
+  function saveWebWin() { try { localStorage.setItem('sbWebWin_v1', JSON.stringify(webWin)); } catch (e) {} }
+  function applyWebWin() {
+    var bar = el('sbWebWinBar'), grip = el('sbWebWinGrip'), tg = el('sbWebWinToggleBtn');
+    var on = state.webActive && webWin.on;
+    if (tg) { tg.classList.toggle('active', !!webWin.on); tg.textContent = webWin.on ? '🪟 창 모드 켜짐' : '🪟 창 모드'; }
+    boardFrame.classList.toggle('web-win-on', on);
+    if (!webFrame) return;
+    if (!on) {
+      webFrame.style.left = webFrame.style.top = webFrame.style.width = webFrame.style.height = '';
+      if (bar) bar.style.display = 'none';
+      if (grip) grip.style.display = 'none';
+      return;
+    }
+    webWin.w = Math.max(0.2, Math.min(1, webWin.w)); webWin.h = Math.max(0.2, Math.min(0.96, webWin.h));
+    webWin.x = Math.max(0, Math.min(1 - webWin.w, webWin.x)); webWin.y = Math.max(0.04, Math.min(1 - webWin.h, webWin.y));
+    webFrame.style.left = (webWin.x * 100) + '%'; webFrame.style.top = (webWin.y * 100) + '%';
+    webFrame.style.width = (webWin.w * 100) + '%'; webFrame.style.height = (webWin.h * 100) + '%';
+    if (bar) { bar.style.display = 'flex'; bar.style.left = (webWin.x * 100) + '%'; bar.style.width = (webWin.w * 100) + '%'; bar.style.top = 'calc(' + (webWin.y * 100) + '% - 34px)'; }
+    if (grip) { grip.style.display = 'block'; grip.style.left = 'calc(' + ((webWin.x + webWin.w) * 100) + '% - 22px)'; grip.style.top = 'calc(' + ((webWin.y + webWin.h) * 100) + '% - 22px)'; }
+  }
+  function setWebWin(on) {
+    webWin.on = !!on; saveWebWin(); applyWebWin();
+    if (state.webActive) showToast(on ? '웹 창 모드: 위쪽 띠를 끌면 이동, 오른쪽 아래 ◢로 크기 조절. 창 밖 빈 곳에도 판서할 수 있어요.' : '웹 화면을 판서판 가득 채웠습니다.');
+  }
+  (function bindWebWin() {
+    var bar = el('sbWebWinBar'), grip = el('sbWebWinGrip');
+    if (!bar || !grip) return;
+    var drag = null;
+    function start(ev, kind) {
+      if (ev.target.closest('button')) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var r = boardFrame.getBoundingClientRect();
+      drag = { kind: kind, id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, r: r, o: Object.assign({}, webWin) };
+      boardFrame.classList.add('web-win-dragging');
+      try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {}
+    }
+    function move(ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var dx = (ev.clientX - drag.sx) / drag.r.width, dy = (ev.clientY - drag.sy) / drag.r.height;
+      if (drag.kind === 'move') { webWin.x = drag.o.x + dx; webWin.y = drag.o.y + dy; }
+      else { webWin.w = drag.o.w + dx; webWin.h = drag.o.h + dy; }
+      applyWebWin();
+    }
+    function end(ev) { if (!drag || ev.pointerId !== drag.id) return; drag = null; boardFrame.classList.remove('web-win-dragging'); saveWebWin(); }
+    bar.addEventListener('pointerdown', function (ev) { start(ev, 'move'); });
+    grip.addEventListener('pointerdown', function (ev) { start(ev, 'size'); });
+    [bar, grip].forEach(function (h) { h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end); });
+    bar.addEventListener('dblclick', function () { setWebWin(false); });
+    if (el('sbWebWinMaxBtn')) el('sbWebWinMaxBtn').addEventListener('click', function () { setWebWin(false); });
+    if (el('sbWebWinToggleBtn')) el('sbWebWinToggleBtn').addEventListener('click', function () { setWebWin(!webWin.on); });
+  })();
+
   function setWebInteractMode(interactOn) {
     state.webInteract = !!interactOn;
     boardFrame.classList.toggle('web-interact-on', state.webInteract);
@@ -1493,6 +1548,7 @@
       webFrame.src = targetUrl;
     }
     fitViewport();
+    applyWebWin();
     // 유튜브·구글 드라이브는 바로 재생/페이지 넘김할 수 있도록 웹 조작 모드로, 일반 웹은 현재 도구 유지
     if (opts.quiet) {
       setWebInteractMode(!!(ytEmbed || driveEmbed));
@@ -1521,6 +1577,7 @@
       webFrame.style.display = 'none';
       webFrame.src = 'about:blank';
     }
+    applyWebWin();
     fitViewport();
   }
 
