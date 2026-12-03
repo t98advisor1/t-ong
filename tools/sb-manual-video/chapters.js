@@ -95,9 +95,9 @@ module.exports = [
   },
   {
     id: 'c03-shapes',
-    title: '도형 · 텍스트 · 포스트잇',
+    title: '도형 · 텍스트 · 포스트잇 · 아이콘',
     async run(page, d) {
-      await d.titleCard('3장', '도형 · 텍스트 · 포스트잇', 'R 사각형 · C 원 · L 직선 · T 텍스트 · N 포스트잇', '3장. 도형과 텍스트, 꾹 눌러 도형, 그리고 포스트잇 메모입니다.');
+      await d.titleCard('3장', '도형 · 텍스트 · 포스트잇', 'R 사각형 · C 원 · L 직선 · T 텍스트 · N 포스트잇 · I 아이콘', '3장. 도형과 텍스트, 꾹 눌러 도형, 포스트잇 메모와 아이콘입니다.');
       await d.say('<b>도형</b> 메뉴에 직선 · 사각형 · 원 · 채움사각 · 텍스트', '도형 메뉴에는 직선, 사각형, 원, 텍스트가 있습니다.');
       await d.click('#sbMoreToolsBtn', 1100);
       await d.click('#sbMoreToolsMenu [data-sb-tool="rect"]', 400);
@@ -146,6 +146,30 @@ module.exports = [
       await d.tapAt(1040 - 60 - 52, 150 + 19, 900);
       await d.say('접으면 이름표만 — 누르면 다시 펼쳐집니다', '접으면 작은 이름표만 남고, 누르면 다시 펼쳐집니다.');
       await d.tapAt(260, 169, 1400);
+      await d.tapAt(200 + 780 - 18, 150 + 19, 600);
+      await page.keyboard.press('Control+e'); await d.wait(500);
+      await d.say('<b>I</b> 아이콘 모음 — 앱 아이콘을 골라 그림처럼 붙입니다', '아이 키는 아이콘 모음입니다. 앱 아이콘을 골라 그림처럼 붙입니다.');
+      await d.press('i', 'I  아이콘');
+      await d.wait(600);
+      const pick = async (tab, id, x, y) => {
+        await page.click('#sbIconTabs [data-itab="' + tab + '"]'); await d.wait(350);
+        await page.click('#sbIconGrid [data-icon="' + id + '"]'); await d.wait(350);
+        await d.tapAt(x, y, 450);
+      };
+      await pick('구글 워크스페이스', 'googleforms', 140, 300);
+      await pick('구글 워크스페이스', 'googlesheets', 400, 300);
+      await pick('바이브 코딩 · 개발', 'googleappsscript', 660, 300);
+      await pick('생성형 AI · AI 비서', 'googlegemini', 140, 560);
+      await pick('협업 · 메신저 · 수업', 'kakaotalk', 400, 560);
+      await d.say('화살표(<b>Shift+L</b>)로 이으면 워크플로가 됩니다', '쉬프트 엘 화살표로 이으면 워크플로가 됩니다.');
+      await page.click('#sbIconCloseBtn'); await d.wait(300);
+      await d.setSize(4);
+      await d.press('Shift+L', 'Shift+L  화살표');
+      await d.drag(205, 300, 335, 300);
+      await d.drag(465, 300, 595, 300);
+      await d.drag(400, 390, 400, 500);
+      await d.say('목록에 없는 앱은 <b>글자 아이콘</b>으로 만들 수 있습니다', '목록에 없는 앱은 이름을 적어 글자 아이콘으로 만들 수 있습니다.');
+      await d.wait(1200);
     }
   },
   {
