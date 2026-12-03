@@ -2222,3 +2222,15 @@ body.sb-web-active .sb-page-inline { display: none; }
 .sb-icon-howbox { background: #f1f5f9; border-radius: 8px; padding: 6px 8px; }
 .sb-icon-howbox summary { cursor: pointer; font-size: .78rem; font-weight: 800; color: #1e3a8a; }
 .sb-icon-howbox .sb-icon-how { margin-top: 4px; }
+
+/* 아이콘 창 사용법 — 단계별 카드로 넉넉하게 */
+.sb-icon-howbox { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; max-height: 42vh; overflow-y: auto; }
+.sb-icon-howbox summary { font-size: .86rem; padding: 2px 0; }
+.sb-icon-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sb-icon-steps .st { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 10px; }
+.sb-icon-steps .st i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; background: #2563eb; color: #fff; font-weight: 900; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
+.sb-icon-steps .st b { display: block; font-size: .9rem; color: #0f172a; margin-bottom: 3px; }
+.sb-icon-steps .st p { margin: 0; font-size: .82rem; line-height: 1.65; color: #475569; }
+.sb-icon-steps .st p b { display: inline; font-size: inherit; color: #1d4ed8; margin: 0; }
+.sb-icon-steps kbd { background: #e2e8f0; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: .75rem; font-family: inherit; color: #0f172a; }
+.sb-icon-ghost { position: fixed; width: 64px; height: 64px; margin: -32px 0 0 -32px; pointer-events: none; z-index: 200; opacity: .85; filter: drop-shadow(0 6px 14px rgba(0,0,0,.4)); }
