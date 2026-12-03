@@ -2234,3 +2234,9 @@ body.sb-web-active .sb-page-inline { display: none; }
 .sb-icon-steps .st p b { display: inline; font-size: inherit; color: #1d4ed8; margin: 0; }
 .sb-icon-steps kbd { background: #e2e8f0; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: .75rem; font-family: inherit; color: #0f172a; }
 .sb-icon-ghost { position: fixed; width: 64px; height: 64px; margin: -32px 0 0 -32px; pointer-events: none; z-index: 200; opacity: .85; filter: drop-shadow(0 6px 14px rgba(0,0,0,.4)); }
+
+.sb-laser-popover { width: 330px; }
+.sb-laser-style-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.sb-laser-color-row { display: flex; gap: 8px; }
+.sb-laser-color-row button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); cursor: pointer; }
+.sb-laser-color-row button.active { outline: 3px solid #60a5fa; outline-offset: 2px; }
