@@ -969,7 +969,29 @@
       liveCtx.setLineDash([8, 5]);
       liveCtx.strokeRect(s.x, s.y, s.w, s.h);
       liveCtx.restore();
+      var ic = selectedSingleIcon();
+      if (ic) {
+        // 아이콘 하나를 선택하면 오른쪽 아래에 크기 조절 손잡이(◢)를 보여 줍니다.
+        var hx = ic.x + ic.w, hy = ic.y + ic.h;
+        liveCtx.save();
+        liveCtx.fillStyle = '#2563eb'; liveCtx.strokeStyle = '#ffffff'; liveCtx.lineWidth = 3;
+        liveCtx.beginPath(); liveCtx.arc(hx, hy, ICON_HANDLE_R, 0, Math.PI * 2); liveCtx.fill(); liveCtx.stroke();
+        liveCtx.strokeStyle = '#ffffff'; liveCtx.lineWidth = 2.5; liveCtx.beginPath();
+        liveCtx.moveTo(hx - 6, hy - 6); liveCtx.lineTo(hx + 6, hy + 6); liveCtx.moveTo(hx + 6, hy); liveCtx.lineTo(hx + 6, hy + 6); liveCtx.lineTo(hx, hy + 6); liveCtx.stroke();
+        liveCtx.restore();
+      }
     }
+  }
+  var ICON_HANDLE_R = 15;
+  function selectedSingleIcon() {
+    var s = state.selection;
+    if (!s || !s.ids || s.ids.length !== 1) return null;
+    var o = curPage().objects.filter(function (x) { return x.id === s.ids[0]; })[0];
+    return o && o.type === 'icon' ? o : null;
+  }
+  function fitSelectionTo(o) {
+    var b = getObjBounds(o);
+    state.selection.x = b.x - 6; state.selection.y = b.y - 6; state.selection.w = b.w + 12; state.selection.h = b.h + 12;
   }
 
   // ===================================================================
@@ -2011,6 +2033,13 @@
 
     if (state.mode === 'edit' || (state.mode === 'draw' && state.tool === 'select')) {
       pointer.effectiveTool = 'select';
+      var rIcon = selectedSingleIcon();
+      pointer.resizingIcon = null;
+      if (rIcon && Math.abs(pt.x - (rIcon.x + rIcon.w)) <= ICON_HANDLE_R + 8 && Math.abs(pt.y - (rIcon.y + rIcon.h)) <= ICON_HANDLE_R + 8) {
+        pointer.resizingIcon = rIcon;
+        pointer.draggingSelection = false;
+        return;
+      }
       if (state.selection &&
           pt.x >= state.selection.x && pt.x <= state.selection.x + state.selection.w &&
           pt.y >= state.selection.y && pt.y <= state.selection.y + state.selection.h) {
@@ -2175,6 +2204,14 @@
     }
 
     if (state.mode === 'edit' || pointer.effectiveTool === 'select') {
+      if (pointer.resizingIcon && state.selection) {
+        var ro = pointer.resizingIcon;
+        var nsz = Math.round(Math.max(32, Math.min(curPg.width, Math.max(pt.x - ro.x, pt.y - ro.y))));
+        ro.w = ro.h = nsz;
+        fitSelectionTo(ro);
+        renderInk();
+        return;
+      }
       if (pointer.draggingSelection && state.selection) {
         var dx = pt.x - pointer.lastX;
         var dy = pt.y - pointer.lastY;
@@ -2250,8 +2287,11 @@
       drawInkObject(liveCtx, pointer.currentStroke);
     } else if (eff === 'icon') {
       liveCtx.clearRect(0, 0, curPg.width, curPg.height);
-      var isz = Math.max(40, Math.max(Math.abs(pt.x - pointer.startX), Math.abs(pt.y - pointer.startY)));
-      if (pointer.moved || isz > 40) drawInkObject(liveCtx, { type: 'icon', iconId: state.iconId, x: pt.x >= pointer.startX ? pointer.startX : pointer.startX - isz, y: pt.y >= pointer.startY ? pointer.startY : pointer.startY - isz, w: isz, h: isz });
+      // 아이콘은 늘 기본 크기로 붙습니다. 끌면 붙일 자리만 옮겨집니다(손을 뗀 곳에 붙음).
+      var isz = state.iconSize || 96;
+      liveCtx.save(); liveCtx.globalAlpha = 0.6;
+      drawInkObject(liveCtx, { type: 'icon', iconId: state.iconId, x: pt.x - isz / 2, y: pt.y - isz / 2, w: isz, h: isz });
+      liveCtx.restore();
     } else if (eff === 'line' || eff === 'arrow' || eff === 'arrow2' || eff === 'rect' || eff === 'fillRect' || eff === 'cover' || eff === 'circle') {
       liveCtx.clearRect(0, 0, curPg.width, curPg.height);
       if (eff === 'line' || eff === 'arrow' || eff === 'arrow2') {
@@ -2395,6 +2435,7 @@
     }
 
     if (state.mode === 'edit' || pointer.effectiveTool === 'select') {
+      if (pointer.resizingIcon) { pointer.resizingIcon = null; pointer.draggingSelection = false; renderInk(); return; }
       if (!pointer.draggingSelection) {
         var ex = Math.min(pointer.startX, pt.x), ey = Math.min(pointer.startY, pt.y);
         var ew = Math.abs(pt.x - pointer.startX), eh = Math.abs(pt.y - pointer.startY);
@@ -2446,13 +2487,12 @@
     } else if (eff === 'icon') {
       liveCtx.clearRect(0, 0, curPg.width, curPg.height);
       if (!ICON_DEFS[state.iconId]) { showToast('아이콘 창에서 붙일 아이콘을 먼저 고르세요. (I)'); openIconPanel && openIconPanel(); return; }
-      var dz = Math.max(Math.abs(pt.x - pointer.startX), Math.abs(pt.y - pointer.startY));
-      var isz2, ix, iy;
-      if (dz < 30) { isz2 = state.iconSize || 96; ix = pointer.startX - isz2 / 2; iy = pointer.startY - isz2 / 2; }
-      else { isz2 = Math.max(40, dz); ix = pt.x >= pointer.startX ? pointer.startX : pointer.startX - isz2; iy = pt.y >= pointer.startY ? pointer.startY : pointer.startY - isz2; }
+      var isz2 = state.iconSize || 96;
+      var ix = Math.max(0, Math.min(curPg.width - isz2, pt.x - isz2 / 2)), iy = Math.max(0, Math.min(curPg.height - isz2, pt.y - isz2 / 2));
       var idef = ICON_DEFS[state.iconId];
       curPg.objects.push({ id: uid(), type: 'icon', iconId: state.iconId, x: Math.round(ix), y: Math.round(iy), w: Math.round(isz2), h: Math.round(isz2),
-        label: state.iconShowLabel === false ? '' : idef.n, labelColor: iconLabelColorAt(pointer.startX, pointer.startY) });
+        label: state.iconShowLabel === false ? '' : idef.n, labelColor: iconLabelColorAt(pt.x, pt.y) });
+      if (!state.iconTipShown) { state.iconTipShown = true; showToast('붙였습니다! 크기를 바꾸려면 선택(V)으로 아이콘을 누른 뒤 파란 손잡이 ◢를 끄세요. 되돌리기: Ctrl+Z'); }
       curPg.redoStack = [];
       redoSnaps.delete(curPg);
       renderInk();
@@ -5545,7 +5585,9 @@
           state.iconId = b.getAttribute('data-icon');
           setTool('icon');
           renderIconGrid();
-          showToast('[' + (ICON_DEFS[state.iconId] || {}).n + '] 판서를 누르면 붙습니다 · 끌면 원하는 크기로');
+          // 창 안 버튼에 키보드 초점이 남으면 단축키(Ctrl+Z 등)가 안 먹으므로 초점을 판서로 돌려 둡니다.
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          showToast('[' + (ICON_DEFS[state.iconId] || {}).n + '] 판서를 누르면 그 자리에 붙습니다');
         };
         b.oncontextmenu = function (ev) {
           var id = b.getAttribute('data-icon');
@@ -5589,6 +5631,11 @@
         };
       });
       el('sbIconSearch').addEventListener('input', renderIconGrid);
+      var howBox = el('sbIconHowBox');
+      if (howBox) {
+        if (localStorage.getItem('sbIconHow_v1') === 'closed') howBox.open = false;
+        howBox.addEventListener('toggle', function () { try { localStorage.setItem('sbIconHow_v1', howBox.open ? 'open' : 'closed'); } catch (e) {} });
+      }
       el('sbIconCloseBtn').onclick = function () { iconPanel.classList.remove('show'); };
       el('sbIconMinBtn').onclick = function () { iconPanel.classList.toggle('min'); };
       el('sbIconMakeBtn').onclick = function () {
@@ -5620,7 +5667,7 @@
         if (!dragI) return; dragI = null;
         try { localStorage.setItem('sbIconPanelPos_v1', JSON.stringify({ x: parseInt(iconPanel.style.left, 10) || 0, y: parseInt(iconPanel.style.top, 10) || 0 })); } catch (e) {}
       });
-      ['pointerdown', 'wheel', 'keydown'].forEach(function (t) { iconPanel.addEventListener(t, function (e) { e.stopPropagation(); }); });
+      ['pointerdown', 'wheel'].forEach(function (t) { iconPanel.addEventListener(t, function (e) { e.stopPropagation(); }); });
     }
     if (el('sbIconBtn')) el('sbIconBtn').addEventListener('click', function () { closeAllPopovers(); toggleIconPanel(); });
 

@@ -2197,12 +2197,12 @@ body.sb-web-active .sb-page-inline { display: none; }
 .sb-icon-panel.min .sb-icon-head small { display: none; }
 .sb-icon-head .sp { flex: 1; }
 .sb-icon-head button { background: rgba(255,255,255,.14); color: #fff; border: 0; width: 28px; height: 26px; border-radius: 6px; font-size: 1rem; font-weight: 900; cursor: pointer; }
-.sb-icon-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: min(70vh, 620px); }
+.sb-icon-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: min(82vh, 720px); }
 #sbIconSearch { width: 100%; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: .9rem; font-family: inherit; }
 .sb-icon-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .sb-icon-tabs button { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 999px; padding: 4px 10px; font-size: .78rem; font-weight: 700; cursor: pointer; font-family: inherit; }
 .sb-icon-tabs button.on { background: #2563eb; border-color: #2563eb; color: #fff; }
-.sb-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; overflow-y: auto; min-height: 120px; padding: 2px; }
+.sb-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; overflow-y: auto; min-height: 190px; flex: 1 1 auto; padding: 2px; }
 .sb-icon-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border: 1.5px solid transparent; border-radius: 10px; background: #f8fafc; cursor: pointer; font-family: inherit; }
 .sb-icon-cell:hover { border-color: #93c5fd; background: #eff6ff; }
 .sb-icon-cell.on { border-color: #2563eb; background: #dbeafe; }
@@ -2217,3 +2217,8 @@ body.sb-web-active .sb-page-inline { display: none; }
 .sb-icon-make input[type=color] { width: 36px; height: 32px; border: 0; padding: 0; background: none; }
 .sb-icon-make button { border: 0; background: #0f766e; color: #fff; border-radius: 8px; padding: 0 10px; font-size: .78rem; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
 .sb-icon-note { margin: 0; font-size: .7rem; color: #64748b; line-height: 1.5; }
+.sb-icon-how { margin: 0; padding-left: 18px; font-size: .74rem; color: #334155; line-height: 1.55; }
+.sb-icon-how kbd { background: #e2e8f0; border-radius: 4px; padding: 0 4px; font-size: .7rem; font-family: inherit; }
+.sb-icon-howbox { background: #f1f5f9; border-radius: 8px; padding: 6px 8px; }
+.sb-icon-howbox summary { cursor: pointer; font-size: .78rem; font-weight: 800; color: #1e3a8a; }
+.sb-icon-howbox .sb-icon-how { margin-top: 4px; }

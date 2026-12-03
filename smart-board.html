@@ -423,7 +423,7 @@
               <tr><td><b>원형·사각 스탬프 &amp; 번호 초기화</b></td><td><kbd>S</kbd> (<kbd>SS</kbd>) / <kbd>Q</kbd> (<kbd>QQ</kbd>) / <kbd>0</kbd> / <kbd>A</kbd></td><td><b>①②③ 원형 스탬프(<kbd>S</kbd>)</b> · <b>▣ 사각 스탬프(<kbd>Q</kbd>)</b> · <b>밑줄·원 좌측상단 자동스탬프 토글(<kbd>A</kbd>)</b> — <b>슬라이드·페이지 전환 시 자동 1번 초기화</b>되며, 같은 페이지 안에서도 <b><kbd>SS</kbd> / <kbd>QQ</kbd></b> 또는 <b><kbd>0</kbd></b>을 누르면 즉시 1번부터 찍힙니다</td></tr>
               <tr><td><b>도형 그리기 (사각형·원·선)</b></td><td><kbd>R</kbd> / <kbd>C</kbd> / <kbd>L</kbd></td><td><b>사각형(<kbd>R</kbd> · Rectangle)</b> / <b>원·타원(<kbd>C</kbd> · Circle, <kbd>Shift</kbd> 누른 채 끌면 정원)</b> / <b>직선·밑줄(<kbd>L</kbd> · Line)</b> / <b>화살표(<kbd>Shift</kbd>+<kbd>L</kbd>, 한 번 더 누르면 양쪽 화살표)</b> — 자동스탬프(<kbd>A</kbd>)가 켜져 있으면 밑줄·원의 좌측 상단에 번호 스탬프가 함께 찍힙니다</td></tr>
               <tr><td><b>포스트잇 메모</b></td><td><kbd>N</kbd></td><td><b>접었다 펴는 메모 칸(<kbd>N</kbd> · Note)</b> — 끌어서 크기를 정해 붙이고, 안에 쓴 필기는 메모에만 남습니다. 윗줄 끌기: 이동 · 모서리: 크기 · – 접기 · × 떼기(<kbd>Z</kbd>로 되살림)</td></tr>
-              <tr><td><b>아이콘 모음</b></td><td><kbd>I</kbd></td><td><b>앱 아이콘 창 열기/닫기(<kbd>I</kbd> · Icon)</b> — 구글 워크스페이스 · 바이브 코딩 · 생성형 AI · 협업 아이콘 175개. 고른 뒤 판서를 누르면 붙고, 끌면 크기를 정합니다. 화살표(<kbd>Shift</kbd>+<kbd>L</kbd>)로 이어 워크플로를 그립니다</td></tr>
+              <tr><td><b>아이콘 모음</b></td><td><kbd>I</kbd></td><td><b>앱 아이콘 창 열기/닫기(<kbd>I</kbd> · Icon)</b> — 구글 워크스페이스 · 바이브 코딩 · 생성형 AI · 협업 아이콘 175개. 고른 뒤 판서를 누르면 붙습니다. 크기는 <kbd>V</kbd>로 선택해 파란 손잡이 ◢를 끌어 바꿉니다. 화살표(<kbd>Shift</kbd>+<kbd>L</kbd>)로 이어 워크플로를 그립니다</td></tr>
               <tr><td><b>뒤로 취소 · 앞으로 다시 실행</b></td><td><kbd>Z</kbd> / <kbd>X</kbd> · <kbd>Esc</kbd> · <kbd>,</kbd>/<kbd>.</kbd></td><td><b>직전 필기 즉시 취소(<kbd>Z</kbd> 또는 <kbd>Esc</kbd> · 방향키 옆 <kbd>,</kbd> · <kbd>Ctrl+Z</kbd>)</b> / <b>앞으로 다시 실행(<kbd>X</kbd> · 방향키 옆 <kbd>.</kbd> · <kbd>Ctrl+Y</kbd>)</b> — 창·메뉴가 열려 있으면 <kbd>Esc</kbd>는 먼저 창을 닫습니다</td></tr>
               <tr><td><b>홈으로</b></td><td><kbd>Backspace (백스페이스)</kbd></td><td><b>판서를 저장하고 T-ong 홈으로 이동</b> — 다시 스마트 판서를 열면 마지막 판서로 돌아옵니다 / 편집 모드에서 영역을 골랐을 때는 선택 판서 삭제</td></tr>
               <tr><td><b>펜 색상 (숫자 1~6)</b></td><td><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd></td><td>빨강(<kbd>1</kbd>) · 초록(<kbd>2</kbd>) · 파랑(<kbd>3</kbd>) · 노랑(<kbd>4</kbd>) · 아이보리/흰색(<kbd>5</kbd>) · 검정(<kbd>6</kbd>) 즉시 변경</td></tr>
@@ -749,7 +749,7 @@
   <!-- 아이콘 모음 창 (#sbIconPanel · 떠 있는 위젯) -->
   <div class="sb-icon-panel" id="sbIconPanel" role="dialog" aria-label="아이콘 모음">
     <div class="sb-icon-head" id="sbIconHead">
-      <b>🧩 아이콘 모음</b><small>눌러서 고르고 → 판서를 누르면 붙음 · 끌면 크기</small>
+      <b>🧩 아이콘 모음</b><small>① 아이콘 고르기 → ② 판서를 누르면 붙음</small>
       <span class="sp"></span>
       <button type="button" id="sbIconMinBtn" title="접기/펴기">–</button>
       <button type="button" id="sbIconCloseBtn" title="닫기 (I)">×</button>
@@ -767,7 +767,14 @@
         <input type="color" id="sbIconMakeColor" value="#2563eb" title="아이콘 색">
         <button type="button" id="sbIconMakeBtn">글자 아이콘 만들기</button>
       </div>
-      <p class="sb-icon-note">붙인 아이콘은 일반 필기처럼 선택(V)해서 옮기고, 지우개로 지웁니다. 선택한 뒤 [크기] 버튼을 누르면 크기가 바뀝니다. 화살표(Shift+L)로 이어 흐름을 그려 보세요. 로고는 각 회사의 상표이며 앱을 가리키는 용도로만 씁니다.</p>
+      <details class="sb-icon-howbox" id="sbIconHowBox" open><summary>📖 사용법 — 붙이기 · 크기 바꾸기 · 옮기기</summary>
+      <ol class="sb-icon-how">
+        <li><b>붙이기</b> — 아이콘을 누르고 판서를 누르면 [크기]에서 고른 크기로 붙습니다. 잘못 붙였으면 <kbd>Ctrl+Z</kbd></li>
+        <li><b>크기 바꾸기</b> — <kbd>V</kbd>(선택)로 아이콘을 누르면 오른쪽 아래에 파란 손잡이 ◢가 생깁니다. 손잡이를 끌면 커지고 작아집니다. 또는 선택한 채 [작게·보통·크게]</li>
+        <li><b>옮기기 · 지우기</b> — <kbd>V</kbd>로 잡고 끌어 옮기고, 지우개(<kbd>E</kbd>)나 <kbd>Delete</kbd>로 지웁니다</li>
+        <li><b>잇기</b> — 화살표 <kbd>Shift+L</kbd>로 아이콘을 이어 워크플로를 그립니다</li>
+      </ol></details>
+      <p class="sb-icon-note">로고는 각 회사의 상표이며 앱을 가리키는 용도로만 씁니다.</p>
     </div>
   </div>
 
