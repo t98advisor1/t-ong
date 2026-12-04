@@ -317,13 +317,13 @@ module.exports = [
   },
   {
     id: 'c09-web',
-    title: '유튜브 · 웹 위에 판서',
+    title: '유튜브 · 웹 위에 판서 · 웹 쪽',
     async routes(ctx) {
       const html = fs.readFileSync(path.join(SAMPLES, 'web-demo.html'));
       await ctx.route('https://example.com/**', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }));
     },
     async run(page, d) {
-      await d.titleCard('9장', '유튜브 · 웹 위에 판서', '주소를 넣고 링크 열기', '9장. 유튜브와 웹 사이트 위에 판서하기입니다.');
+      await d.titleCard('9장', '유튜브 · 웹 위에 판서 · 웹 쪽', '웹 열기 · 웹 조작 · 창 모드 · PDF 사이에 웹 쪽', '9장. 유튜브와 웹 사이트 위에 판서하고, 피디에프 중간에 웹 쪽을 끼우는 방법입니다.');
       await d.say('<b>열기</b> 창 아래에 유튜브 · 웹 주소를 넣고 <b>Enter</b>', '열기 창 아래에 유튜브나 웹 주소를 넣고 엔터를 누릅니다.');
       await d.click('#sbOpenFileHubBtn', 900);
       await d.click('#sbFileHubUrlInput', 300);
@@ -336,11 +336,52 @@ module.exports = [
       await d.say('<b>① 원형스탬프</b>로 짚어 가며 설명', '원형 스탬프로 짚어 가며 설명합니다.');
       await d.click('#sbWebCircleStampBtn', 500);
       await d.tapAt(560, 470, 500); await d.tapAt(860, 470, 500);
-      await d.say('영상 재생 · 스크롤은 <b>웹 조작</b>을 켜고 합니다', '영상을 재생하거나 스크롤할 때는 웹 조작을 켭니다.');
+      await d.say('영상 재생 · 스크롤은 <b>웹 조작</b>을 켜고 합니다', '영상을 재생하거나 스크롤할 때는 웹 조작을 켭니다. 다시 펜 필기를 누르면 판서로 돌아옵니다.');
       await d.click('#sbWebInteractToggleBtn', 1400);
+      await d.click('#sbWebPenBtn', 700);
+      // 창 모드
+      await d.say('<b>🪟 창 모드</b> — 웹을 판서판 안의 창으로', '창 모드를 켜면 웹 화면이 판서판 안의 작은 창이 됩니다.');
+      await d.click('#sbWebWinToggleBtn', 1000);
+      const dragEl = async (sel, dx, dy) => {
+        const bb = await page.locator(sel).boundingBox();
+        const x0 = bb.x + Math.min(90, bb.width / 2), y0 = bb.y + bb.height / 2;
+        await d.moveTo(x0, y0, 14); await page.mouse.down();
+        await d.moveTo(x0 + dx, y0 + dy, 26); await page.mouse.up(); await d.wait(400);
+      };
+      await d.say('위쪽 띠를 끌면 <b>이동</b> · 오른쪽 아래 <b>◢</b>로 <b>크기</b>', '위쪽 하늘색 띠를 끌면 옮겨지고, 오른쪽 아래 손잡이로 크기를 바꿉니다.');
+      await dragEl('#sbWebWinBar', -40, 10);
+      await dragEl('#sbWebWinGrip', -120, -60);
+      await d.say('창 밖 빈 곳에 <b>풀이를 판서</b>', '창 밖 빈 곳에는 풀이나 설명을 쓸 수 있습니다.');
+      await d.stroke([[930, 300], [1180, 300]]);
+      await d.stroke(shapes.circle(1050, 420, 60, 40));
+      await d.say('<b>⛶ 꽉 차게</b>를 누르면 원래대로', '꽉 차게를 누르면 다시 판서판 가득 돌아갑니다.');
+      await d.click('#sbWebWinMaxBtn', 900);
+      await d.click('#sbWebCloseBtn', 900);
+      // PDF 사이에 웹 쪽
+      await d.say('수업 자료(PDF) 중간에 <b>웹 쪽</b>을 끼울 수 있습니다', '이번에는 피디에프를 연 채로 중간에 웹 쪽을 끼워 보겠습니다.');
+      await openFromHub(page, d, 'sbPdfInput', 'worksheet.pdf');
+      await d.wait(2200);
+      await page.evaluate(() => { window.prompt = () => 'https://example.com/earth'; });
+      await d.say('아래 <b>+웹쪽</b> → 주소 넣기 → 지금 쪽 바로 뒤에 웹 쪽', '아래 플러스 웹쪽을 누르고 주소를 넣으면, 지금 쪽 바로 뒤에 웹 쪽이 생깁니다.');
+      // 아래쪽 자막이 버튼을 덮을 수 있어, 버튼을 강조한 뒤 직접 누릅니다.
+      await d.highlight('#sbAddWebPageBtn', 900).catch(() => {});
+      await page.evaluate(() => document.getElementById('sbAddWebPageBtn').click());
+      await d.wait(2400);
+      await d.say('<b>← →</b> 또는 <b>◀ 이전 쪽 · 다음 쪽 ▶</b>으로 PDF와 웹을 오갑니다', '왼쪽 오른쪽 방향키나 웹 도구줄의 이전 쪽, 다음 쪽 버튼으로 피디에프와 웹을 오갑니다.');
+      await d.highlight('#sbWebNextPgBtn', 700).catch(() => {});
+      await page.evaluate(() => document.getElementById('sbWebNextPgBtn').click());
+      await d.keyBadge('다음 쪽 ▶  PDF 2쪽', 1200);
+      await d.wait(2200);
+      await d.press('ArrowLeft', '←  다시 웹 쪽');
+      await d.wait(2200);
+      await d.press('ArrowLeft', '←  PDF 1쪽');
+      await d.wait(2000);
+      await d.press('ArrowRight', '→  웹 쪽');
+      await d.wait(1200);
+      await d.say('웹 쪽 주소와 판서도 <b>노트에 함께 저장</b>됩니다', '웹 쪽의 주소와 판서도 노트에 함께 저장됩니다.');
+      await d.wait(1200);
       await d.say('막힌 사이트는 <b>새 탭</b>이나 <b>스냅샷 고정</b>으로', '띄워지지 않는 사이트는 새 탭이나 스냅샷 고정을 쓰세요.');
       await d.highlight('#sbWebSnapBtn', 1800).catch(() => d.wait(1800));
-      await d.click('#sbWebCloseBtn', 900);
     }
   },
   {
