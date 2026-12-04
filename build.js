@@ -14,6 +14,24 @@ const JavaScriptObfuscator = require('javascript-obfuscator');
 const SRC = __dirname;
 const OUT = path.join(SRC, 'dist');
 
+// 배포에서 빼는 정적 파일 목록(deploy-skip.json)
+//  - 저장소의 원본 파일은 그대로 두고, dist/ 로 복사할 때만 건너뜁니다.
+//  - 근거: 앱 코드(HTML·JS·CSS·매니페스트)가 참조하지 않는 파일 185개 분석 결과
+//    → 그중 PWA 매니페스트가 쓰는 아이콘 3개(assets/icons/tong-*.png)는 남기고 182개를 제외.
+//  - 목록이 어긋나면 빌드를 바로 멈추도록, 저장소에 없는 경로나
+//    build.js 가 직접 복사하는 파일이 목록에 들어 있으면 에러를 냅니다.
+const toKey = (p) => p.split(/[\\/]+/).filter(Boolean).join('/');
+const SKIP_FILE = path.join(SRC, 'deploy-skip.json');
+const SKIP = new Set(
+  (fs.existsSync(SKIP_FILE) ? JSON.parse(fs.readFileSync(SKIP_FILE, 'utf8')) : []).map(toKey)
+);
+const missingSkip = [...SKIP].filter((p) => !fs.existsSync(path.join(SRC, p)));
+if (missingSkip.length) {
+  throw new Error('deploy-skip.json 에 저장소에 없는 경로가 있습니다: ' + missingSkip.slice(0, 5).join(', '));
+}
+let skipCount = 0;
+let skipBytes = 0;
+
 const read = (p) => fs.readFileSync(path.join(SRC, p), 'utf8');
 const write = (p, s) => {
   const full = path.join(OUT, p);
@@ -28,6 +46,11 @@ function copyDir(rel) {
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     const r = path.join(rel, entry.name);
     if (entry.isDirectory()) { n += copyDir(r); continue; }
+    if (SKIP.has(toKey(r))) {
+      skipCount++;
+      skipBytes += fs.statSync(path.join(SRC, r)).size;
+      continue;
+    }
     const dest = path.join(OUT, r);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(path.join(SRC, r), dest);
@@ -140,6 +163,10 @@ const rootStaticFiles = [
   'smart-board.webmanifest',
   'google_apps_script_dual_relational.js'   // 시트 연동 창의 [Apps Script 코드 복사] 버튼이 읽어 갑니다
 ];
+const rootSkipped = rootStaticFiles.filter((f) => SKIP.has(toKey(f)));
+if (rootSkipped.length) {
+  throw new Error('deploy-skip.json 이 직접 복사하는 파일을 건너뛰려 합니다: ' + rootSkipped.join(', '));
+}
 rootStaticFiles.forEach((f) => {
   if (!fs.existsSync(path.join(SRC, f))) return;
   let content = read(f);
@@ -175,5 +202,6 @@ console.log('  app.js    ' + kb(appSrc) + 'KB → ' + kb(obfuscated) + 'KB (난�
 console.log('  style.css ' + kb(read('style.css')) + 'KB → ' + kb(css) + 'KB');
 console.log('  index.html ' + kb(read('index.html')) + 'KB → ' + kb(html) + 'KB');
 console.log('  guide/ ' + nGuide + '개, assets/ ' + nAssets + '개, libs/ ' + nLibs + '개');
+console.log('  제외 ' + skipCount + '개 · ' + (skipBytes / 1048576).toFixed(2) + 'MB (deploy-skip.json)');
 console.log('  캐시 버전 ' + hash);
 console.log('✔ dist/ 생성 완료');
