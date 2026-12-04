@@ -331,8 +331,9 @@
     return '웹: ' + (host || '페이지');
   }
   function createWebPage(url) {
-    var base = curPage();
-    return { kind: 'web', label: webPageLabel(url), url: url, width: base.width || 1280, height: base.height || 720, objects: [], redoStack: [] };
+    // 웹 쪽은 PDF가 세로여도 늘 화면 모양(가로)으로 만듭니다.
+    var sz = getIdealBoardSize();
+    return { kind: 'web', label: webPageLabel(url), url: url, width: sz.w, height: sz.h, objects: [], redoStack: [] };
   }
   async function insertWebPage(url) {
     url = String(url || '').trim();
