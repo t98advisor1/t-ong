@@ -50,9 +50,9 @@ module.exports = [
       await d.click('#sbAutoHideBtn', 500);
       await d.say('수업 화면을 크게 보여 줄 때는 <b>전체화면</b> (F)', '수업 화면을 크게 보여 줄 때는 에프 키로 전체 화면을 켭니다.');
       await d.highlight('#sbFullscreenBtn', 2000);
-      await d.say('모르는 단축키는 <b>?</b> 키로 언제든 확인', '단축키가 생각나지 않으면 물음표 키를 누르세요.');
-      await d.press('?', '?  단축키 창');
-      await d.wait(1800);
+      await d.say('모르는 단축키는 <b>?</b> 키 — <b>단축키 핸드아웃</b> 한 장이 열립니다', '단축키가 생각나지 않으면 물음표 키를 누르세요. 단축키 핸드아웃 한 장이 열립니다.');
+      await d.press('?', '?  단축키 핸드아웃');
+      await d.wait(2600);
       await d.press('Escape', 'Esc  닫기');
     }
   },

@@ -2262,3 +2262,9 @@ body.sb-web-active .sb-page-inline { display: none; }
 .sb-webwin-grip::after { content: '◢'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; }
 /* 창을 끄는 동안에는 웹 화면이 포인터를 가로채지 않게 */
 .sb-board-frame.web-win-dragging #sbWebFrame { pointer-events: none; }
+
+/* 단축키 창 = 핸드아웃 한 장 */
+.sb-handout-card { max-width: min(1280px, 96vw); background: #e8edf4; }
+.sb-handout-body { padding: 12px; overflow: auto; background: #e8edf4; }
+.sb-handout-body img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid #c3cee0; box-shadow: 0 6px 22px rgba(27,46,90,.12); background: #fff; }
+.sb-quick-top { font-weight: 800; }
