@@ -14675,14 +14675,14 @@ window.TodayBriefing = TodayBriefing;
   };
 
   var ITEMS = {
-    smartBoard: { title: '스마트 판서 보드 (PDF · PPTX)', url: 'https://t98advisor1.github.io/board-tong/', altUrl: 'https://boardtong.vercel.app/', altLabel: 'Vercel 보조 ↗', legacyUrl: './smart-board.html', legacyLabel: '기존 필기 백업 ↗', tag: 'GitHub 우선 · OCR', desc: '안정적인 GitHub 링크로 우선 접속하며, PDF·PPTX(클릭 액션) 판서·S펜·3초 레이저·자동 스탬프·백업(.json)·무료 OCR을 지원합니다. (보조: boardtong.vercel.app)', bg: 'linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="10" width="48" height="36" rx="6" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="2.6"/><path d="M16 34c5-12 11-12 16 0s10-10 14-14" stroke="#fde047" stroke-width="3.2" stroke-linecap="round"/><circle cx="46" cy="20" r="3.5" fill="#ef4444"/><path d="M22 54h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>' },
+    smartBoard: { title: '스마트 판서 보드 (PDF · PPTX)', url: 'https://t98advisor1.github.io/board-tong/', legacyUrl: './smart-board.html', legacyLabel: '기존 필기 백업 ↗', tag: 'PDF · PPTX · 웹', desc: 'PDF·PPTX(클릭 액션)·웹 위 판서, 포스트잇·앱 아이콘 워크플로, 레이저·번호 스탬프, 노트 저장·백업과 손글씨 OCR을 지원합니다.', bg: 'linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="10" width="48" height="36" rx="6" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="2.6"/><path d="M16 34c5-12 11-12 16 0s10-10 14-14" stroke="#fde047" stroke-width="3.2" stroke-linecap="round"/><circle cx="46" cy="20" r="3.5" fill="#ef4444"/><path d="M22 54h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>' },
     docConverter: { openKey: 'docConverter', tag: '문서 유틸리티', title: '문서 · PDF 올인원 변환기', desc: '한글(.hwpx/.hwp)↔PDF·텍스트 변환, PDF 합치기/나누기, 이미지↔PDF를 설치 없이 처리합니다.', bg: 'linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="12" width="18" height="24" rx="3" fill="#fff"/><rect x="36" y="28" width="18" height="24" rx="3" fill="#fde047"/><path d="M32 20h10l-4-4M32 44H22l4 4" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>' },
     mdConverter: { title: 'AI용 마크다운(.md) 올인원 변환기', url: 'https://t98advisor1.github.io/tong-md/', altUrl: 'https://t98advisor1.github.io/tong-md/md-converter-guide.html', altLabel: '사용설명서 ↗', tag: 'GitHub 독립 배포 · AI', desc: '안정적인 별도 GitHub 전용 주소에서 한글(.hwpx 수식→LaTeX)·PDF·워드·PPT·엑셀을 클로드·제미나이·노트북LM용 .md로 일괄 변환합니다.', bg: 'linear-gradient(135deg, #0f172a 0%, #0d9488 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="12" width="44" height="40" rx="7" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="2.6"/><text x="32" y="39" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">.MD</text></svg>' },
     tongPdf: { title: 'TONG PDF (한글·한쇼·PPT → PDF)', url: 'https://t98advisor1.github.io/tong-pdf/', altUrl: 'https://github.com/t98advisor1/tong-pdf/releases/latest/download/TongPDF-PC.exe', altLabel: 'PC용 .exe ⬇', tag: 'GitHub 독립 배포 · PDF', desc: '웹에서 한글(.hwpx/.hwp)·PPT(.pptx)·워드·이미지를 PDF로 일괄 변환하고, 교무실 Windows PC용 무설치(.exe)로 한쇼·한글·PPT 원본 100% 변환까지 지원합니다.', bg: 'linear-gradient(135deg, #1d4ed8 0%, #dc2626 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="12" width="44" height="40" rx="7" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="2.6"/><text x="32" y="39" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900">PDF</text></svg>' },
     cutScore: { title: '추정분할점수 산출기 (성취평가)', url: './tong-cut/', altUrl: './tong-cut/#guide', altLabel: '추정분할점수란? ↗', tag: '성취평가 · 나이스 메뉴 구성', desc: '정기시험 문항 범주별 최소 능력자 예상 정답률 → 교사별·라운드별 추정분할점수, 수행평가 채점기준 분할점수, 학기말 최종 분할점수와 교과협의록·가정통신문 표를 만듭니다.', bg: 'linear-gradient(135deg, #1b2e5a 0%, #2f5fb3 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="10" width="44" height="44" rx="8" fill="rgba(255,255,255,0.15)" stroke="#fff" stroke-width="2.5"/><path d="M16 44h32M16 34h32M16 24h32" stroke="#93c5fd" stroke-width="3"/><path d="M26 16v32" stroke="#fde047" stroke-width="4" stroke-linecap="round"/></svg>' },
     scorePlanner: { openKey: 'scorePlanner', tag: '출제 설계', title: '문항별 배점 설계기', desc: '스무고개 3단계 질문에 답하면 총점·문항 수에 맞는 배점과 구글 시트 수식을 만듭니다.', bg: 'linear-gradient(135deg, #4f46e5 0%, #2563eb 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="8" width="44" height="48" rx="8" fill="rgba(255,255,255,0.2)" stroke="#fff" stroke-width="2.5"/><path d="M19 22h26M19 32h18M19 42h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="42" r="6" fill="#fde047"/></svg>' },
-    memoBoard: { title: '수업 메모보드 (패들렛 · 지도 · PDF)', url: 'https://t98advisor1.github.io/tong-padlet/', altUrl: 'https://memotong.vercel.app/', altLabel: 'Vercel 보조 ↗', tag: 'GitHub 우선 · PDF', desc: '안정적인 GitHub 링크로 우선 접속하며, 담벼락·모둠 칼럼·지도 보드 실시간 QR 참여와 A4 PDF 출력, 구글 시트 저장을 지원합니다. (Vercel 보조: memotong.vercel.app)', bg: 'linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="12" width="22" height="20" rx="4" fill="#fef08a"/><rect x="34" y="12" width="22" height="20" rx="4" fill="#fbcfe8"/><rect x="8" y="36" width="22" height="18" rx="4" fill="#bbf7d0"/><rect x="34" y="36" width="22" height="18" rx="4" fill="#ddd6fe"/></svg>' },
-    mentiBoard: { title: '실시간 질문보드 (멘티미터 · 워드클라우드)', url: 'https://t98advisor1.github.io/tong-menti/', altUrl: 'https://mentitong.vercel.app/', altLabel: 'Vercel 보조 ↗', tag: 'GitHub 우선 · QR', desc: '안정적인 GitHub 링크로 우선 접속하며, 실시간 워드 클라우드·투표·척도·순위·2×2·퀴즈·Q&A 송출과 PDF 보고서를 지원합니다. (Vercel 보조: mentitong.vercel.app)', bg: 'linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="34" width="10" height="18" rx="3" fill="#a5f3fc"/><rect x="27" y="18" width="10" height="34" rx="3" fill="#fde047"/><rect x="44" y="26" width="10" height="26" rx="3" fill="#fbcfe8"/><path d="M8 54h48" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>' },
+    memoBoard: { title: '수업 메모보드 (패들렛 · 지도 · PDF)', url: 'https://t98advisor1.github.io/tong-padlet/', tag: '메모TONG · QR', desc: '담벼락·모둠 칼럼·지도 보드에 학생이 QR로 실시간 참여하고, A4 PDF 출력과 구글 시트 저장을 지원합니다.', bg: 'linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="12" width="22" height="20" rx="4" fill="#fef08a"/><rect x="34" y="12" width="22" height="20" rx="4" fill="#fbcfe8"/><rect x="8" y="36" width="22" height="18" rx="4" fill="#bbf7d0"/><rect x="34" y="36" width="22" height="18" rx="4" fill="#ddd6fe"/></svg>' },
+    mentiBoard: { title: '실시간 질문보드 (멘티미터 · 워드클라우드)', url: 'https://t98advisor1.github.io/tong-menti/', tag: '멘티TONG · QR', desc: '실시간 워드 클라우드·투표·척도·순위·2×2·퀴즈·Q&A를 송출하고 PDF 보고서를 만듭니다.', bg: 'linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="34" width="10" height="18" rx="3" fill="#a5f3fc"/><rect x="27" y="18" width="10" height="34" rx="3" fill="#fde047"/><rect x="44" y="26" width="10" height="26" rx="3" fill="#fbcfe8"/><path d="M8 54h48" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>' },
     seoulData: { openKey: 'seoulData', tag: '공공데이터 · 지도', title: '서울 공공데이터 × 카카오맵 탐구', desc: '따릉이·지하철 승하차·문화행사·미세먼지 실시간 데이터를 지도 시각화 및 CSV로 추출합니다.', bg: 'linear-gradient(135deg, #0f766e 0%, #2563eb 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="28" r="14" stroke="#fff" stroke-width="2.8" fill="rgba(255,255,255,0.16)"/><circle cx="32" cy="28" r="4" fill="#fde047"/><path d="M32 42v12M16 54h32" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>' },
     timer: { openKey: 'timer', tag: '시간 관리', title: '간편 타이머', desc: '모래시계 시각화와 마지막 10초 알림이 포함된 전체화면·축소 겸용 교실 타이머입니다.', bg: 'linear-gradient(135deg, #059669 0%, #0d9488 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="20" fill="rgba(255,255,255,0.2)" stroke="#fff" stroke-width="3"/><path d="M26 10h12M32 34V22M32 34l8 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>' },
     praise: { openKey: 'praise', tag: '생활 지도', title: '칭찬 포인트', desc: '알·병아리·닭 4단계 성장 배지로 학생별 칭찬 점수를 기록하고 시트에 동기화합니다.', bg: 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)', svg: '<svg viewBox="0 0 64 64" fill="none"><path d="M32 10l6.5 13.5L53 25.5 42.5 36l2.5 14.5L32 43.5l-13 7 2.5-14.5L11 25.5l14.5-2z" fill="#fef08a" stroke="#fff" stroke-width="2.5"/></svg>' },
@@ -14718,8 +14718,12 @@ window.TodayBriefing = TodayBriefing;
   function renderCategoryHub(bodyEl, modalId, categories) {
     if (!bodyEl || bodyEl.dataset.rendered === '1') return;
     bodyEl.dataset.rendered = '1';
-    var html = '';
+    var html = '', lastSec = '';
     categories.forEach(function (cat) {
+      if (cat.sec && cat.sec !== lastSec) {
+        lastSec = cat.sec;
+        html += '<h3 class="lt-hub-sec">' + cat.sec + '</h3>';
+      }
       html += '<details class="lt-hub-fold" open>' +
         '<summary class="lt-fold-sum">' +
           '<span>' + cat.title + '</span>' +
@@ -14732,7 +14736,7 @@ window.TodayBriefing = TodayBriefing;
         var actionsHtml = it.openKey
           ? '<button type="button" class="btn-primary lt-open-main" data-hub-open="' + it.openKey + '">바로 실행</button>'
           : '<a class="btn-primary lt-open-main" href="' + it.url + '" target="_blank" rel="noopener noreferrer">앱 열기</a>' +
-            (it.altUrl ? '<a class="btn-outline" style="font-size:0.74rem;padding:6px 9px;white-space:nowrap;" href="' + it.altUrl + '" target="_blank" rel="noopener noreferrer" title="Vercel 보조 주소로 열기">' + (it.altLabel || '보조 ↗') + '</a>' : '') +
+            (it.altUrl ? '<a class="btn-outline" style="font-size:0.74rem;padding:6px 9px;white-space:nowrap;" href="' + it.altUrl + '" target="_blank" rel="noopener noreferrer" title="보조 링크로 열기">' + (it.altLabel || '보조 ↗') + '</a>' : '') +
             (it.legacyUrl ? '<a class="btn-outline" style="font-size:0.74rem;padding:6px 9px;white-space:nowrap;border-color:#14b8a6;color:#0f766e;" href="' + it.legacyUrl + '" target="_blank" rel="noopener noreferrer" title="이전에 작성한 스마트 판서 필기를 열어 백업(.json) 파일로 내려받기">' + (it.legacyLabel || '기존 백업 ↗') + '</a>' : '') +
             '<button type="button" class="btn-outline lt-hub-qr" data-item-key="' + key + '">QR</button>';
         html += '<div class="lt-card">' +
@@ -14812,13 +14816,13 @@ window.TodayBriefing = TodayBriefing;
           if (ev.target === modal) modal.classList.remove('show');
         });
       }
-      // 수업도구/학급도구 열기 시 기본적으로 전체화면으로 열기
+      // 수업 도구 · 교실 도구는 처음에 기본 창(한눈에 보이는 크기)으로 엽니다. [전체화면]으로 키울 수 있습니다.
       var dlgOpen = modal.querySelector('.lt-hub-dialog');
       var fsBtnOpen = document.getElementById(fsBtnId);
       if (dlgOpen) {
-        dlgOpen.classList.add('is-fullscreen');
-        modal.classList.add('is-fullscreen-modal');
-        if (fsBtnOpen) fsBtnOpen.textContent = '기본 창';
+        dlgOpen.classList.remove('is-fullscreen');
+        modal.classList.remove('is-fullscreen-modal');
+        if (fsBtnOpen) fsBtnOpen.textContent = '전체화면';
       }
       modal.classList.add('show');
     }
@@ -14828,19 +14832,22 @@ window.TodayBriefing = TodayBriefing;
   window.ClassroomToolsHubModule = createHubController(
     'classroomToolsHubModal', 'ctHubBody', 'ctHubFoldAllBtn', 'ctHubFullscreenBtn', 'ctHubColBtn',
     [
-      { title: '학급 운영 · 생활 지도', keys: ['smartBoard', 'memoBoard', 'mentiBoard', 'docConverter', 'tongPdf', 'mdConverter', 'praise', 'duty', 'notice', 'seoulData', 'timer'] },
-      { title: '발표 · 뽑기 복불복', note: 'QR 참여 포함', keys: ['pick', 'ladder', 'marble', 'lucky7', 'rouletteExt'] },
-      { title: '쉬는시간 · 신체활동 게임', note: 'QR 학생 공유 지원', keys: ['handRush', 'handKart', 'poseChallenge', 'yutnori', 'pangpang', 'turtleNeck', 'singer', 'faceMuscle'] },
-      { title: '웹툰 연재 · 체험 활용 앱', note: 'QR 지원', keys: ['toonAi', 'toonEcon', 'tarot', 'kwansang'] }
+      { sec: '📋 학급 운영', title: '판서 · 학생 참여', keys: ['smartBoard', 'memoBoard', 'mentiBoard'] },
+      { sec: '📋 학급 운영', title: '학급 관리 · 생활 지도', keys: ['notice', 'praise', 'duty', 'timer'] },
+      { sec: '🎲 학급 활동', title: '발표 · 뽑기 복불복', note: 'QR 참여 포함', keys: ['pick', 'ladder', 'marble', 'lucky7', 'rouletteExt'] },
+      { sec: '🎲 학급 활동', title: '쉬는시간 · 신체활동 게임', note: 'QR 학생 공유', keys: ['handRush', 'handKart', 'poseChallenge', 'yutnori', 'pangpang', 'turtleNeck', 'singer', 'faceMuscle'] },
+      { sec: '🎲 학급 활동', title: '웹툰 · 체험 앱', note: 'QR 지원', keys: ['toonAi', 'toonEcon', 'tarot', 'kwansang'] }
     ]
   );
 
   window.LessonToolsHubModule = createHubController(
     'lessonToolsHubModal', 'ltHubBody', 'ltHubFoldAllBtn', 'ltHubFullscreenBtn', 'ltHubColBtn',
     [
-      { title: '출제 · 수업 설계 도구', keys: ['smartBoard', 'memoBoard', 'mentiBoard', 'scorePlanner', 'cutScore', 'docConverter', 'tongPdf', 'mdConverter', 'seoulData', 'timer'] },
-      { title: '발표 · 뽑기 도구', note: 'QR 복불복 포함', keys: ['pick', 'ladder', 'marble', 'lucky7', 'rouletteExt'] },
-      { title: '교과 · 학습용 앱', note: 'QR 학생 접속 지원', keys: ['geomVec', 'aiMath', 'setGame', 'stockArena', 'geogebra', 'desmos', 'tongrami', 'askMath'] }
+      { sec: '✏️ 수업', title: '판서 · 학생 참여', keys: ['smartBoard', 'memoBoard', 'mentiBoard', 'timer'] },
+      { sec: '📝 출제 · 평가', title: '출제 · 평가 설계', keys: ['scorePlanner', 'cutScore'] },
+      { sec: '📝 출제 · 평가', title: '문서 · 자료 변환', note: '한글·PDF·MD', keys: ['docConverter', 'tongPdf', 'mdConverter'] },
+      { sec: '🧮 교과 학습 앱', title: '수학 탐구 · 그래프', note: 'QR 학생 접속', keys: ['geogebra', 'desmos', 'geomVec', 'aiMath', 'askMath', 'setGame'] },
+      { sec: '🧮 교과 학습 앱', title: '통계 · 경제 · 데이터', note: 'QR 학생 접속', keys: ['tongrami', 'stockArena', 'seoulData'] }
     ]
   );
 })();
