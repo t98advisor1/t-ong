@@ -8565,3 +8565,16 @@ summary.lt-fold-sum::-webkit-details-marker { display: none; }
 .ts-homeroom-two { margin-bottom: 6px; }
 #tsHomeroomClassRow[hidden] { display: none; }
 .ts-homeroom-hint { margin: 6px 2px 8px; font-size: 0.72rem; color: #64748b; line-height: 1.45; }
+
+/* 6 교실 도구 · 7 수업 도구 허브 — 아이보리 바탕 · 상위 묶음/하위 항목 구분 */
+.lt-hub-dialog { background: #fbf8f1; }
+.lt-hub-header { background: #f7f2e6; border-bottom: 1px solid #e7dcc4; }
+.lt-hub-body { background: #fbf8f1; }
+.lt-hub-sec { grid-column: 1 / -1; margin: 6px 0 10px; padding: 10px 16px; border-radius: 12px; background: #1b2e5a; color: #fff; font-size: 1.08rem; font-weight: 900; letter-spacing: -0.01em; box-shadow: 0 2px 8px rgba(27,46,90,.18); }
+.lt-hub-sec:not(:first-child) { margin-top: 18px; }
+.lt-hub-fold { background: #fffdf8; border: 1px solid #e7dcc4; border-left: 4px solid #c8b78d; }
+summary.lt-fold-sum { font-size: 0.98rem; color: #3b3423; }
+.lt-hub-body .lt-card { background: #ffffff; border-color: #eadfc8; }
+.lt-hub-body:not(.cols-2) .lt-hub-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.lt-hub-body .lt-card-actions { flex-wrap: wrap; }
+.lt-hub-body .lt-open-main { min-width: 96px; white-space: nowrap; }

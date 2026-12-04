@@ -95,22 +95,32 @@
                   <a href="https://lucky7-classroom-app.onrender.com/" target="_blank" rel="noopener noreferrer" title="우리 반 QR 실시간 손가락 대항전">딱 7.000초를 잡아라!</a>
                 </div>
               </details>
-              <details class="fav-category" open>
-                <summary>수업·학급 운영 <small>13개</small></summary>
+<details class="fav-category" open>
+                <summary>판서 · 학생 참여 <small>4개</small></summary>
                 <div class="fav-category-grid">
-                  <a href="https://t98advisor1.github.io/board-tong/" target="_blank" rel="noopener noreferrer" title="GitHub 우선 접속 (https://t98advisor1.github.io/board-tong/) · Vercel 보조: boardtong.vercel.app">스마트 판서 보드</a>
+                  <a href="https://t98advisor1.github.io/board-tong/" target="_blank" rel="noopener noreferrer" title="GitHub 우선 접속 (https://t98advisor1.github.io/board-tong/)">스마트 판서 보드</a>
                   <a href="./smart-board.html" target="_blank" rel="noopener noreferrer" title="기존 교무수첩 내 스마트 판서에 저장된 필기를 백업(.json) 파일로 내려받기">스마트 판서 (기존 필기 백업)</a>
-                  <button type="button" data-open="memoBoard" title="GitHub 우선 접속 (https://t98advisor1.github.io/tong-padlet/) · Vercel 보조: memotong.vercel.app">수업 메모보드 (패들렛)</button>
-                  <a href="https://t98advisor1.github.io/tong-menti/" target="_blank" rel="noopener noreferrer" title="GitHub 우선 접속 (https://t98advisor1.github.io/tong-menti/) · Vercel 보조: mentitong.vercel.app">실시간 질문보드 (멘티미터)</a>
+                  <button type="button" data-open="memoBoard" title="GitHub 우선 접속 (https://t98advisor1.github.io/tong-padlet/)">수업 메모보드 (패들렛)</button>
+                  <a href="https://t98advisor1.github.io/tong-menti/" target="_blank" rel="noopener noreferrer" title="GitHub 우선 접속 (https://t98advisor1.github.io/tong-menti/)">실시간 질문보드 (멘티미터)</a>
+                </div>
+              </details>
+              <details class="fav-category" open>
+                <summary>학급 관리 <small>4개</small></summary>
+                <div class="fav-category-grid">
+                  <button type="button" data-open="notice">알림장</button>
+                  <button type="button" data-open="praise">칭찬 포인트</button>
+                  <button type="button" data-open="duty">1인 1역</button>
+                  <button type="button" data-open="timer">간편 타이머</button>
+                </div>
+              </details>
+              <details class="fav-category">
+                <summary>출제 · 평가 · 문서 <small>5개</small></summary>
+                <div class="fav-category-grid">
+                  <button type="button" data-open="scorePlanner">문항별 배점 설계기</button>
+                  <a href="./tong-cut/" target="_blank" rel="noopener noreferrer" title="고등학교 성취평가 정기시험·수행평가·학기말 추정분할점수 (나이스 메뉴 구성)">추정분할점수 산출기</a>
                   <button type="button" data-open="docConverter">문서·PDF 변환기</button>
                   <a href="https://t98advisor1.github.io/tong-pdf/" target="_blank" rel="noopener noreferrer" title="GitHub 독립 배포 (https://t98advisor1.github.io/tong-pdf/) · 한글·한쇼·PPT PDF 변환 및 PC용 무설치 도구">TONG PDF 변환기 (웹·PC)</a>
                   <a href="https://t98advisor1.github.io/tong-md/" target="_blank" rel="noopener noreferrer" title="GitHub 독립 배포 (https://t98advisor1.github.io/tong-md/)">AI용 MD(.md) 변환기</a>
-                  <button type="button" data-open="scorePlanner">문항별 배점 설계기</button>
-                  <a href="./tong-cut/" target="_blank" rel="noopener noreferrer" title="고등학교 성취평가 정기시험·수행평가·학기말 추정분할점수 (나이스 메뉴 구성)">추정분할점수 산출기</a>
-                  <button type="button" data-open="timer">간편 타이머</button>
-                  <button type="button" data-open="praise">칭찬 포인트</button>
-                  <button type="button" data-open="duty">1인 1역</button>
-                  <button type="button" data-open="notice">알림장</button>
                 </div>
               </details>
               <details class="fav-category">
@@ -2983,13 +2993,13 @@
           <h3 style="margin:2px 0 0;">교실 도구 한눈에 보기</h3>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-outline" id="ctHubColBtn">1단 보기</button>
+          <button type="button" class="btn-outline" id="ctHubColBtn">2단 보기</button>
           <button type="button" class="btn-outline" id="ctHubFoldAllBtn">모두 접기</button>
           <button type="button" class="btn-outline" id="ctHubFullscreenBtn">전체화면</button>
           <button class="close-btn" data-modal="classroomToolsHubModal">&times;</button>
         </div>
       </div>
-      <div class="modal-body lt-hub-body cols-2" id="ctHubBody"></div>
+      <div class="modal-body lt-hub-body" id="ctHubBody"></div>
     </div>
   </div>
 
@@ -3021,13 +3031,13 @@
           <h3 style="margin:2px 0 0;">수업 도구 한눈에 보기</h3>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" class="btn-outline" id="ltHubColBtn">1단 보기</button>
+          <button type="button" class="btn-outline" id="ltHubColBtn">2단 보기</button>
           <button type="button" class="btn-outline" id="ltHubFoldAllBtn">모두 접기</button>
           <button type="button" class="btn-outline" id="ltHubFullscreenBtn">전체화면</button>
           <button class="close-btn" data-modal="lessonToolsHubModal">&times;</button>
         </div>
       </div>
-      <div class="modal-body lt-hub-body cols-2" id="ltHubBody"></div>
+      <div class="modal-body lt-hub-body" id="ltHubBody"></div>
     </div>
   </div>
 
