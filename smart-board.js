@@ -5254,7 +5254,7 @@
     }
     // 설정 ▾ → 수업 도구 바로가기 (메모TONG · 멘티TONG)
     document.querySelectorAll('[data-quick-open]').forEach(function (b) {
-      b.addEventListener('click', function () { closeAllPopovers(); openWebBrowser(b.getAttribute('data-quick-open')); showToast('판서 화면 안에 열었습니다. [웹 조작]으로 화면을 누르고, 다시 누르면 그 위에 판서합니다. 화면이 안 보이면 [새 탭 ↗]으로 여세요.'); });
+      b.addEventListener('click', function () { closeAllPopovers(); openWebBrowser(b.getAttribute('data-quick-open')); showToast('판서 화면 안에 열었습니다. [웹 조작]으로 화면을 누르고, [펜 필기]로 그 위에 판서합니다. 화면이 안 보이면 아래 [새 탭 ↗]으로 여세요.'); });
     });
     document.querySelectorAll('[data-quick-tab]').forEach(function (b) {
       b.addEventListener('click', function () { closeAllPopovers(); window.open(b.getAttribute('data-quick-tab'), '_blank', 'noopener'); });

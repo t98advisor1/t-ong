@@ -45,7 +45,8 @@
           <a href="./index.html" class="sb-btn sb-btn-ghost sb-btn-xs" title="판서를 저장하고 T-ong 교무수첩 홈으로 돌아가기 (Backspace)">← 홈</a>
           <button type="button" class="sb-btn sb-btn-guide-top" id="sbHelpBtn" title="큰 글씨 핵심 사용법 및 스크린샷 매뉴얼 열기">사용설명서</button>
           <button type="button" class="sb-btn sb-btn-fs-top" id="sbFullscreenBtn" title="화면 송출용 100% 꽉 찬 전체화면 전환 (F · Fullscreen)">전체화면<kbd class="sb-key">F</kbd></button>
-          <button type="button" class="sb-btn sb-btn-ghost sb-btn-xs" id="sbShortcutBtn" title="전체창 키보드 단축키 및 스크린샷 안내 (? 또는 F1)">단축키(?)</button>
+          <button type="button" class="sb-btn sb-btn-ghost sb-btn-xs sb-quick-top" data-quick-open="https://t98advisor1.github.io/tong-padlet/" title="메모TONG(패들렛 대신) — 판서 화면 안에 열기 · 새 탭은 설정 ▾에서">🗒 메모</button>
+          <button type="button" class="sb-btn sb-btn-ghost sb-btn-xs sb-quick-top" data-quick-open="https://t98advisor1.github.io/tong-menti/" title="멘티TONG(멘티미터 대신 · 실시간 질문·워드클라우드) — 판서 화면 안에 열기">💬 멘티</button>
           <button type="button" class="sb-btn sb-btn-ghost sb-btn-xs" id="sbTopAdBlockGuideBtn" title="모바일(갤럭시탭) Firefox + uBlock Origin 유튜브 광고 제거 스크린샷 매뉴얼">광고제거(?)</button>
           <button type="button" class="sb-visitor-pill" id="sbTopVisitorPill" title="스마트 판서 익명 방문 통계 (클릭 시 버전·이용 현황 보기 · 판서 내용은 서버에 전송되지 않습니다)">오늘 <b id="sbTopTodayVisitors">–</b> · 총 <b id="sbTopTotalVisits">–</b></button>
         </div>
@@ -285,7 +286,6 @@
           </div>
           <div class="sb-vault-backup-links" id="sbVaultGoBoardTongWrap" style="display:none;">
             <a href="https://t98advisor1.github.io/board-tong/" target="_blank" rel="noopener noreferrer" class="sb-btn sb-btn-primary sb-btn-xs">새 독립 판서보드(GitHub) 열기 ↗</a>
-            <a href="https://boardtong.vercel.app/" target="_blank" rel="noopener noreferrer" class="sb-btn sb-btn-ghost sb-btn-xs">보조 주소(Vercel) 열기 ↗</a>
           </div>
         </div>
         <div class="sb-vault-save-bar">
@@ -352,102 +352,20 @@
   <!-- 키보드 단축키 전체창 안내 모달 (#sbShortcutModal — 전체 창 + 내부 스크린샷 첨부) -->
   <!-- ================================================================= -->
   <div class="sb-modal" id="sbShortcutModal">
-    <div class="sb-modal-card sb-modal-guide is-fullscreen" id="sbShortcutModalCard">
+    <div class="sb-modal-card sb-handout-card" id="sbShortcutModalCard">
       <div class="sb-modal-head">
         <div>
-          <span class="sb-guide-kicker">전체 창 단축키 가이드 + 실제 화면 스크린샷 안내</span>
-          <h3>스마트 판서 보드 키보드 단축키 완벽 안내</h3>
+          <span class="sb-guide-kicker">교탁 옆에 두고 보는 한 장 정리</span>
+          <h3>⌨️ 스마트 판서 단축키 핸드아웃</h3>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a class="sb-btn sb-btn-ghost" href="./assets/smartboard_guide/shortcut-handout.pdf" target="_blank" rel="noopener">🖨 인쇄용 PDF</a>
           <button type="button" class="sb-btn sb-btn-primary" id="sbScOpenBtn2">⌨️ 단축키 바꾸기</button>
-          <button type="button" class="sb-btn sb-btn-ghost" id="sbShortcutToggleFsBtn">창 크기로 보기</button>
           <button type="button" class="sb-close-btn" id="sbCloseShortcutBtn" data-close="sbShortcutModal">&times;</button>
         </div>
       </div>
-      <div class="sb-modal-body sb-guide-modal-body">
-        <!-- 단축키 실제 화면 스크린샷: 2단 분할 없이 전체화면 좌우 슬라이드로 큼직하게 표시 -->
-        <div class="sb-slide-deck" id="sbShortcutSlideDeck">
-          <div class="sb-slide-nav-bar">
-            <button type="button" class="sb-btn sb-btn-primary" id="sbScPrevSlideBtn">◀ 이전 화면</button>
-            <div class="sb-slide-tabs" id="sbScSlideTabs">
-              <button type="button" class="sb-slide-tab active" data-sc-slide="0">화면 1 · 변경된 핵심 단축키 (Z/X 취소 · 방향키 쪽이동 · D 레이저)</button>
-              <button type="button" class="sb-slide-tab" data-sc-slide="1">화면 2 · 노트 필기 백업(.json) 및 새 보드 복원</button>
-              <button type="button" class="sb-slide-tab" data-sc-slide="2">화면 3 · 밑줄·원 자동스탬프(A) · 초기화(SS/0) · PNG ZIP 공유</button>
-            </div>
-            <span class="sb-slide-counter" id="sbScSlideCounter">1 / 3</span>
-            <button type="button" class="sb-btn sb-btn-primary" id="sbScNextSlideBtn">다음 화면 ▶</button>
-          </div>
-
-          <div class="sb-slide-viewport">
-            <article class="sb-gcard sb-slide-item active" data-sc-slide-pane="0">
-              <div class="sb-gcard-head">
-                <span class="sb-gstep s1">화면 1 / 3</span>
-                <b>상단 팔레트 &amp; 최신 단축키 배치 — 취소(Z/Esc)·다시실행(X), 쪽이동(←/→), 3초 다중 레이저(D), 펜 2pt·형광펜 6pt</b>
-              </div>
-              <div class="sb-gshot sb-gshot-full">
-                <img src="./assets/smartboard_guide/manual_v4_01_shortcuts_toolbar.png" alt="상단 팔레트 최신 단축키 및 백업·복원 버튼 안내">
-              </div>
-              <ul>
-                <li><b>뒤로 취소(<kbd>Z</kbd> · <kbd>Esc</kbd> · <kbd>,</kbd>) / 앞으로 다시 실행(<kbd>X</kbd> · <kbd>.</kbd>)</b>으로 왼손·오른손 어디서나 빠르게 판서를 되돌리고, <b>방향키(<kbd>←</kbd> <kbd>→</kbd> · <kbd>↑</kbd> <kbd>↓</kbd>)</b>로 슬라이드와 PDF 페이지를 넘깁니다.</li>
-                <li>일반 펜(만년필·볼펜·삼성노트 질감 연필·붓펜)은 <b>기본 2pt</b>, 형광펜(<kbd>H</kbd>)은 <b>기본 6pt</b>로 시작하며, 펜과 형광펜 모두 그리다가 끝에서 <b>0.5초 멈추면 반듯한 직선·도형</b>으로 변환됩니다. 레이저(<kbd>D</kbd>)는 여러 획을 연속 필기해도 선이 이어지지 않고 각각 <b>정한 시간(기본 3초, 1~10초·계속)</b> 동안 유지됩니다.</li>
-              </ul>
-            </article>
-
-            <article class="sb-gcard sb-slide-item" data-sc-slide-pane="1" style="display:none;">
-              <div class="sb-gcard-head">
-                <span class="sb-gstep s2">화면 2 / 3</span>
-                <b>기존 스마트 판서 노트 백업(.json) 내려받기 &amp; 새 독립 보드(board-tong)에서 1초 복원하기</b>
-              </div>
-              <div class="sb-gshot sb-gshot-full">
-                <img src="./assets/smartboard_guide/manual_v4_02_backup_restore.png" alt="노트함 및 상단 백업·복원 메뉴를 통한 판서 노트 백업과 복원 화면">
-              </div>
-              <ul>
-                <li>상단 <b>[백업·복원 ▾]</b> 또는 <b>[노트함]</b> 우측 상단의 <b>[전체 노트 백업(.json)]</b>(개별 노트는 카드 내 <b>[백업]</b>)을 누르면 현재 화면 판서까지 자동 저장된 뒤 내 기기 <code>다운로드</code> 폴더에 백업 파일이 저장됩니다.</li>
-                <li>새 독립 주소(<code>board-tong</code>)나 다른 태블릿·교실 PC에서 <b>[백업 파일 복원(.json)]</b>을 누르거나 <b>[열기]</b> 창에 백업 파일을 끌어다 놓으면 모든 폴더·슬라이드·필기가 그대로 복원됩니다.</li>
-              </ul>
-            </article>
-
-            <article class="sb-gcard sb-slide-item" data-sc-slide-pane="2" style="display:none;">
-              <div class="sb-gcard-head">
-                <span class="sb-gstep s3">화면 3 / 3</span>
-                <b>밑줄·원 좌측 상단 자동 번호 스탬프(A) · 스탬프 초기화(SS/0) · 전체 쪽 PNG 압축(ZIP) 저장·공유</b>
-              </div>
-              <div class="sb-gshot sb-gshot-full">
-                <img src="./assets/smartboard_guide/manual_v4_03_autostamp_zip.png" alt="자동 번호 스탬프 A 토글 및 전체 쪽 PNG 압축 ZIP 저장·공유 화면">
-              </div>
-              <ul>
-                <li><b>[자동① ON] (<kbd>A</kbd>)</b>이 켜져 있으면 밑줄(직선 <kbd>L</kbd> 또는 0.5초 멈춤 직선)이나 원(<kbd>C</kbd> 또는 0.5초 멈춤 원)을 그릴 때 좌측 상단에 ①, ②, ③ 번호 스탬프가 함께 찍히며, 페이지가 바뀌거나 <b><kbd>SS</kbd> / <kbd>QQ</kbd> / <kbd>0</kbd></b>을 누르면 즉시 1번으로 초기화됩니다.</li>
-                <li>상단 우측 <b>[PNG·PDF ▾]</b> 및 <b>[공유 ▾]</b>에서 <b>[전체 쪽 PNG 압축(ZIP)]</b>을 선택하면 모든 슬라이드·페이지 판서를 고화질 PNG ZIP 한 파일로 묶어 저장·공유합니다.</li>
-              </ul>
-            </article>
-          </div>
-        </div>
-
-        <!-- 전체 단축키 상세 표 -->
-        <div class="sb-sc-table-wrap" style="margin-top:18px;">
-          <table class="sb-sc-full-table">
-            <thead>
-              <tr><th>분류</th><th>단축키</th><th>기능 및 동작 설명</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><b>핵심 도구 1키 전환</b></td><td><kbd>P</kbd> / <kbd>H</kbd> / <kbd>E</kbd> / <kbd>V</kbd> / <kbd>M</kbd> / <kbd>D</kbd></td><td><b>펜(<kbd>P</kbd> · Pen)</b> / <b>형광펜(<kbd>H</kbd> · Highlighter)</b> / <b>지우개(<kbd>E</kbd> · Eraser)</b> / <b>선택·옮기기(<kbd>V</kbd> · Select)</b> / <b>화면 이동(<kbd>M</kbd> · Move)</b> / <b>다중 레이저 포인터(<kbd>D</kbd> · Dot)</b> — 한 번 더 누르면 쓰던 펜으로 돌아갑니다. 레이저 버튼 ▾에서 모양(네온·점선·혜성 꼬리·형광 띠·점만)·색·유지 시간(1·2·3·5·10초·계속)을 고릅니다. 시간은 <kbd>Shift</kbd>+<kbd>D</kbd>로도 바꿉니다</td></tr>
-              <tr><td><b>원형·사각 스탬프 &amp; 번호 초기화</b></td><td><kbd>S</kbd> (<kbd>SS</kbd>) / <kbd>Q</kbd> (<kbd>QQ</kbd>) / <kbd>0</kbd> / <kbd>A</kbd></td><td><b>①②③ 원형 스탬프(<kbd>S</kbd>)</b> · <b>▣ 사각 스탬프(<kbd>Q</kbd>)</b> · <b>밑줄·원 좌측상단 자동스탬프 토글(<kbd>A</kbd>)</b> — <b>슬라이드·페이지 전환 시 자동 1번 초기화</b>되며, 같은 페이지 안에서도 <b><kbd>SS</kbd> / <kbd>QQ</kbd></b> 또는 <b><kbd>0</kbd></b>을 누르면 즉시 1번부터 찍힙니다</td></tr>
-              <tr><td><b>도형 그리기 (사각형·원·선)</b></td><td><kbd>R</kbd> / <kbd>C</kbd> / <kbd>L</kbd></td><td><b>사각형(<kbd>R</kbd> · Rectangle)</b> / <b>원·타원(<kbd>C</kbd> · Circle, <kbd>Shift</kbd> 누른 채 끌면 정원)</b> / <b>직선·밑줄(<kbd>L</kbd> · Line)</b> / <b>화살표(<kbd>Shift</kbd>+<kbd>L</kbd> — 누를 때마다 직선 → 꺾인 → 곡선 → 양쪽 화살표)</b> — 자동스탬프(<kbd>A</kbd>)가 켜져 있으면 밑줄·원의 좌측 상단에 번호 스탬프가 함께 찍힙니다</td></tr>
-              <tr><td><b>포스트잇 메모</b></td><td><kbd>N</kbd></td><td><b>접었다 펴는 메모 칸(<kbd>N</kbd> · Note)</b> — 끌어서 크기를 정해 붙이고, 안에 쓴 필기는 메모에만 남습니다. 윗줄 끌기: 이동 · 모서리: 크기 · – 접기 · × 떼기(<kbd>Z</kbd>로 되살림)</td></tr>
-              <tr><td><b>아이콘 모음</b></td><td><kbd>I</kbd></td><td><b>앱 아이콘 창 열기/닫기(<kbd>I</kbd> · Icon)</b> — 구글 워크스페이스 · 바이브 코딩 · 생성형 AI · 협업 아이콘 175개. 고른 뒤 판서를 누르면 붙습니다. 크기는 <kbd>V</kbd>로 선택해 파란 손잡이 ◢를 끌어 바꿉니다. 화살표(<kbd>Shift</kbd>+<kbd>L</kbd>)로 이어 워크플로를 그립니다</td></tr>
-              <tr><td><b>뒤로 취소 · 앞으로 다시 실행</b></td><td><kbd>Z</kbd> / <kbd>X</kbd> · <kbd>Esc</kbd> · <kbd>,</kbd>/<kbd>.</kbd></td><td><b>직전 필기 즉시 취소(<kbd>Z</kbd> 또는 <kbd>Esc</kbd> · 방향키 옆 <kbd>,</kbd> · <kbd>Ctrl+Z</kbd>)</b> / <b>앞으로 다시 실행(<kbd>X</kbd> · 방향키 옆 <kbd>.</kbd> · <kbd>Ctrl+Y</kbd>)</b> — 창·메뉴가 열려 있으면 <kbd>Esc</kbd>는 먼저 창을 닫습니다</td></tr>
-              <tr><td><b>홈으로</b></td><td><kbd>Backspace (백스페이스)</kbd></td><td><b>판서를 저장하고 T-ong 홈으로 이동</b> — 다시 스마트 판서를 열면 마지막 판서로 돌아옵니다 / 편집 모드에서 영역을 골랐을 때는 선택 판서 삭제</td></tr>
-              <tr><td><b>펜 색상 (숫자 1~6)</b></td><td><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd></td><td>빨강(<kbd>1</kbd>) · 초록(<kbd>2</kbd>) · 파랑(<kbd>3</kbd>) · 노랑(<kbd>4</kbd>) · 아이보리/흰색(<kbd>5</kbd>) · 검정(<kbd>6</kbd>) 즉시 변경</td></tr>
-              <tr><td><b>4대 모드 전환</b></td><td><kbd>Ctrl + `</kbd> / <kbd>Ctrl + 1</kbd> / <kbd>Ctrl + 2</kbd> / <kbd>Ctrl + 3</kbd></td><td><b>게시 모드(스닙페이스트)</b> / <b>확대 켜기·끄기(줌잇)</b> / <b>그 자리에서 판서</b> / <b>편집·OCR</b> — 확대 중에는 <kbd>M</kbd>(Move)으로 끌어서 옮기고, 태블릿은 두 손가락(확대·이동)·세 손가락(이동)</td></tr>
-              <tr><td><b>팔레트 · 전체화면 · 단축키 창</b></td><td><kbd>Tab</kbd> / <kbd>F</kbd> / <kbd>?</kbd> (<kbd>F1</kbd>)</td><td>상단 팔레트 숨기기·펼치기(<kbd>Tab</kbd>) / 꽉 찬 전체화면(<kbd>F</kbd>) / 단축키 창(<kbd>?</kbd>) — 기본 펜으로 돌아가려면 <kbd>P</kbd>(Pen) 또는 <kbd>Ctrl+2</kbd></td></tr>
-              <tr><td><b>한꺼번에 지우기 (지우개 ▾)</b></td><td><kbd>Shift + E</kbd> / <kbd>Ctrl + S</kbd> / <kbd>Ctrl + E</kbd></td><td><b>펜 글씨 전체 지우기(<kbd>Shift+E</kbd> · Eraser)</b> / <b>스탬프 전체 지우기(<kbd>Ctrl+S</kbd> · Stamp)</b> / <b>전체 필기 지우기(<kbd>Ctrl+E</kbd>)</b> — 바로 되돌리기(<kbd>Z</kbd> · <kbd>Ctrl+Z</kbd>)로 모두 복구</td></tr>
-              <tr><td><b>그리다가 꾸욱 → 도형</b></td><td><b>펜·형광펜 끝에서 0.5초 멈춤</b></td><td>만년필·볼펜·연필·붓펜뿐 아니라 <b>형광펜(<kbd>H</kbd>)</b>으로 그린 원·네모·세모·별(☆)·직선도 반듯한 도형으로 바뀌며, 직선·원은 <b>자동①(<kbd>A</kbd>)</b> 설정에 따라 번호 스탬프가 함께 찍힙니다.</td></tr>
-              <tr><td><b>노트 필기 백업 · 복원</b></td><td><b>상단 [백업·복원 ▾] · [노트함]</b></td><td><b>전체 노트함 백업(.json)</b> · <b>현재/개별 노트 1개 백업(.json)</b> · <b>백업 파일 복원(.json)</b> — 기존 주소(<code>smart-board.html</code>)의 필기를 <code>board-tong</code>이나 다른 기기로 손실 없이 이전</td></tr>
-              <tr><td><b>배경 · 내보내기 · 저장</b></td><td><kbd>K</kbd> / <kbd>W</kbd> · <kbd>Ctrl+P</kbd> · <kbd>Ctrl+Shift+S</kbd></td><td>칠판 배경(<kbd>K</kbd>) · 백지 배경(<kbd>W</kbd>) · 현재 화면 PNG(<kbd>Ctrl+P</kbd>) · <b>전체 쪽 PNG 압축(ZIP)</b> · 합본 PDF 저장 및 공유 · 로컬 노트함 저장(<kbd>Ctrl+Shift+S</kbd>)</td></tr>
-              <tr><td><b>PPTX 액션 · 페이지 이동</b></td><td><kbd>←</kbd> <kbd>→</kbd> · <kbd>↑</kbd> <kbd>↓</kbd> · <kbd>Space</kbd></td><td><b>슬라이드·페이지 이전/다음 넘기기(<kbd>←</kbd> <kbd>→</kbd> 및 <kbd>↑</kbd> <kbd>↓</kbd>)</b> · PPTX 다음 클릭 애니메이션 액션(<kbd>Space</kbd> · <kbd>→</kbd>) / 마우스 휠로 펜·스탬프·지우개 크기 조절</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="sb-modal-body sb-handout-body">
+        <img src="./assets/smartboard_guide/shortcut-handout.png" alt="스마트 판서 단축키 핸드아웃 — 쓰기·도형·스탬프·쪽·화면·저장 단축키 한 장 정리" loading="lazy">
       </div>
     </div>
   </div>
@@ -757,15 +675,6 @@
       <button type="button" class="sb-spen-pill sb-pop-row-btn" id="sbPalmRejectBtn" title="갤럭시탭 S펜 전용 필기 (손바닥 터치 무시)">S펜전용: 꺼짐</button>
       <button type="button" class="sb-btn sb-btn-ghost sb-btn-xs sb-pop-row-btn" id="sbOcrCfgBtn" title="무료 AI 손글씨 OCR 설정 및 안내">AI 손글씨 OCR 설정</button>
       <button type="button" class="sb-btn sb-btn-primary sb-btn-xs sb-pop-row-btn" id="sbScOpenBtn" title="기능마다 단축키를 바꾸거나 끄기 · 초기화">⌨️ 단축키 내 마음대로 설정</button>
-    </div>
-    <div class="sb-pop-sec-title" style="margin-top:8px;">수업 도구 바로가기 (T-ong)</div>
-    <div class="sb-quicklink-list">
-      <div class="sb-quicklink"><span><b>🗒 메모TONG</b><small>패들렛 대신 · 학생 의견 모으기</small></span>
-        <button type="button" class="sb-mini-btn" data-quick-open="https://t98advisor1.github.io/tong-padlet/" title="판서 화면 안에 띄워 그 위에 판서">판서 위에</button>
-        <button type="button" class="sb-mini-btn" data-quick-tab="https://t98advisor1.github.io/tong-padlet/" title="새 탭으로 열기 (보조 주소: memotong.vercel.app)">새 탭 ↗</button></div>
-      <div class="sb-quicklink"><span><b>💬 멘티TONG</b><small>멘티미터 대신 · 실시간 질문·워드클라우드</small></span>
-        <button type="button" class="sb-mini-btn" data-quick-open="https://t98advisor1.github.io/tong-menti/" title="판서 화면 안에 띄워 그 위에 판서">판서 위에</button>
-        <button type="button" class="sb-mini-btn" data-quick-tab="https://t98advisor1.github.io/tong-menti/" title="새 탭으로 열기 (보조 주소: mentitong.vercel.app)">새 탭 ↗</button></div>
     </div>
     <div class="sb-pop-sec-title" style="margin-top:8px;">화면 정리</div>
     <div class="sb-pop-grid">

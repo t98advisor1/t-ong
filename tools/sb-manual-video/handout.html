@@ -43,7 +43,7 @@
     <div class="logo">✏️</div>
     <div><h1>스마트 판서 단축키</h1><p>교탁 · 갤럭시탭 옆에 두고 보는 한 장 정리 (v2.8)</p></div>
     <div class="sp"></div>
-    <div class="start">모르면 <kbd>?</kbd> 키 → 단축키 창<br>틀리면 <b>Z</b> · 다시 살리기 <b>X</b><br>판서는 <b>1분마다 자동 저장</b></div>
+    <div class="start">모르면 <kbd>?</kbd> 키 → 이 핸드아웃<br>틀리면 <b>Z</b> · 다시 살리기 <b>X</b><br>판서는 <b>1분마다 자동 저장</b></div>
   </header>
   <div class="grid" id="grid"></div>
   <footer>
@@ -51,7 +51,7 @@
       <div><b>꾹 멈춤</b> — 그린 원·네모·별이 반듯하게</div>
       <div><b>E</b> — 지우개 · 한 번 더 누르면 펜으로</div>
       <div><b>N</b> — 포스트잇 메모 · 접었다 펴는 필기 칸</div>
-      <div><b>I</b> — 아이콘 모음 · 앱 아이콘 + 화살표로 워크플로</div>
+      <div><b>I</b> — 앱 아이콘 + 화살표로 흐름도</div>
       <div><b>두 손가락</b> 확대·이동 · <b>세 손가락</b> 화면 이동</div>
       <div><b>공유 ▾</b> — 노션·카톡으로 PNG·PDF 보내기</div>
       <div><b>백업·복원 ▾</b> — 다른 기기로 노트 옮기기(.json)</div>
@@ -64,11 +64,11 @@
 <script>
   var GUIDE_URL = 'https://t98advisor1.github.io/board-tong/smart-board-guide.html';
   var COLS = [
-    ['쓰기', [['P', '펜', 'Pen'], ['H', '형광펜', 'Highlighter'], ['1~6', '색 바꾸기', '빨·초·파·노·흰·검'], ['T', '텍스트', 'Text'], ['R|C|L', '사각형 · 원 · 직선'], ['＋|－', '굵기 (버튼 · 휠)']]],
+    ['쓰기', [['P', '펜', 'Pen'], ['H', '형광펜', 'Highlighter'], ['1~6', '색 바꾸기', '빨·초·파·노·흰·검'], ['T', '텍스트', 'Text'], ['R|C|L', '사각형 · 원 · 직선'], ['Shift+L', '화살표', '직선→꺾인→곡선→양쪽'], ['N|I', '포스트잇 · 아이콘']]],
     ['고치기', [['Z|Esc', '되돌리기'], ['X', '다시 실행'], ['E', '지우개', 'Eraser'], ['Shift+E', '펜 글씨만 전체 지우기'], ['Ctrl+E', '전체 필기 지우기'], ['V', '선택해서 옮기기', 'Select']]],
-    ['수업 진행', [['D', '레이저', '3초 뒤 사라짐'], ['S|Q', '번호 스탬프', '원형 · 사각'], ['SS|0', '번호 1번부터'], ['A', '밑줄·원 자동 번호', 'Auto'], ['Ctrl+S', '스탬프 전체 지우기'], ['Space|→|←', '다음 · 이전', '쪽 · PPTX 장면']]],
+    ['수업 진행', [['D', '레이저', '모양·색·시간 ▾'], ['Shift+D', '레이저 남는 시간'], ['S|Q', '번호 스탬프', '원형 · 사각'], ['SS|0', '번호 1번부터'], ['A', '밑줄·원 자동 번호', 'Auto'], ['Ctrl+S', '스탬프 전체 지우기'], ['Space|→|←', '다음 · 이전', '쪽 · PPTX 장면 · 웹 쪽']]],
     ['화면', [['Ctrl+1', '확대 · 원래대로'], ['M', '확대 화면 이동', 'Move'], ['Ctrl+`', '게시 (조각 고정)'], ['Ctrl+3', '편집 · 손글씨 변환'], ['Tab', '도구 줄 숨기기'], ['F', '전체화면']]],
-    ['저장 · 나가기', [['Ctrl+P', '지금 화면 PNG 저장'], ['Ctrl+Shift+S', '노트 저장'], ['Backspace', '저장하고 나가기'], ['K|W', '칠판 · 백지 배경'], ['Ctrl+2', '판서 모드로'], ['?', '단축키 창']]]
+    ['저장 · 나가기', [['Ctrl+P', '지금 화면 PNG 저장'], ['Ctrl+Shift+S', '노트 저장'], ['Backspace', '저장하고 나가기'], ['K|W', '칠판 · 백지 배경'], ['Ctrl+2', '판서 모드로'], ['?', '이 단축키 핸드아웃']]]
   ];
   function kb(s) { return s.split('|').map(function (x) { return x.split('+').map(function (y) { return '<kbd' + (y.length > 4 ? ' class="w"' : '') + '>' + y + '</kbd>'; }).join('<i>+</i>'); }).join('<i>·</i>'); }
   document.getElementById('grid').innerHTML = COLS.map(function (c, i) {
