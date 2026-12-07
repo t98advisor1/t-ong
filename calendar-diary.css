@@ -1,4 +1,4 @@
-/* 일정관리 · 📖 다이어리 보기 (샘플) */
+/* 일정관리 · 📖 다이어리 보기 */
 .cal-diary-tab { position: relative; }
 .cal-diary-tab.active { background: #1b2e5a !important; color: #fff !important; box-shadow: 0 3px 9px rgba(27, 46, 90, .28) !important; }
 
@@ -10,7 +10,9 @@
   --tdy-muted: #8a8578;
   font-family: 'Noto Sans KR', Pretendard, 'Malgun Gothic', sans-serif;
   color: var(--tdy-ink);
-  padding: 6px 4px 10px;
+  padding: 2px 0 4px;
+  flex: 1 1 auto; min-height: min(560px, 72vh);
+  display: flex; flex-direction: column;
 }
 .tdy-pane[hidden] { display: none !important; }
 .tdy-pane .muted { color: var(--tdy-muted); font-weight: 500; }
@@ -19,7 +21,7 @@
 #calendarModal.tdy-on .cal-toolbar, #calendarModal.tdy-on .cal-gesture-hint, #calendarModal.tdy-on .cal-day-preview { display: none !important; }
 
 /* 위 막대 */
-.tdy-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 52px 10px 2px; }
+.tdy-bar { flex: none; display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; margin: 0 2px 8px; }
 .tdy-bar strong { font-size: 1.15rem; font-weight: 900; color: var(--tdy-navy); margin-right: auto; }
 .tdy-nav { display: flex; border: 1px solid #c9cfdc; border-radius: 999px; overflow: hidden; background: #fff; }
 .tdy-nav button { border: 0; background: transparent; padding: 7px 14px; font-weight: 800; font-size: .82rem; line-height: 1; font-family: inherit; color: var(--tdy-navy); cursor: pointer; }
@@ -28,13 +30,18 @@
 .tdy-flip-pref { display: flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 700; color: #5b6478; cursor: pointer; }
 
 /* 책 */
-.tdy-stage { position: relative; padding-right: 46px; }
+.tdy-stage { flex: 1 1 auto; min-height: 0; display: flex; gap: 0; }
+.tdy-view {
+  flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; position: relative;
+  display: flex; touch-action: none; overscroll-behavior: contain;
+}
+.tdy-sizer { position: relative; flex: none; margin: auto; }
 .tdy-book {
-  position: relative;
+  position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: max(380px, calc(100vh - 250px));
-  max-height: 900px;
+  grid-template-rows: 100%;
   perspective: 2600px;
   border-radius: 14px;
   background: #ece5d6;
@@ -61,7 +68,7 @@
 .tdy-foot.r { left: auto; right: 22px; }
 
 /* 인덱스 탭 */
-.tdy-tabs { position: absolute; top: 34px; right: 0; display: flex; flex-direction: column; gap: 6px; z-index: 6; }
+.tdy-tabs { flex: none; display: flex; flex-direction: column; gap: 6px; padding-top: 24px; z-index: 6; }
 .tdy-tab {
   writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px;
   width: 44px; padding: 14px 0 14px 6px; border: 1px solid rgba(0,0,0,.08); border-left: 0;
@@ -208,23 +215,12 @@
 .tdy-book.single.show-R .tdy-page.L { display: none; }
 .tdy-book.single.show-R .tdy-page.R { display: flex; }
 .tdy-book.single .tdy-page { border-radius: 8px; }
-.tdy-book { transition: transform .18s ease, opacity .18s ease; }
-.tdy-book.slide-out-l { transform: translateX(-40px); opacity: 0; }
-.tdy-book.slide-out-r { transform: translateX(40px); opacity: 0; }
-.tdy-book.slide-in-r { transform: translateX(40px); opacity: 0; transition: none; }
-.tdy-book.slide-in-l { transform: translateX(-40px); opacity: 0; transition: none; }
-@media (max-width: 760px) {
-  .tdy-bar { margin-right: 0; }
-  .tdy-stage { padding-right: 0; padding-top: 44px; }
-  .tdy-tabs { top: 0; left: 0; right: 0; flex-direction: row; gap: 4px; }
-  .tdy-tab { writing-mode: horizontal-tb; text-orientation: mixed; width: auto; flex: 1; padding: 9px 0; border-radius: 10px 10px 0 0; border: 1px solid rgba(0,0,0,.08); border-bottom: 0; transform: translateY(4px); letter-spacing: 0; }
-  .tdy-tab:hover { transform: translateY(2px); }
-  .tdy-tab.active { transform: translateY(0); }
-  .tdy-book { height: max(520px, calc(100vh - 300px)); padding: 6px; }
-  .tdy-page { padding: 14px 14px 24px; }
-  .tdy-head strong { font-size: 1.5rem; }
-}
-@media (prefers-reduced-motion: reduce) { .tdy-leaf, .tdy-book { transition: none !important; } }
+.tdy-sizer { transition: transform .18s ease, opacity .18s ease; }
+.tdy-sizer.slide-out-l { transform: translateX(-40px); opacity: 0; }
+.tdy-sizer.slide-out-r { transform: translateX(40px); opacity: 0; }
+.tdy-sizer.slide-in-r { transform: translateX(40px); opacity: 0; transition: none; }
+.tdy-sizer.slide-in-l { transform: translateX(-40px); opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { .tdy-leaf, .tdy-sizer { transition: none !important; } }
 
 /* 펜 (손글씨) */
 .tdy-ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
@@ -236,29 +232,105 @@
 }
 .tdy-pen-btn[aria-pressed="true"] { background: var(--tdy-navy); color: #fff; border-color: var(--tdy-navy); box-shadow: 0 3px 9px rgba(27, 46, 90, .28); }
 .tdy-bar strong.warn { color: #b91c1c; font-size: .95rem; }
-.tdy-penbar {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
-  margin: -2px 52px 10px 2px; padding: 7px 12px;
-  background: #fff; border: 1px solid #d9dfeb; border-radius: 12px; box-shadow: 0 4px 12px rgba(31, 41, 64, .08);
-}
-.tdy-penbar[hidden] { display: none; }
-.tdy-pen-group { display: flex; align-items: center; gap: 4px; padding-right: 12px; border-right: 1px solid #e5e9f1; }
-.tdy-pen-group:last-of-type { border-right: 0; }
-.tdy-pen-group button {
-  border: 1px solid transparent; background: #f3f5f9; color: #33405c; border-radius: 8px;
-  padding: 6px 10px; font-weight: 800; font-size: .78rem; font-family: inherit; cursor: pointer;
-}
-.tdy-pen-group button.on { background: #1b2e5a; color: #fff; }
-.tdy-pen-group button.sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px #c9cfdc; }
-.tdy-pen-group button.sw.on { box-shadow: 0 0 0 2.5px #1b2e5a; }
-.tdy-pen-group button.sz { width: 32px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; }
-.tdy-pen-group button.sz i { display: block; border-radius: 50%; background: currentColor; }
-.tdy-pen-only { display: flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 700; color: #5b6478; cursor: pointer; }
-@media (max-width: 760px) { .tdy-penbar { margin-right: 0; } .tdy-pen-group { padding-right: 6px; } }
-.tdy-pen-on .tdy-book { height: max(360px, calc(100vh - 310px)); }
 
 /* 태블릿(갤럭시탭 S펜): 쪽 위에서는 브라우저 스크롤 대신 필기·넘기기를 받습니다. 글상자는 손가락 스크롤 허용 */
 .tdy-book > .tdy-page { touch-action: none; -webkit-user-select: none; user-select: none; }
 .tdy-book > .tdy-page textarea, .tdy-book > .tdy-page input { touch-action: pan-y; -webkit-user-select: text; user-select: text; }
 .tdy-book.pen-near > .tdy-page textarea, .tdy-book.pen-near > .tdy-page input,
 .tdy-pen-on .tdy-book > .tdy-page textarea, .tdy-pen-on .tdy-book > .tdy-page input { touch-action: none; }
+
+/* 펜 도구: 책 왼쪽 세로 막대 (위아래 공간을 쓰지 않음) */
+.tdy-penbar {
+  flex: none; width: 62px; margin-right: 8px; padding: 6px 4px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 6px;
+  background: #fff; border: 1px solid #d9dfeb; border-radius: 12px; box-shadow: 0 4px 12px rgba(31, 41, 64, .08);
+}
+.tdy-penbar[hidden] { display: none; }
+.tdy-pen-group { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding-bottom: 6px; border-bottom: 1px solid #e5e9f1; }
+.tdy-pen-group:last-child { border-bottom: 0; padding-bottom: 0; }
+.tdy-pen-group.sws { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; justify-items: center; }
+.tdy-pen-group button {
+  border: 1px solid transparent; background: #f3f5f9; color: #33405c; border-radius: 8px;
+  padding: 5px 2px; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.tdy-pen-group button b { font-size: 1.05rem; line-height: 1.1; }
+.tdy-pen-group button small { font-size: .6rem; font-weight: 800; line-height: 1.15; text-align: center; }
+.tdy-pen-group button.on { background: #1b2e5a; color: #fff; }
+.tdy-pen-group button.sw { width: 22px; height: 22px; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px #c9cfdc; }
+.tdy-pen-group button.sw.on { box-shadow: 0 0 0 2.5px #1b2e5a; }
+.tdy-pen-group button.sz { height: 26px; justify-content: center; }
+.tdy-pen-group button.sz i { display: block; border-radius: 50%; background: currentColor; }
+
+/* 확대 */
+.tdy-zoom { display: flex; border: 1px solid #c9cfdc; border-radius: 999px; overflow: hidden; background: #fff; }
+.tdy-zoom button { border: 0; background: transparent; padding: 7px 11px; font-weight: 800; font-size: .82rem; line-height: 1; font-family: inherit; color: var(--tdy-navy); cursor: pointer; }
+.tdy-zoom button + button { border-left: 1px solid #e1e5ee; }
+.tdy-zoom button:hover { background: #eef2f8; }
+.tdy-zoom button.on { background: #1b2e5a; color: #fff; }
+#tdyZoomVal { min-width: 54px; }
+.tdy-zoomed .tdy-view { cursor: grab; }
+
+/* 태블릿 세로 · 휴대폰: 목차 탭을 위로 */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  .tdy-stage { flex-direction: column; }
+  .tdy-tabs { order: -1; flex-direction: row; gap: 4px; padding: 0 2px; }
+  .tdy-tab { writing-mode: horizontal-tb; text-orientation: mixed; width: auto; flex: 1; padding: 9px 0; border-radius: 10px 10px 0 0; border: 1px solid rgba(0,0,0,.08); border-bottom: 0; transform: translateY(4px); letter-spacing: 0; }
+  .tdy-tab:hover { transform: translateY(2px); }
+  .tdy-tab.active { transform: translateY(0); }
+  .tdy-penbar { order: 0; width: auto; margin: 0 0 6px; flex-direction: row; flex-wrap: wrap; overflow: visible; }
+  .tdy-pen-group { flex-direction: row; border-bottom: 0; border-right: 1px solid #e5e9f1; padding: 0 6px 0 0; }
+  .tdy-pen-group.sws { display: flex; }
+  .tdy-pen-group button { padding: 4px 6px; }
+}
+
+/* ========== 일정관리: 오른쪽 세로 메뉴 ========== */
+#calendarModal .calendar-content.cal-railed { padding-right: 78px; position: relative; }
+#calendarModal .cal-railed > .calendar-head { display: none !important; }
+#calendarModal .cal-railed .cal-view-bar { display: none !important; }
+#calendarModal .cal-railed .calendar-body { padding-top: 10px !important; padding-bottom: 10px !important; }
+.cal-rail {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 78px; z-index: 20;
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+  padding: 8px 6px; overflow-y: auto;
+  background: #1b2e5a; border-radius: 0 16px 16px 0;
+  font-family: 'Noto Sans KR', Pretendard, 'Malgun Gothic', sans-serif;
+}
+.cal-rail-title { color: #fff; text-align: center; font-size: 1.15rem; line-height: 1; padding: 4px 0 2px; }
+.cal-rail-title span { display: block; font-size: .62rem; font-weight: 800; letter-spacing: .5px; margin-top: 3px; opacity: .85; }
+.cal-rail-sep { color: #9fb0d4; font-size: .6rem; font-weight: 800; text-align: center; margin: 6px 0 1px; border-top: 1px solid rgba(255,255,255,.18); padding-top: 5px; min-height: 1px; }
+.cal-rail-btn {
+  border: 0; background: transparent; color: #dfe6f3; border-radius: 10px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-family: inherit;
+}
+.cal-rail-btn b { font-size: 1.1rem; line-height: 1.1; }
+.cal-rail-btn span { font-size: .66rem; font-weight: 800; line-height: 1.15; text-align: center; word-break: keep-all; }
+.cal-rail-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+.cal-rail-btn.on { background: #fbf8f1; color: #1b2e5a; }
+.cal-rail-btn.primary b { background: #22a06b; color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.cal-rail-btn.g b { font-family: Arial, sans-serif; font-weight: 900; color: #fff; background: conic-gradient(#ea4335 0 25%, #fbbc05 0 50%, #34a853 0 75%, #4285f4 0); width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .9rem; }
+.cal-rail-btn.close { color: #fff; }
+.cal-rail-btn.close b { font-size: 1.25rem; }
+/* 구글 동기화 · 가져오기 서랍: 닫혀 있으면 숨기고, 열면 오른쪽 메뉴 옆에 뜹니다 */
+#calendarModal .cal-railed #calGooglePanel:not([open]), #calendarModal .cal-railed #calTransferPanel:not([open]) { display: none !important; }
+#calendarModal .cal-railed #calGooglePanel[open], #calendarModal .cal-railed #calTransferPanel[open] {
+  position: absolute; top: 10px; right: 86px; width: min(480px, calc(100% - 110px)); max-height: calc(100% - 20px); overflow: auto;
+  z-index: 25; margin: 0 !important; background: #fff; border-radius: 14px; box-shadow: 0 18px 44px rgba(15, 23, 42, .3);
+}
+@media (max-width: 600px) {
+  #calendarModal .calendar-content.cal-railed { padding-right: 0; padding-bottom: 62px; }
+  .cal-rail { top: auto; left: 0; width: auto; height: 62px; flex-direction: row; overflow-x: auto; overflow-y: hidden; border-radius: 0 0 16px 16px; padding: 4px 6px; }
+  .cal-rail-title, .cal-rail-sep { display: none; }
+  .cal-rail-btn { flex: none; min-width: 58px; }
+  #calendarModal .cal-railed #calGooglePanel[open], #calendarModal .cal-railed #calTransferPanel[open] { right: 8px; left: 8px; width: auto; bottom: 70px; }
+}
+/* 높이가 낮은 화면(갤럭시탭 가로 등): 오른쪽 메뉴를 촘촘하게 */
+@media (min-width: 601px) and (max-height: 820px) {
+  .cal-rail { gap: 1px; padding: 4px 5px; }
+  .cal-rail-title { font-size: .95rem; padding: 2px 0 0; }
+  .cal-rail-title span { display: none; }
+  .cal-rail-sep { font-size: 0; margin: 3px 0 0; padding-top: 3px; }
+  .cal-rail-btn { padding: 3px 2px; gap: 1px; }
+  .cal-rail-btn b { font-size: .95rem; }
+  .cal-rail-btn span { font-size: .6rem; }
+  .cal-rail-btn.primary b, .cal-rail-btn.g b { width: 22px; height: 22px; font-size: .8rem; }
+}

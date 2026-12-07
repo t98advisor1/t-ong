@@ -15,7 +15,7 @@
     { id: 'day', label: '하루' },
     { id: 'memo', label: '메모' }
   ];
-  var PEN_TOOLS = [['pen', '✒️ 펜'], ['hl', '🖍 형광펜'], ['erase', '🧽 지우개']];
+  var PEN_TOOLS = [['pen', '✒️', '펜'], ['hl', '🖍', '형광펜'], ['erase', '🧽', '지우개']];
   var PEN_COLORS = [['#1b2e5a', '남색'], ['#111827', '검정'], ['#dc2626', '빨강'], ['#2563eb', '파랑'], ['#16a34a', '초록'], ['#facc15', '노랑']];
   var PEN_SIZES = [[1.4, '가늘게'], [2.4, '보통'], [4, '굵게']];
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -220,33 +220,47 @@
   }
 
   // ---------- 화면 틀 ----------
+  var PAGE_W = 600, PAGE_H = 780, PAD = 10;
+  var view, sizer, curScale = 1, curSingle = false;
+  var zoom = 1;
+  var ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
   function skeleton() {
     pane.innerHTML =
       '<div class="tdy-bar">' +
         '<strong id="tdyTitle"></strong>' +
         '<div class="tdy-nav"><button type="button" data-nav="-1">◀ 이전</button><button type="button" data-nav="0">오늘</button><button type="button" data-nav="1">다음 ▶</button></div>' +
+        '<div class="tdy-zoom" role="group" aria-label="확대">' +
+          '<button type="button" data-zoom="-" title="작게">－</button>' +
+          '<button type="button" data-zoom="1" id="tdyZoomVal" title="원래 크기로">100%</button>' +
+          '<button type="button" data-zoom="+" title="크게 (두 손가락으로 벌려도 됩니다)">＋</button>' +
+          '<button type="button" data-zoom="one" id="tdyOneBtn" title="한 쪽만 크게 보기">📄 한 쪽</button>' +
+        '</div>' +
         '<button type="button" class="tdy-pen-btn" id="tdyPenBtn" aria-pressed="false" title="펜으로 쓰기 (태블릿 펜은 켜지 않아도 바로 써집니다)">✏️ 펜</button>' +
         '<label class="tdy-flip-pref"><input type="checkbox" id="tdyFlipPref"' + (prefs.flip ? ' checked' : '') + '> 넘김 효과</label>' +
       '</div>' +
-      '<div class="tdy-penbar" id="tdyPenBar" hidden>' +
-        '<div class="tdy-pen-group">' + PEN_TOOLS.map(function (t) { return '<button type="button" data-pen-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-        '<div class="tdy-pen-group">' + PEN_COLORS.map(function (c) { return '<button type="button" class="sw" data-pen-color="' + c[0] + '" title="' + c[1] + '" style="--c:' + c[0] + '"></button>'; }).join('') + '</div>' +
-        '<div class="tdy-pen-group">' + PEN_SIZES.map(function (z) { return '<button type="button" class="sz" data-pen-size="' + z[0] + '" title="' + z[1] + '"><i style="width:' + (z[0] * 2 + 2) + 'px;height:' + (z[0] * 2 + 2) + 'px"></i></button>'; }).join('') + '</div>' +
-        '<div class="tdy-pen-group"><button type="button" data-pen-act="undo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button><button type="button" data-pen-act="clear" title="지금 펼친 두 쪽의 손글씨를 지웁니다">🗑 이 쪽 지우기</button></div>' +
-        '<label class="tdy-pen-only"><input type="checkbox" id="tdyPenOnly"' + (prefs.penOnly ? ' checked' : '') + '> 손가락은 넘기기만 (펜으로만 쓰기)</label>' +
-      '</div>' +
       '<div class="tdy-stage">' +
-        '<div class="tdy-book" id="tdyBook"><section class="tdy-page L" id="tdyPageL"></section><div class="tdy-spine"></div><section class="tdy-page R" id="tdyPageR"></section></div>' +
+        '<div class="tdy-penbar" id="tdyPenBar" hidden>' +
+          '<div class="tdy-pen-group">' + PEN_TOOLS.map(function (t) { return '<button type="button" data-pen-tool="' + t[0] + '" title="' + t[2] + '"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>'; }).join('') + '</div>' +
+          '<div class="tdy-pen-group sws">' + PEN_COLORS.map(function (c) { return '<button type="button" class="sw" data-pen-color="' + c[0] + '" title="' + c[1] + '" style="--c:' + c[0] + '"></button>'; }).join('') + '</div>' +
+          '<div class="tdy-pen-group">' + PEN_SIZES.map(function (z) { return '<button type="button" class="sz" data-pen-size="' + z[0] + '" title="' + z[1] + '"><i style="width:' + (z[0] * 2 + 2) + 'px;height:' + (z[0] * 2 + 2) + 'px"></i></button>'; }).join('') + '</div>' +
+          '<div class="tdy-pen-group"><button type="button" data-pen-act="undo" title="되돌리기 (Ctrl+Z)"><b>↶</b><small>되돌리기</small></button><button type="button" data-pen-act="clear" title="지금 보이는 쪽의 손글씨를 지웁니다"><b>🗑</b><small>쪽 지우기</small></button></div>' +
+          '<div class="tdy-pen-group"><button type="button" data-pen-act="penonly" id="tdyPenOnlyBtn" title="켜면 손가락·손바닥으로는 글씨가 생기지 않고 넘기기·이동만 합니다"><b>✋</b><small>손가락은<br>넘기기만</small></button></div>' +
+        '</div>' +
+        '<div class="tdy-view" id="tdyView"><div class="tdy-sizer" id="tdySizer">' +
+          '<div class="tdy-book" id="tdyBook"><section class="tdy-page L" id="tdyPageL"></section><div class="tdy-spine"></div><section class="tdy-page R" id="tdyPageR"></section></div>' +
+        '</div></div>' +
         '<nav class="tdy-tabs" aria-label="다이어리 목차">' + TABS.map(function (t) {
           return '<button type="button" class="tdy-tab t-' + t.id + '" data-tab="' + t.id + '">' + t.label + '</button>';
         }).join('') + '</nav>' +
       '</div>';
     book = el('tdyBook'); pageL = el('tdyPageL'); pageR = el('tdyPageR'); titleEl = el('tdyTitle');
+    view = el('tdyView'); sizer = el('tdySizer');
     el('tdyFlipPref').addEventListener('change', function () { prefs.flip = this.checked; writeJson(PREF_KEY, prefs); });
-    el('tdyPenOnly').addEventListener('change', function () { prefs.penOnly = this.checked; writeJson(PREF_KEY, prefs); });
     el('tdyPenBtn').addEventListener('click', function () { setPenOn(!pen.on); });
     el('tdyPenBar').addEventListener('click', onPenBar);
+    pane.querySelector('.tdy-zoom').addEventListener('click', onZoomBtn);
     initInk();
+    initGestures();
     syncPenBar();
     pane.addEventListener('click', onClick);
     pane.addEventListener('dblclick', onDbl);
@@ -254,24 +268,122 @@
     pane.addEventListener('input', onInput);
     pane.addEventListener('keydown', onKeyInPane);
     pane.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
-    var sx = null;
-    book.addEventListener('pointerdown', function (e) { if (inkDown || e.target.closest('input,textarea,button')) { sx = null; return; } sx = { x: e.clientX, y: e.clientY }; });
-    book.addEventListener('pointerup', function (e) {
-      if (!sx || inkDown) { sx = null; return; } var dx = e.clientX - sx.x, dy = e.clientY - sx.y; sx = null;
-      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { suppressClick = Date.now() + 300; nav(dx < 0 ? 1 : -1); }
-    });
+    if (window.ResizeObserver) new ResizeObserver(function () { if (active && !busy) relayout(); }).observe(view);
   }
   var suppressClick = 0;
-  // 태블릿 세로 화면(갤럭시탭 세로 800px 안팎)도 한 쪽씩 크게 보여 줍니다.
-  function narrow() { var w = pane.clientWidth; return w < 760 || (w < 1000 && window.innerHeight > window.innerWidth); }
+  function narrow() { return curSingle; }
+
+  // ---------- 크기 맞추기 · 확대 ----------
+  // 쪽은 늘 같은 크기(600×780)로 그린 뒤 화면에 맞게 통째로 키우고 줄입니다.
+  // 그래서 확대하거나 기기를 돌려도 손글씨가 글자·칸과 같은 자리에 남습니다.
+  function wantSingle() {
+    var vw = view.clientWidth, vh = view.clientHeight;
+    return !!prefs.onePage || vw < 640 || vw < vh * 1.05;
+  }
+  function layout() {
+    var vw = view.clientWidth, vh = view.clientHeight;
+    if (!vw || !vh) return false;
+    var single = curSingle;
+    var bw = single ? PAGE_W + PAD * 2 : PAGE_W * 2 + PAD * 2, bh = PAGE_H + PAD * 2;
+    var fit = Math.min((vw - 6) / bw, (vh - 6) / bh);
+    var sc = Math.max(0.2, fit * zoom);
+    book.style.width = bw + 'px'; book.style.height = bh + 'px';
+    book.style.transform = 'scale(' + sc + ')';
+    sizer.style.width = Math.round(bw * sc) + 'px'; sizer.style.height = Math.round(bh * sc) + 'px';
+    var changed = Math.abs(sc - curScale) > 0.001;
+    curScale = sc;
+    var zv = el('tdyZoomVal'); if (zv) zv.textContent = Math.round(zoom * 100) + '%';
+    var ob = el('tdyOneBtn'); if (ob) ob.classList.toggle('on', !!prefs.onePage);
+    pane.classList.toggle('tdy-zoomed', zoom > 1.01);
+    return changed;
+  }
+  function relayout() {
+    if (wantSingle() !== curSingle) { paint(); return; }
+    if (layout()) resizeInk();
+  }
+  function resizeInk() { pane.querySelectorAll('.tdy-book > .tdy-page canvas.tdy-ink').forEach(function (c) { sizeInk(c, c.parentNode); }); }
+  function setZoom(z, cx, cy) {
+    z = Math.max(1, Math.min(3, z));
+    if (Math.abs(z - zoom) < 0.001) return;
+    var r = view.getBoundingClientRect();
+    if (cx == null) { cx = r.left + view.clientWidth / 2; cy = r.top + view.clientHeight / 2; }
+    var sr = sizer.getBoundingClientRect();
+    var fx = (cx - sr.left) / sr.width, fy = (cy - sr.top) / sr.height;
+    zoom = z;
+    layout(); resizeInk();
+    var nr = sizer.getBoundingClientRect();
+    view.scrollLeft += (nr.left + fx * nr.width) - cx;
+    view.scrollTop += (nr.top + fy * nr.height) - cy;
+  }
+  function onZoomBtn(e) {
+    var b = e.target.closest('[data-zoom]'); if (!b) return;
+    var v = b.dataset.zoom, i;
+    if (v === '+') { for (i = 0; i < ZOOMS.length && ZOOMS[i] <= zoom + 0.01; i++); setZoom(ZOOMS[Math.min(i, ZOOMS.length - 1)]); }
+    else if (v === '-') { for (i = ZOOMS.length - 1; i >= 0 && ZOOMS[i] >= zoom - 0.01; i--); setZoom(ZOOMS[Math.max(i, 0)]); }
+    else if (v === '1') setZoom(1);
+    else if (v === 'one') { prefs.onePage = !prefs.onePage; writeJson(PREF_KEY, prefs); paint(); }
+  }
+  // 손가락 하나: 확대했을 때는 화면 이동, 아닐 때는 좌우로 밀어 넘기기. 손가락 둘: 벌리고 오므려 확대.
+  function initGestures() {
+    var ptrs = {}, g = null;
+    function count() { return Object.keys(ptrs).length; }
+    function two() { var k = Object.keys(ptrs); return [ptrs[k[0]], ptrs[k[1]]]; }
+    view.addEventListener('pointerdown', function (e) {
+      if (busy) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var interactive = e.target.closest('input,textarea,select');
+      if (interactive && e.pointerType === 'mouse') return;
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (count() === 2 && e.pointerType === 'touch') {
+        if (inkDown && inkDown.abort) inkDown.abort();
+        var p = two();
+        g = { pinch: true, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, z: zoom };
+        suppressClick = Date.now() + 500;
+      } else if (count() === 1) {
+        g = { pinch: false, x: e.clientX, y: e.clientY, sl: view.scrollLeft, st: view.scrollTop, moved: false, type: e.pointerType };
+      }
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!g || !ptrs[e.pointerId]) return;
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (g.pinch && count() >= 2) {
+        var p = two(), d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+        setZoom(g.z * d / g.d, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2);
+        return;
+      }
+      if (g.pinch || inkDown) return;
+      var dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (Math.abs(dx) + Math.abs(dy) > 8) g.moved = true;
+      if (zoom > 1.01 && g.moved) { view.scrollLeft = g.sl - dx; view.scrollTop = g.st - dy; }
+    }, { passive: true });
+    function end(e) {
+      if (!ptrs[e.pointerId]) return;
+      delete ptrs[e.pointerId];
+      if (!g) return;
+      if (g.pinch) { if (!count()) g = null; return; }
+      var dx = e.clientX - g.x, dy = e.clientY - g.y, was = g; g = null;
+      if (inkDown || e.type === 'pointercancel') return;
+      if (was.moved) suppressClick = Date.now() + 300;
+      if (zoom <= 1.01 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) nav(dx < 0 ? 1 : -1);
+    }
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    view.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      setZoom(zoom * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY);
+    }, { passive: false });
+  }
   function paint() {
     var r = build();
     titleEl.textContent = r.title;
     pageL.innerHTML = r.L; pageR.innerHTML = r.R;
-    book.classList.toggle('single', narrow());
-    book.classList.toggle('show-R', narrow() && state.side === 'R');
+    curSingle = wantSingle();
+    book.classList.toggle('single', curSingle);
+    book.classList.toggle('show-R', curSingle && state.side === 'R');
     pane.querySelectorAll('.tdy-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === state.view); });
     book.className = book.className.replace(/\bv-\w+/g, '').trim() + ' v-' + state.view;
+    layout();
     attachInk(pageL, 'L'); attachInk(pageR, 'R');
   }
 
@@ -310,8 +422,8 @@
   function sizeInk(c, page) {
     var w = page.clientWidth, h = page.clientHeight;
     if (!w || !h) return;
-    var dpr = Math.min(2.5, window.devicePixelRatio || 1);
-    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var k = Math.min(4, Math.max(1, curScale * (window.devicePixelRatio || 1)));
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
     c.style.width = w + 'px'; c.style.height = h + 'px';
     drawInk(c);
   }
@@ -351,7 +463,7 @@
   }
   function eraseAt(c, x, y) {
     var list = ink[c.dataset.key]; if (!list || !list.length) return;
-    var W = c.width, H = c.height, r = 12 * (window.devicePixelRatio || 1), hit = false;
+    var W = c.width, H = c.height, r = 12 * (c.width / c.getBoundingClientRect().width), hit = false;
     for (var i = list.length - 1; i >= 0; i--) {
       var p = list[i].p;
       for (var j = 0; j < p.length; j += 2) {
@@ -374,7 +486,7 @@
       if (e.pointerType !== 'pen') return;
       lastPen = Date.now();
       if (!book.classList.contains('pen-near')) book.classList.add('pen-near');
-      if (!prefs.penSeen) { prefs.penSeen = true; prefs.penOnly = true; writeJson(PREF_KEY, prefs); var po = el('tdyPenOnly'); if (po) po.checked = true; }
+      if (!prefs.penSeen) { prefs.penSeen = true; prefs.penOnly = true; writeJson(PREF_KEY, prefs); syncPenBar(); }
       clearTimeout(penNearTimer);
       penNearTimer = setTimeout(function () { book.classList.remove('pen-near'); }, 2500);
     }
@@ -400,10 +512,14 @@
       if (document.activeElement && document.activeElement.blur && page.contains(document.activeElement)) document.activeElement.blur();
       var rect = c.getBoundingClientRect(), sxr = c.width / rect.width, syr = c.height / rect.height;
       // 펜 지우개 끝(버튼 5)·S펜 옆 버튼(버튼 2)을 누른 채 쓰면 지우개가 됩니다.
-      var tool = e.button === 5 || (e.buttons & 32) || (isPen && (e.button === 2 || (e.buttons & 2))) ? 'erase' : pen.tool;
+      var tool = e.button === 5 || (e.buttons & 32) || (isPen && e.button === 2) ? 'erase' : pen.tool;
       inkDown = { id: e.pointerId, c: c, rect: rect, tool: tool, removed: [],
         s: { t: tool === 'hl' ? 'hl' : 'pen', c: tool === 'hl' ? (pen.color === '#1b2e5a' || pen.color === '#111827' ? '#facc15' : pen.color) : pen.color,
           w: (tool === 'hl' ? 7 + pen.size * 3 : pen.size) / rect.width, p: [], r: [] } };
+      inkDown.abort = function () {
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        inkDown = null; drawInk(c);
+      };
       try { book.setPointerCapture(e.pointerId); } catch (x) {}
       add(e);
       function add(ev) {
@@ -454,9 +570,11 @@
   }
   function setPenOn(on) {
     pen.on = on;
+    if (on && pen.tool === 'erase') { pen.tool = 'pen'; syncPenBar(); }
     pane.classList.toggle('tdy-pen-on', on);
     el('tdyPenBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
     el('tdyPenBar').hidden = !on;
+    if (active) relayout();
   }
   function syncPenBar() {
     var bar = el('tdyPenBar'); if (!bar) return;
@@ -464,6 +582,7 @@
     bar.querySelectorAll('[data-pen-color]').forEach(function (b) { b.classList.toggle('on', b.dataset.penColor === pen.color); });
     bar.querySelectorAll('[data-pen-size]').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.penSize) === pen.size); });
     pane.classList.toggle('tdy-erasing', pen.tool === 'erase');
+    var po = el('tdyPenOnlyBtn'); if (po) po.classList.toggle('on', !!prefs.penOnly);
   }
   function onPenBar(e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -472,14 +591,15 @@
     if (b.dataset.penColor) { pen.color = b.dataset.penColor; if (pen.tool === 'erase') pen.tool = 'pen'; }
     if (b.dataset.penSize) pen.size = Number(b.dataset.penSize);
     if (b.dataset.penAct === 'undo') undoInk();
+    if (b.dataset.penAct === 'penonly') { prefs.penOnly = !prefs.penOnly; flash(prefs.penOnly ? '손가락으로는 넘기기·이동만 합니다. 글씨는 펜으로 쓰세요.' : '손가락으로도 글씨를 씁니다.'); }
     if (b.dataset.penAct === 'clear') {
-      var keys = [inkKey('L'), inkKey('R')].filter(function (k) { return ink[k] && ink[k].length; });
+      var keys = (curSingle ? [inkKey(state.side)] : [inkKey('L'), inkKey('R')]).filter(function (k) { return ink[k] && ink[k].length; });
       if (!keys.length) { flash('이 쪽에는 손글씨가 없습니다.'); return; }
       if (!confirm('지금 펼친 쪽의 손글씨를 모두 지울까요?')) return;
       keys.forEach(function (k) { inkUndo.push({ key: k, type: 'erase', removed: ink[k].map(function (s, i) { return { i: i, s: s }; }) }); ink[k] = []; });
       saveInk(); redrawVisible();
     }
-    prefs.penTool = pen.tool; prefs.penColor = pen.color; prefs.penSize = pen.size; writeJson(PREF_KEY, prefs);
+    prefs.penTool = pen.tool === 'erase' ? 'pen' : pen.tool; prefs.penColor = pen.color; prefs.penSize = pen.size; writeJson(PREF_KEY, prefs);
     syncPenBar();
   }
 
@@ -511,13 +631,13 @@
   }
   function slide(change, dir) {
     busy = true;
-    book.classList.add(dir > 0 ? 'slide-out-l' : 'slide-out-r');
+    sizer.classList.add(dir > 0 ? 'slide-out-l' : 'slide-out-r');
     setTimeout(function () {
       change(); paint();
-      book.classList.remove('slide-out-l', 'slide-out-r');
-      book.classList.add(dir > 0 ? 'slide-in-r' : 'slide-in-l');
-      void book.offsetWidth;
-      book.classList.remove('slide-in-r', 'slide-in-l');
+      sizer.classList.remove('slide-out-l', 'slide-out-r');
+      sizer.classList.add(dir > 0 ? 'slide-in-r' : 'slide-in-l');
+      void sizer.offsetWidth;
+      sizer.classList.remove('slide-in-r', 'slide-in-l');
       setTimeout(function () { busy = false; }, 220);
     }, 180);
   }
@@ -618,11 +738,13 @@
     document.querySelectorAll('#calendarModal [data-cal-view]').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
     var tab = el('calDiaryTab'); tab.classList.add('active'); tab.setAttribute('aria-selected', 'true');
     paint();
+    if (window.TongCalRail) TongCalRail.sync();
   }
   function hide() {
     active = false; pane.hidden = true;
     var modal = el('calendarModal'); if (modal) modal.classList.remove('tdy-on');
     var tab = el('calDiaryTab'); tab.classList.remove('active'); tab.setAttribute('aria-selected', 'false');
+    if (window.TongCalRail) setTimeout(TongCalRail.sync, 0);
     var tb = document.querySelector('#calendarModal .cal-toolbar'); if (tb) tb.hidden = false;
     var hint = document.querySelector('#calendarModal .cal-gesture-hint'); if (hint) hint.hidden = false;
   }
@@ -641,4 +763,78 @@
     show: function (view, dateKey) { if (view) state.view = view; if (dateKey) state.date = dateKey; show(); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+// ===================================================================
+// 일정관리 오른쪽 메뉴 (위쪽 머리줄·보기 단추를 오른쪽 세로 메뉴로 옮겨 위아래 공간을 넓힙니다)
+// 기존 단추는 그대로 두고 숨긴 뒤, 오른쪽 메뉴가 그 단추를 대신 눌러 줍니다.
+// ===================================================================
+(function () {
+  'use strict';
+  var ITEMS = [
+    { icon: '✕', label: '닫기', sel: '#calendarModal .calendar-head .close-btn', cls: 'close' },
+    { sep: '보기' },
+    { icon: '🗓', label: '월간', view: 'month' },
+    { icon: '🗒', label: '주간', view: 'week' },
+    { icon: '☀️', label: '오늘', view: 'day' },
+    { icon: '📖', label: '다이어리', sel: '#calDiaryTab', diary: true },
+    { sep: '일정' },
+    { icon: '＋', label: '일정 추가', sel: '#calAddBtn', cls: 'primary' },
+    { icon: '🏫', label: 'NEIS 학사', sel: '#calNeisSyncBtn' },
+    { icon: 'G', label: '구글 동기화', sel: '#calGoogleBtn', cls: 'g', panel: 'calGooglePanel' },
+    { icon: '⇄', label: '가져오기 내보내기', sel: '#calTransferBtn', panel: 'calTransferPanel' },
+    { sep: '' },
+    { icon: '⛶', label: '창 크기', sel: '#calFullscreenToggleBtn' },
+    { icon: '❓', label: '사용법', sel: '#calHelpBtn' }
+  ];
+  var rail = null;
+  function q(s) { return document.querySelector(s); }
+  function build() {
+    var content = q('#calendarModal .calendar-content');
+    if (!content || rail) return;
+    content.classList.add('cal-railed');
+    rail = document.createElement('nav');
+    rail.className = 'cal-rail';
+    rail.setAttribute('aria-label', '일정관리 메뉴');
+    rail.innerHTML = '<div class="cal-rail-title">📅<span>일정관리</span></div>' + ITEMS.map(function (it, i) {
+      if (it.sep != null) return '<div class="cal-rail-sep">' + it.sep + '</div>';
+      return '<button type="button" class="cal-rail-btn ' + (it.cls || '') + '" data-rail="' + i + '" title="' + it.label + '">' +
+        '<b>' + it.icon + '</b><span>' + it.label + '</span></button>';
+    }).join('');
+    content.appendChild(rail);
+    rail.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rail]'); if (!b) return;
+      var it = ITEMS[Number(b.dataset.rail)];
+      if (it.panel) {
+        // 다른 서랍은 닫고, 이 서랍을 오른쪽에 엽니다.
+        ['calGooglePanel', 'calTransferPanel'].forEach(function (id) { var p = document.getElementById(id); if (p && id !== it.panel) p.open = false; });
+      }
+      var target = it.view ? q('#calendarModal [data-cal-view="' + it.view + '"]') : q(it.sel);
+      if (target) target.click();
+      setTimeout(sync, 0);
+    });
+    var tabs = q('#calendarModal .cal-view-tabs');
+    if (tabs && window.MutationObserver) new MutationObserver(sync).observe(tabs, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    ['calGooglePanel', 'calTransferPanel'].forEach(function (id) {
+      var p = document.getElementById(id); if (p) p.addEventListener('toggle', sync);
+    });
+    // 서랍 바깥(달력)을 누르면 서랍을 닫습니다.
+    content.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('.cal-rail, #calGooglePanel, #calTransferPanel, .cal-editor-overlay')) return;
+      ['calGooglePanel', 'calTransferPanel'].forEach(function (id) { var p = document.getElementById(id); if (p && p.open) p.open = false; });
+    });
+    sync();
+  }
+  function sync() {
+    if (!rail) return;
+    rail.querySelectorAll('[data-rail]').forEach(function (b) {
+      var it = ITEMS[Number(b.dataset.rail)], on = false;
+      if (it.view) { var t = q('#calendarModal [data-cal-view="' + it.view + '"]'); on = !!(t && t.classList.contains('active')); }
+      else if (it.diary) { var d = q('#calDiaryTab'); on = !!(d && d.classList.contains('active')); }
+      else if (it.panel) { var p = document.getElementById(it.panel); on = !!(p && p.open); }
+      b.classList.toggle('on', on);
+    });
+  }
+  window.TongCalRail = { sync: sync };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
