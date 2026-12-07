@@ -1,7 +1,7 @@
 /* ===================================================================
  * T-ong 스마트 판서 보드 v2.0
  *  - 한쪽 접이식 통합 팔레트 & 상하 여백 0% 전체화면 보드 (스마트패드/갤럭시탭 최적화)
- *  - 삼성노트 스타일 로컬 폴더 & 판서 노트 보관함 (IndexedDB)
+ *  - 책장형 폴더 & 판서 노트 보관함 (IndexedDB)
  *  - 고호환 PPTX 파서 (그룹 도형 grpSp, 레이아웃 상속 ph, 문단별·도형별 클릭 액션)
  *  - 내장 웹 브라우저 + 웹 위 ①스탬프/판서 레이어
  *  - SaniZ 4대 모드 (게시·확대·판서·편집) & 무료 OCR 손글씨 변환
@@ -3806,7 +3806,7 @@
   }
 
   // ===================================================================
-  // 삼성노트 스타일 로컬 폴더 & 판서 노트 보관함 (IndexedDB + Fallback)
+  // 책장형 폴더 & 판서 노트 보관함 (IndexedDB + Fallback)
   // ===================================================================
   function loadFolders() {
     try {
@@ -4396,18 +4396,29 @@
     var notes = await dbGetAllNotes();
     var fList = el('sbVaultFolderList');
     if (fList) {
-      var html = '<div class="sb-folder-item ' + (state.activeVaultFolder === 'ALL' ? 'active' : '') + '" data-vfolder="ALL">' +
-        '<span>전체 노트 (' + notes.length + ')</span></div>';
+      // 책장: 폴더 하나가 책 한 권. 등에 라벨지를 붙여 이름을 적고, 고르면 책장에서 살짝 꺼내집니다.
+      var BOOK_COLORS = ['#1e3a8a', '#9f1239', '#166534', '#92400e', '#5b21b6', '#0f766e', '#7c2d12', '#334155', '#a16207', '#be185d'];
+      var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+      var hash = function (t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); };
+      var book = function (key, name, cnt, color, extra) {
+        var hh = hash(name), len = String(name).replace(/\s/g, '').length, height = 168 + (hh % 4) * 8, width = 50 + Math.min(14, cnt * 2);
+        return '<div class="sb-folder-item sb-book' + (state.activeVaultFolder === key ? ' active' : '') + (extra || '') + '" data-vfolder="' + esc(key) + '" title="' + esc(name) + ' (' + cnt + '개 노트)" style="--book:' + color + ';min-height:' + height + 'px;width:' + width + 'px;" role="button" tabindex="0">' +
+          '<i class="sb-book-band"></i><span class="sb-book-label"><b style="font-size:' + (len <= 5 ? .82 : len <= 8 ? .74 : .64) + 'rem">' + Array.from(String(name)).map(function (ch) { return /\s/.test(ch) ? '<i class="sp"></i>' : '<span>' + esc(ch) + '</span>'; }).join('') + '</b></span><small class="sb-book-count">' + cnt + '</small><i class="sb-book-band low"></i>' +
+          (key !== 'ALL' && folders.length > 1 ? '<button type="button" class="sb-folder-del" data-del-folder="' + esc(key) + '" title="책 빼기 (폴더 삭제)">&times;</button>' : '') +
+        '</div>';
+      };
+      var html = book('ALL', '전체 노트', notes.length, '#3f2a1d', ' sb-book-all');
       folders.forEach(function (f) {
         var cnt = notes.filter(function (n) { return n.folder === f; }).length;
-        html += '<div class="sb-folder-item ' + (state.activeVaultFolder === f ? 'active' : '') + '" data-vfolder="' + f.replace(/"/g, '&quot;') + '">' +
-          '<span>' + f + ' (' + cnt + ')</span>' +
-          (folders.length > 1 ? '<button type="button" class="sb-folder-del" data-del-folder="' + f.replace(/"/g, '&quot;') + '" title="폴더 삭제">&times;</button>' : '') +
-        '</div>';
+        html += book(f, f, cnt, BOOK_COLORS[hash(f) % BOOK_COLORS.length], state.newBook === f ? ' sb-book-new' : '');
       });
+      state.newBook = null;
+      html += '<button type="button" class="sb-book-slot" id="sbBookAddSlot" title="새 폴더(책) 꽂기">＋<span>새 책</span></button>';
       fList.innerHTML = html;
 
+      if (el('sbBookAddSlot')) el('sbBookAddSlot').addEventListener('click', function () { if (el('sbAddFolderBtn')) el('sbAddFolderBtn').click(); });
       fList.querySelectorAll('.sb-folder-item').forEach(function (item) {
+        item.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); } });
         item.addEventListener('click', function (e) {
           if (e.target.closest('.sb-folder-del')) return;
           state.activeVaultFolder = item.getAttribute('data-vfolder') || 'ALL';
@@ -4419,6 +4430,7 @@
         db.addEventListener('click', function (e) {
           e.stopPropagation();
           var targetF = db.getAttribute('data-del-folder');
+          if (!confirm('[' + targetF + '] 책(폴더)을 책장에서 뺄까요? 안에 있던 노트는 지워지지 않고 [전체 노트]에 남습니다.')) return;
           var nextF = loadFolders().filter(function (x) { return x !== targetF; });
           if (!nextF.length) return;
           saveFolders(nextF);
@@ -4891,7 +4903,7 @@
       });
     }
 
-    // 삼성노트형 폴더 보관함
+    // 책장형 폴더 보관함
     if (el('sbOpenVaultBtn')) el('sbOpenVaultBtn').addEventListener('click', async function () {
       updateNoteBadge();
       await renderVaultUi();
@@ -4922,10 +4934,11 @@
       }
       state.currentFolder = name;
       state.activeVaultFolder = name;
+      state.newBook = name;
       inp.value = '';
       if (el('sbNewFolderRow')) el('sbNewFolderRow').style.display = 'none';
       renderVaultUi();
-      showToast('새 폴더 [' + name + ']를 추가했습니다.');
+      showToast('책장에 [' + name + '] 책을 새로 꽂았습니다.');
     });
     if (el('sbVaultExportJsonBtn')) el('sbVaultExportJsonBtn').addEventListener('click', function () {
       exportAllVaultJson();

@@ -13,7 +13,7 @@
   <script src="./libs/jszip.min.js"></script>
   <script src="./libs/pdf-lib.min.js"></script>
   <script src="./libs/pdf.min.js"></script>
-  <link rel="stylesheet" href="./smart-board.css?v=2.8.4">
+  <link rel="stylesheet" href="./smart-board.css?v=2.8.5">
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
@@ -56,7 +56,7 @@
         <!-- 노트 보관함 & 백업·복원 & 통합 열기 -->
         <div class="sb-top-group">
           <button type="button" class="sb-btn sb-btn-new sb-btn-xs" id="sbNewBoardBtn" title="지금 판서(PDF·PPT 포함)를 노트함에 저장하고 빈 칠판으로 새로 시작">＋ 새 판서</button>
-          <button type="button" class="sb-btn sb-btn-vault sb-btn-xs" id="sbOpenVaultBtn" title="삼성노트형 로컬 폴더별 판서 노트 보관함">노트함</button>
+          <button type="button" class="sb-btn sb-btn-vault sb-btn-xs" id="sbOpenVaultBtn" title="책장처럼 폴더별로 꽂아 두는 판서 노트함">노트함</button>
           <button type="button" class="sb-btn sb-btn-primary sb-btn-xs" id="sbQuickSaveNoteBtn" title="현재 판서 노트를 로컬 폴더에 즉시 저장 (Ctrl+Shift+S)">노트저장</button>
           <button type="button" class="sb-btn sb-btn-backup sb-btn-xs" id="sbBackupMenuBtn" title="저장된 판서 노트 필기 백업(.json) 내려받기 및 복원하기">백업·복원 ▾</button>
           <button type="button" class="sb-btn sb-btn-file sb-btn-pptx sb-btn-xs sb-btn-open-hub" id="sbOpenFileHubBtn" title="PDF · PPTX · 이미지 · 백업파일(.json) · 구글 드라이브 · 유튜브 · 웹 링크 열기">
@@ -259,14 +259,14 @@
   </main>
 
   <!-- ================================================================= -->
-  <!-- 삼성노트 스타일 로컬 폴더 & 판서 노트 보관함 모달 (IndexedDB) -->
+  <!-- 책장형 폴더 & 판서 노트 보관함 모달 (IndexedDB) -->
   <!-- ================================================================= -->
   <div class="sb-modal" id="sbVaultModal">
     <div class="sb-modal-card sb-modal-vault">
       <div class="sb-modal-head">
         <div>
-          <span class="sb-guide-kicker">삼성노트 스타일 로컬 보관함 (동기화 없이 이 기기에 즉시 저장)</span>
-          <h3>폴더별 판서 노트 보관함</h3>
+          <span class="sb-guide-kicker">이 기기에 바로 저장됩니다</span>
+          <h3>📚 판서 노트 책장</h3>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <button type="button" class="sb-btn sb-btn-primary sb-btn-xs" id="sbVaultExportJsonBtn" title="모든 폴더와 저장된 판서 노트를 하나의 백업 파일(.json)로 내려받습니다">전체 노트 백업(.json)</button>
@@ -306,11 +306,11 @@
         <div class="sb-vault-layout">
           <div class="sb-vault-folders">
             <div class="sb-vault-folder-head">
-              <b>폴더 목록</b>
-              <button type="button" class="sb-btn sb-btn-ghost sb-btn-xs" id="sbAddFolderBtn">+ 폴더 추가</button>
+              <b>📚 책장 <small>책(폴더)을 누르면 꺼내서 안의 노트를 보여 줍니다</small></b>
+              <button type="button" class="sb-btn sb-btn-ghost sb-btn-xs" id="sbAddFolderBtn">+ 새 책 꽂기</button>
             </div>
             <div class="sb-vault-new-folder" id="sbNewFolderRow" style="display:none;">
-              <input type="text" id="sbNewFolderNameInput" class="sb-input" placeholder="새 폴더 이름 (예: 1학년 수학)">
+              <input type="text" id="sbNewFolderNameInput" class="sb-input" placeholder="책 등에 붙일 라벨 (예: 1학년 수학)">
               <button type="button" class="sb-btn sb-btn-primary sb-btn-xs" id="sbConfirmAddFolderBtn">추가</button>
             </div>
             <div class="sb-vault-folder-list" id="sbVaultFolderList"></div>
@@ -953,6 +953,6 @@
   </div>
 
   <script src="./smart-board-icons.js?v=2"></script>
-  <script src="./smart-board.js?v=2.8.4"></script></script>
+  <script src="./smart-board.js?v=2.8.5"></script></script>
 </body>
 </html>

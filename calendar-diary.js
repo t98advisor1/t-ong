@@ -1191,6 +1191,9 @@
     if (!active || pane.hidden) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
     var overlay = el('calEditorOverlay'); if (overlay && !overlay.hidden) return;
+    // 사용설명서 등 다른 창이 위에 떠 있으면 그 창이 키를 받습니다.
+    var mods = document.querySelectorAll('.modal.show');
+    for (var mi = 0; mi < mods.length; mi++) if (!mods[mi].contains(pane)) return;
     var k = e.key, low = k.length === 1 ? k.toLowerCase() : k, ctrl = e.ctrlKey || e.metaKey;
     function stop() { e.preventDefault(); e.stopPropagation(); }
     if (ctrl && !e.shiftKey && low === 'z') { stop(); undoInk(); return; }
@@ -1246,7 +1249,52 @@
     var tb = document.querySelector('#calendarModal .cal-toolbar'); if (tb) tb.hidden = false;
     var hint = document.querySelector('#calendarModal .cal-gesture-hint'); if (hint) hint.hidden = false;
   }
+  // 일정 입력 창: 태블릿 키보드가 올라오면 보이는 높이에 맞추고, 제목 줄을 끌어 옮길 수 있게 합니다.
+  function fitEditor() {
+    var ov = document.getElementById('calEditorOverlay');
+    if (!ov || ov.dataset.tdyFit) return;
+    ov.dataset.tdyFit = '1';
+    var card = ov.querySelector('.cal-editor-card'), head = ov.querySelector('.cal-editor-head');
+    var vv = window.visualViewport;
+    function size() {
+      if (ov.hidden) return;
+      var h = vv ? vv.height : window.innerHeight;
+      ov.style.setProperty('--tdy-vvh', Math.round(h) + 'px');
+      // 키보드 때문에 화면이 밀려 올라간 만큼 창도 따라 내려 보이는 곳에 둡니다.
+      ov.style.paddingTop = (14 + (vv ? Math.max(0, vv.offsetTop) : 0)) + 'px';
+    }
+    if (vv) { vv.addEventListener('resize', size); vv.addEventListener('scroll', size); }
+    window.addEventListener('resize', size);
+    card.addEventListener('focusin', function (e) {
+      size();
+      setTimeout(function () { if (e.target.scrollIntoView) e.target.scrollIntoView({ block: 'nearest' }); }, 320);
+    });
+    new MutationObserver(function () {
+      if (!ov.hidden) { ov.style.setProperty('--tdy-dx', '0px'); ov.style.setProperty('--tdy-dy', '0px'); size(); }
+    }).observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+    var drag = null;
+    head.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY,
+        dx: parseFloat(ov.style.getPropertyValue('--tdy-dx')) || 0, dy: parseFloat(ov.style.getPropertyValue('--tdy-dy')) || 0 };
+      try { head.setPointerCapture(e.pointerId); } catch (x) {}
+      head.style.cursor = 'grabbing';
+    });
+    head.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var r = card.getBoundingClientRect(), W = window.innerWidth, H = vv ? vv.height : window.innerHeight;
+      var nx = drag.dx + e.clientX - drag.x, ny = drag.dy + e.clientY - drag.y;
+      // 제목 줄이 화면 밖으로 나가지 않게 막습니다.
+      var baseL = r.left - (parseFloat(ov.style.getPropertyValue('--tdy-dx')) || 0), baseT = r.top - (parseFloat(ov.style.getPropertyValue('--tdy-dy')) || 0);
+      nx = Math.max(-baseL + 4 - r.width + 120, Math.min(W - baseL - 120, nx));
+      ny = Math.max(-baseT + 4, Math.min(H - baseT - 56, ny));
+      ov.style.setProperty('--tdy-dx', nx + 'px'); ov.style.setProperty('--tdy-dy', ny + 'px');
+    });
+    function end() { drag = null; head.style.cursor = ''; }
+    head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
+  }
   function init() {
+    try { fitEditor(); } catch (x) {}
     pane = el('calDiaryPane'); var tab = el('calDiaryTab');
     if (!pane || !tab) return;
     skeleton();

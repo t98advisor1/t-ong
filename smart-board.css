@@ -876,7 +876,7 @@ body {
 }
 
 /* ================================================================= */
-/* 모달 공통 & 전체화면 사용설명서 / 삼성노트형 폴더 보관함 */
+/* 모달 공통 & 전체화면 사용설명서 / 책장형 노트함 */
 /* ================================================================= */
 .sb-modal {
   position: fixed;
@@ -953,7 +953,7 @@ body {
   max-height: none;
 }
 
-/* 삼성노트형 폴더 보관함 스타일 */
+/* 책장형 노트함 스타일 */
 .sb-vault-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -1024,63 +1024,147 @@ body {
   min-height: 0;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 14px;
 }
+/* 책장: 나무 선반 위에 폴더가 책처럼 꽂혀 있습니다 */
 .sb-vault-folders {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 12px;
+  background: linear-gradient(180deg, #6b4423 0%, #5a381c 100%);
+  border: 1px solid #3f2611;
+  border-radius: 14px;
+  padding: 10px 14px 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 6px 18px rgba(63,38,17,.25);
 }
 .sb-vault-folder-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.85rem;
-  color: #0f172a;
+  font-size: 0.9rem;
+  color: #fdf6e9;
 }
-.sb-vault-new-folder {
-  display: flex;
-  gap: 5px;
-}
+.sb-vault-folder-head small { margin-left: 8px; font-size: .74rem; font-weight: 600; color: #e7d3b5; }
+.sb-vault-folder-head .sb-btn { background: #fdf6e9; color: #5a381c; border-color: #fdf6e9; }
+.sb-vault-new-folder { display: flex; gap: 5px; max-width: 420px; }
 .sb-vault-folder-list {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow-y: auto;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-height: 228px;
+  padding: 30px 10px 0;
+  /* 책장 안쪽 그림자 + 아래 선반 */
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 22px),
+    linear-gradient(90deg, #4a2d15, #3b2310 50%, #4a2d15);
+  border-radius: 8px 8px 0 0;
+  border-bottom: 16px solid #8b5a2b;
+  box-shadow: 0 6px 0 #6b4423, 0 10px 10px rgba(0,0,0,.3);
+  margin-bottom: 16px;
 }
-.sb-folder-item {
+.sb-book {
+  position: relative;
+  flex: none;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: #f8fafc;
-  color: #334155;
-  font-size: 0.82rem;
-  font-weight: 700;
+  padding: 10px 0 8px;
+  border-radius: 4px 4px 2px 2px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.28) 0, rgba(255,255,255,.18) 14%, rgba(255,255,255,0) 30%, rgba(0,0,0,0) 76%, rgba(0,0,0,.3) 100%),
+    var(--book);
+  box-shadow: 1px 0 0 rgba(0,0,0,.35), inset 0 -3px 0 rgba(0,0,0,.18);
   cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform .28s cubic-bezier(.2,.8,.3,1.2), box-shadow .28s;
+  user-select: none;
 }
-.sb-folder-item:hover { background: #eff6ff; }
-.sb-folder-item.active {
-  background: #eff6ff;
-  border-color: #3b82f6;
-  color: #1d4ed8;
-  font-weight: 800;
+.sb-book:hover { transform: translateY(-6px); }
+.sb-book:focus-visible { outline: 3px solid #fde68a; outline-offset: 2px; }
+/* 고른 책은 책장에서 반쯤 꺼냅니다 */
+.sb-book.active {
+  transform: translateY(-22px) rotate(-3deg);
+  box-shadow: 6px 10px 16px rgba(0,0,0,.45), inset 0 -3px 0 rgba(0,0,0,.18);
+  z-index: 2;
 }
+.sb-book-band { display: block; width: 100%; height: 5px; background: rgba(253,230,138,.75); box-shadow: 0 7px 0 rgba(253,230,138,.45); }
+.sb-book-band.low { box-shadow: 0 -7px 0 rgba(253,230,138,.45); }
+/* 라벨지: 흰 종이에 이름을 세로로 */
+.sb-book-label {
+  flex: 1 0 auto;
+  margin: 10px 0 6px;
+  width: calc(100% - 14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fffdf6;
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.06);
+}
+/* 이름을 한 글자씩 세로로 쌓습니다 */
+.sb-book-label b {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: .78rem;
+  font-weight: 900;
+  color: #1f2937;
+  line-height: 1.12;
+  padding: 7px 0;
+}
+.sb-book-label b .sp { display: block; height: .35em; }
+.sb-book-count {
+  font-size: .68rem;
+  font-weight: 900;
+  color: #fde68a;
+  margin-bottom: 4px;
+}
+.sb-book-all .sb-book-label { background: #fef3c7; }
+.sb-book-new { animation: sbBookIn .7s cubic-bezier(.2,.8,.3,1.1); }
+@keyframes sbBookIn { from { transform: translateY(-120px) rotate(-8deg); opacity: 0; } 60% { opacity: 1; } }
+.sb-book-slot {
+  flex: none;
+  width: 52px;
+  height: 168px;
+  border: 2px dashed rgba(253,246,233,.55);
+  border-radius: 6px;
+  background: rgba(255,255,255,.04);
+  color: #fdf6e9;
+  font-size: 1.3rem;
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.sb-book-slot span { font-size: .7rem; writing-mode: vertical-rl; text-orientation: upright; }
+.sb-book-slot:hover { background: rgba(255,255,255,.12); }
 .sb-folder-del {
-  border: none;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 0.88rem;
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #dc2626;
+  color: #fff;
+  font-size: .8rem;
+  line-height: 1;
   cursor: pointer;
+  display: none;
+  padding: 0;
 }
-.sb-folder-del:hover { color: #dc2626; }
+.sb-book.active .sb-folder-del, .sb-book:hover .sb-folder-del { display: block; }
 
 .sb-vault-notes-pane {
   background: #ffffff;

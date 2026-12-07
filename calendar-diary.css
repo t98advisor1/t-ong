@@ -385,3 +385,46 @@
   .tdy-pen-group.tools { display: flex; }
   .tdy-stamps { left: 8px; }
 }
+
+/* ===== 일정 입력 창: 다이어리 종이와 같은 모양 · 태블릿 키보드에 가리지 않게 위쪽에 ===== */
+html .cal-editor-overlay { place-items: start center; padding: 14px 14px 0; background: rgba(27, 34, 54, .42); }
+html .cal-editor-overlay .cal-editor-card {
+  position: relative;
+  width: min(560px, calc(100vw - 28px));
+  max-height: calc(var(--tdy-vvh, 100dvh) - 28px);
+  background: #fffdf6;
+  color: #1f2937;
+  border: 1px solid #e6dcc6;
+  border-radius: 6px 14px 14px 6px;
+  box-shadow: 0 22px 60px rgba(27, 34, 54, .34), inset 6px 0 0 #be3455;
+  font-family: 'Noto Sans KR', 'Pretendard', sans-serif;
+  transform: translate(var(--tdy-dx, 0px), var(--tdy-dy, 0px));
+}
+html .cal-editor-overlay .cal-editor-head {
+  background: #fffdf6;
+  border-bottom: 2px solid #1b2e5a;
+  margin: 0 16px; padding: 14px 2px 10px;
+  cursor: grab; touch-action: none; user-select: none;
+}
+html .cal-editor-overlay .cal-editor-head::before { content: '⋮⋮'; color: #c4b99f; font-weight: 900; letter-spacing: -3px; margin-right: 2px; }
+html .cal-editor-overlay .cal-editor-head h4 { flex: 1; color: #1b2e5a; font-size: 1.02rem; font-weight: 900; }
+html .cal-editor-overlay .cal-editor-card .cal-form { padding: 12px 18px 0 20px; background: transparent; }
+html .cal-editor-overlay .cal-form label { color: #5b6478; font-weight: 800; font-size: .8rem; }
+html .cal-editor-overlay .cal-form input,
+html .cal-editor-overlay .cal-form select {
+  background: transparent; border: 0; border-bottom: 1.5px solid #d8cfba; border-radius: 0;
+  padding: 8px 2px; color: #111827; font-family: inherit; font-size: .95rem; box-shadow: none;
+}
+html .cal-editor-overlay .cal-form input:focus,
+html .cal-editor-overlay .cal-form select:focus { outline: 0; border-bottom-color: #1b2e5a; background: rgba(27, 46, 90, .04); }
+html .cal-editor-overlay .cal-property-control button { background: #f6f1e4; border: 1px solid #e1d7c0; color: #1b2e5a; border-radius: 8px; }
+html .cal-editor-overlay .cal-editor-card .cal-form-actions {
+  background: linear-gradient(to bottom, rgba(255, 253, 246, .9), #fffdf6 35%);
+  box-shadow: none; border-top: 1px dashed #e1d7c0;
+}
+html .cal-editor-overlay .cal-form-actions .btn { border-radius: 10px; font-weight: 800; font-size: .88rem; padding: 10px; background: #fff; border: 1px solid #d9dfeb; color: #33405c; }
+html .cal-editor-overlay .cal-form-actions .btn.primary { background: #1b2e5a; border-color: #1b2e5a; color: #fff; }
+html .cal-editor-overlay .cal-form-actions .cal-delete-event-btn { background: #fff1f2; border-color: #f0b8bd; color: #b4232d; }
+html .cal-editor-overlay .cal-form-actions .btn.primary { background: #1b2e5a !important; background-image: none !important; border-color: #1b2e5a !important; color: #fff !important; }
+html .cal-editor-overlay .cal-form input, html .cal-editor-overlay .cal-form select { scroll-margin: 70px 0 90px; }
+.tdy-pen-group.tools button small { white-space: nowrap; }
