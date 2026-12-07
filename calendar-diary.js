@@ -230,6 +230,17 @@
   var view, sizer, curScale = 1, curSingle = false;
   var zoom = 1;
   var ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
+  var tabsNav = null;
+  // 인덱스 탭은 왼쪽 남색 메뉴의 아래 빈 곳에 붙입니다 (좁은 휴대폰 화면은 책 위에).
+  function dockTabs() {
+    if (!tabsNav) return;
+    var rail = document.querySelector('#calendarModal .cal-rail');
+    var wantRail = rail && window.innerWidth > 600;
+    if (wantRail && tabsNav.parentNode !== rail) { rail.appendChild(tabsNav); tabsNav.classList.add('in-rail'); }
+    else if (!wantRail && tabsNav.parentNode !== pane.querySelector('.tdy-stage')) { pane.querySelector('.tdy-stage').appendChild(tabsNav); tabsNav.classList.remove('in-rail'); }
+    var on = active && !pane.hidden; tabsNav.hidden = !on;
+  }
+  window.addEventListener('resize', function () { dockTabs(); });
   function skeleton() {
     pane.innerHTML =
       '<div class="tdy-bar">' +
@@ -241,7 +252,12 @@
           '<button type="button" data-zoom="+" title="크게 (+ · 두 손가락으로 벌려도 됩니다)">＋</button>' +
           '<button type="button" data-zoom="one" id="tdyOneBtn" title="한 쪽만 크게 보기 (O)">📄 한 쪽</button>' +
         '</div>' +
-        '<button type="button" class="tdy-pen-btn" id="tdyPenBtn" aria-pressed="false" title="펜으로 쓰기 (P · 태블릿 펜은 켜지 않아도 바로 써집니다)">✏️ 펜</button>' +
+        // 펜 · 지우개는 늘 꺼내 두고, 나머지 도구(색·굵기·형광펜·스탬프·도형)는 🎨 도구로 펼칩니다.
+        '<div class="tdy-quick" id="tdyPenBtn" role="group" aria-label="펜 도구">' +
+          '<button type="button" data-q="pen" title="펜 (P) · 한 번 더 누르면 펜 끄기 · 태블릿 펜은 켜지 않아도 바로 써집니다"><b>✒️</b><span>펜</span></button>' +
+          '<button type="button" data-q="erase" title="지우개 (E)"><b>🧽</b><span>지우개</span></button>' +
+          '<button type="button" data-q="more" title="색 · 굵기 · 형광펜 · 스탬프 · 도형 등 도구 펼치기"><b><i class="tdy-qdot"></i></b><span>도구</span></button>' +
+        '</div>' +
         '<label class="tdy-flip-pref"><input type="checkbox" id="tdyFlipPref"' + (prefs.flip ? ' checked' : '') + '> 넘김 효과</label>' +
         '<label class="tdy-flip-pref" title="TONG을 켜면 다이어리부터 보여 줍니다"><input type="checkbox" id="tdyStartPref"' + (prefs.startDiary !== false ? ' checked' : '') + '> 첫 화면</label>' +
         '<button type="button" class="tdy-key-btn" id="tdyKeyBtn" title="단축키 (?)">⌨️ 단축키</button>' +
@@ -264,19 +280,17 @@
         '<nav class="tdy-tabs" aria-label="다이어리 목차">' + TABS.map(function (t) {
           return '<button type="button" class="tdy-tab t-' + t.id + '" data-tab="' + t.id + '">' + t.label + '</button>';
         }).join('') +
-          // 메모 탭 밑: 펜 · 지우개는 늘 꺼내 두고, 나머지 도구는 🎨 도구로 펼칩니다.
-          '<div class="tdy-quick">' +
-            '<button type="button" data-q="pen" title="펜 (P) · 한 번 더 누르면 펜 끄기"><b>✒️</b><small>펜</small></button>' +
-            '<button type="button" data-q="erase" title="지우개 (E)"><b>🧽</b><small>지우개</small></button>' +
-            '<button type="button" data-q="more" title="색 · 굵기 · 형광펜 · 스탬프 · 도형 등 도구 펼치기"><b><i class="tdy-qdot"></i></b><small>도구</small></button>' +
-          '</div>' +
         '</nav>' +
       '</div>';
     book = el('tdyBook'); pageL = el('tdyPageL'); pageR = el('tdyPageR'); titleEl = el('tdyTitle');
     view = el('tdyView'); sizer = el('tdySizer');
+    tabsNav = pane.querySelector('.tdy-tabs');
+    tabsNav.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tab]'); if (!b) return;
+      e.stopPropagation(); openView(b.dataset.tab);
+    });
     el('tdyFlipPref').addEventListener('change', function () { prefs.flip = this.checked; writeJson(PREF_KEY, prefs); });
     el('tdyStartPref').addEventListener('change', function () { prefs.startDiary = this.checked; writeJson(PREF_KEY, prefs); flash(this.checked ? 'TONG을 켜면 다이어리가 먼저 나옵니다.' : 'TONG을 켜면 홈 화면이 먼저 나옵니다.'); });
-    el('tdyPenBtn').addEventListener('click', function () { setPenOn(!pen.on); });
     el('tdyPenBar').addEventListener('click', onPenBar);
     pane.querySelector('.tdy-quick').addEventListener('click', function (e) {
       var b = e.target.closest('[data-q]'); if (!b) return;
@@ -469,7 +483,7 @@
     curSingle = wantSingle();
     book.classList.toggle('single', curSingle);
     book.classList.toggle('show-R', curSingle && state.side === 'R');
-    pane.querySelectorAll('.tdy-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === state.view); });
+    if (tabsNav) tabsNav.querySelectorAll('.tdy-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === state.view); });
     book.className = book.className.replace(/\bv-\w+/g, '').trim() + ' v-' + state.view;
     layout();
     attachInk(pageL, 'L'); attachInk(pageR, 'R');
@@ -982,7 +996,6 @@
     if (!on) { closeTextEditor(true); el('tdyStamps').hidden = true; }
     if (on && pen.tool === 'erase') { pen.tool = 'pen'; syncPenBar(); }
     pane.classList.toggle('tdy-pen-on', on);
-    el('tdyPenBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
     showPenBar();
   }
   function showPenBar() {
@@ -1010,7 +1023,7 @@
       var dot = qk.querySelector('.tdy-qdot'); if (dot) dot.style.background = pen.color;
       var pb = qk.querySelector('[data-q="pen"] b'), cur = PEN_TOOLS.filter(function (t) { return t[0] === pen.tool; })[0];
       if (pb) pb.textContent = pen.on && cur && pen.tool !== 'erase' ? (pen.tool === 'stamp' ? (pen.stamp.length > 2 ? '🔖' : pen.stamp) : cur[1]) : '✒️';
-      var ps = qk.querySelector('[data-q="pen"] small'); if (ps) ps.textContent = pen.on && cur && pen.tool !== 'erase' ? cur[2].replace('사각번호', '사각') : '펜';
+      var ps = qk.querySelector('[data-q="pen"] span'); if (ps) ps.textContent = pen.on && cur && pen.tool !== 'erase' ? cur[2].replace('사각번호', '사각') : '펜';
     }
   }
   function selectTool(t, fromBar) {
@@ -1310,6 +1323,8 @@
     var tab = el('calDiaryTab'); tab.classList.add('active'); tab.setAttribute('aria-selected', 'true');
     paint();
     if (window.TongCalRail) TongCalRail.sync();
+    dockTabs(); setTimeout(dockTabs, 0); setTimeout(dockTabs, 300);
+    floatWidget(true);
   }
   function hide() {
     active = false; pane.hidden = true;
@@ -1318,6 +1333,60 @@
     if (window.TongCalRail) setTimeout(TongCalRail.sync, 0);
     var tb = document.querySelector('#calendarModal .cal-toolbar'); if (tb) tb.hidden = false;
     var hint = document.querySelector('#calendarModal .cal-gesture-hint'); if (hint) hint.hidden = false;
+    dockTabs(); floatWidget(false);
+  }
+  // 오른쪽 아래 '오늘' 위젯: 다이어리 화면에서는 책 위에 얹힌 채 손가락·펜으로 끌어 옮길 수 있습니다.
+  var widgetHooked = false;
+  function floatWidget(on) {
+    var w = document.getElementById('floatingTodayBtn'); if (!w) return;
+    var modal = el('calendarModal');
+    function visible() { return active && !pane.hidden && modal && modal.classList.contains('show'); }
+    function place() {
+      var vis = visible();
+      document.body.classList.toggle('tdy-widget-float', vis);
+      if (!vis) { w.style.left = w.style.top = w.style.right = w.style.bottom = ''; return; }
+      var p = prefs.widgetPos;
+      if (p) {
+        var r = w.getBoundingClientRect();
+        var x = Math.max(4, Math.min(window.innerWidth - r.width - 4, p.x * window.innerWidth));
+        var y = Math.max(4, Math.min(window.innerHeight - r.height - 4, p.y * window.innerHeight));
+        w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.right = 'auto'; w.style.bottom = 'auto';
+      } else { w.style.left = w.style.top = ''; w.style.right = ''; w.style.bottom = ''; }
+    }
+    if (!widgetHooked) {
+      widgetHooked = true;
+      var drag = null, moved = false;
+      w.addEventListener('pointerdown', function (e) {
+        if (!visible()) return;
+        var r = w.getBoundingClientRect();
+        drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY };
+        moved = false;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+        if (!moved) { moved = true; try { w.setPointerCapture(e.pointerId); } catch (x) {} w.classList.add('dragging'); }
+        e.preventDefault();
+        var r = w.getBoundingClientRect();
+        var x = Math.max(4, Math.min(window.innerWidth - r.width - 4, e.clientX - drag.dx));
+        var y = Math.max(4, Math.min(window.innerHeight - r.height - 4, e.clientY - drag.dy));
+        w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.right = 'auto'; w.style.bottom = 'auto';
+      }, { passive: false });
+      function end() {
+        if (!drag) return;
+        drag = null; w.classList.remove('dragging');
+        if (moved) {
+          var r = w.getBoundingClientRect();
+          prefs.widgetPos = { x: r.left / window.innerWidth, y: r.top / window.innerHeight }; writeJson(PREF_KEY, prefs);
+        }
+      }
+      window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+      // 끌어 옮긴 직후의 클릭은 사이드바를 열지 않습니다.
+      w.addEventListener('click', function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
+      window.addEventListener('resize', place);
+      if (modal && window.MutationObserver) new MutationObserver(function () { place(); }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    }
+    place();
   }
   // 일정 입력 창: 태블릿 키보드가 올라오면 보이는 높이에 맞추고, 제목 줄을 끌어 옮길 수 있게 합니다.
   function fitEditor() {
