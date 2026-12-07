@@ -117,7 +117,7 @@
       L: head(String(y), 'YEAR') +
         '<label class="tdy-goal">올해 목표 <input data-store="yearGoal" data-key="' + y + '" value="' + esc(goal) + '" placeholder="예: 우리 반 모두 1년 무사히!"></label>' +
         yearPage(y, 0, list) + foot(y + ' · 1월–6월'),
-      R: head('', '') + '<div class="tdy-goal-sp"></div>' + yearPage(y, 6, list) + foot('7월–12월 · 칸을 누르면 크게 · 달 이름을 누르면 월간으로', true)
+      R: head('', '') + '<div class="tdy-goal-sp"></div>' + yearPage(y, 6, list) + foot('7월–12월 · 한 번 누르면 크게 · 두 번 누르면 월간으로', true)
     };
   }
 
@@ -231,14 +231,19 @@
   var zoom = 1;
   var ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
   var tabsNav = null;
-  // 인덱스 탭은 왼쪽 남색 메뉴의 아래 빈 곳에 붙입니다 (좁은 휴대폰 화면은 책 위에).
+  // 인덱스 탭은 책 왼쪽 가장자리에 튀어나온 책갈피로 둡니다.
+  // 일정관리 메뉴(일정 추가·NEIS·구글…)는 다이어리에서는 왼쪽 세로 메뉴 대신 위 막대에 올립니다.
   function dockTabs() {
     if (!tabsNav) return;
-    var rail = document.querySelector('#calendarModal .cal-rail');
-    var wantRail = rail && window.innerWidth > 600;
-    if (wantRail && tabsNav.parentNode !== rail) { rail.appendChild(tabsNav); tabsNav.classList.add('in-rail'); }
-    else if (!wantRail && tabsNav.parentNode !== pane.querySelector('.tdy-stage')) { pane.querySelector('.tdy-stage').appendChild(tabsNav); tabsNav.classList.remove('in-rail'); }
     var on = active && !pane.hidden; tabsNav.hidden = !on;
+    var rail = document.querySelector('#calendarModal .cal-rail'), bar = pane.querySelector('.tdy-bar');
+    if (!rail || !bar) return;
+    var inBar = on && window.innerWidth > 600;
+    if (inBar && rail.parentNode !== bar) { bar.insertBefore(rail, bar.firstChild); rail.classList.add('in-bar'); }
+    else if (!inBar && rail.parentNode === bar) {
+      rail.classList.remove('in-bar');
+      var content = document.querySelector('#calendarModal .calendar-content'); if (content) content.appendChild(rail);
+    }
   }
   window.addEventListener('resize', function () { dockTabs(); });
   function skeleton() {
@@ -333,14 +338,18 @@
   function layout() {
     var vw = view.clientWidth, vh = view.clientHeight;
     if (!vw || !vh) return false;
-    var single = curSingle;
-    var bw = single ? PAGE_W + PAD * 2 : PAGE_W * 2 + PAD * 2, bh = PAGE_H + PAD * 2;
+    var single = curSingle, bh = PAGE_H + PAD * 2;
+    // 양옆 빈 곳이 남으면 쪽을 옆으로 넓혀 책이 화면을 꽉 채우게 합니다 (최대 1.3배).
+    var pw = ((vw - 2) / (vh - 2) * bh - PAD * 2) / (single ? 1 : 2);
+    pw = Math.round(Math.max(PAGE_W, Math.min(PAGE_W * 1.3, pw)));
+    var bw = single ? pw + PAD * 2 : pw * 2 + PAD * 2;
+    var wChanged = Math.abs(bw - (parseFloat(book.style.width) || 0)) > 0.5;
     var fit = Math.min((vw - 2) / bw, (vh - 2) / bh);
     var sc = Math.max(0.2, fit * zoom);
     book.style.width = bw + 'px'; book.style.height = bh + 'px';
     book.style.transform = 'scale(' + sc + ')';
     sizer.style.width = Math.round(bw * sc) + 'px'; sizer.style.height = Math.round(bh * sc) + 'px';
-    var changed = Math.abs(sc - curScale) > 0.001;
+    var changed = wChanged || Math.abs(sc - curScale) > 0.001;
     curScale = sc;
     var zv = el('tdyZoomVal'); if (zv) zv.textContent = Math.round(zoom * 100) + '%';
     var ob = el('tdyOneBtn'); if (ob) ob.classList.toggle('on', !!prefs.onePage);
@@ -1209,11 +1218,13 @@
     }
     if (t.closest('input,textarea,label')) return;
     if ((b = t.closest('[data-goto-month]'))) {
-      // 연간: 달 이름(머리)을 누르면 월간으로, 칸의 나머지를 누르면 그 달 칸을 크게 펼칩니다.
-      var mk = b.dataset.gotoMonth, toMonth = t.closest('.tdy-ycell-h');
+      // 연간: 한 번 누르면 그 달 칸을 크게 펼쳐 쓰고, 두 번 누르면 월간으로 넘어갑니다.
+      var mk = b.dataset.gotoMonth, now = Date.now();
       clearTimeout(dayTimer);
-      if (!toMonth && zoom > 1.01) return;
-      dayTimer = setTimeout(function () { if (toMonth) openView('month', mk + '-01'); else zoomToEl(b); }, 230);
+      if (yTap && yTap.mk === mk && now - yTap.t < 380) { yTap = null; return openView('month', mk + '-01'); }
+      yTap = { mk: mk, t: now };
+      if (zoom > 1.01) return;
+      dayTimer = setTimeout(function () { yTap = null; zoomToEl(b); }, 350);
       return;
     }
     if ((b = t.closest('[data-goto-day]'))) {
@@ -1225,7 +1236,7 @@
       dayTimer = setTimeout(function () { if (toDay) openView('day', k); else zoomToEl(b); }, 230);
     }
   }
-  var dayTimer = null;
+  var dayTimer = null, yTap = null;
   function onDbl(e) {
     var b = e.target.closest('.tdy-mcell[data-goto-day]');
     if (!b || e.target.closest('[data-ev]')) return;
@@ -1342,56 +1353,14 @@
     var hint = document.querySelector('#calendarModal .cal-gesture-hint'); if (hint) hint.hidden = false;
     dockTabs(); floatWidget(false);
   }
-  // 오른쪽 아래 '오늘' 위젯: 다이어리 화면에서는 책 위에 얹힌 채 손가락·펜으로 끌어 옮길 수 있습니다.
+  // 다이어리 화면에서는 오른쪽 아래 '오늘' 위젯을 숨깁니다.
   var widgetHooked = false;
-  function floatWidget(on) {
-    var w = document.getElementById('floatingTodayBtn'); if (!w) return;
+  function floatWidget() {
     var modal = el('calendarModal');
-    function visible() { return active && !pane.hidden && modal && modal.classList.contains('show'); }
-    function place() {
-      var vis = visible();
-      document.body.classList.toggle('tdy-widget-float', vis);
-      if (!vis) { w.style.left = w.style.top = w.style.right = w.style.bottom = ''; return; }
-      var p = prefs.widgetPos;
-      if (p) {
-        var r = w.getBoundingClientRect();
-        var x = Math.max(4, Math.min(window.innerWidth - r.width - 4, p.x * window.innerWidth));
-        var y = Math.max(4, Math.min(window.innerHeight - r.height - 4, p.y * window.innerHeight));
-        w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.right = 'auto'; w.style.bottom = 'auto';
-      } else { w.style.left = w.style.top = ''; w.style.right = ''; w.style.bottom = ''; }
-    }
-    if (!widgetHooked) {
+    function place() { document.body.classList.toggle('tdy-hide-widget', !!(active && !pane.hidden && modal && modal.classList.contains('show'))); }
+    if (!widgetHooked && modal && window.MutationObserver) {
       widgetHooked = true;
-      var drag = null, moved = false;
-      w.addEventListener('pointerdown', function (e) {
-        if (!visible()) return;
-        var r = w.getBoundingClientRect();
-        drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY };
-        moved = false;
-      });
-      window.addEventListener('pointermove', function (e) {
-        if (!drag || e.pointerId !== drag.id) return;
-        if (!moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
-        if (!moved) { moved = true; try { w.setPointerCapture(e.pointerId); } catch (x) {} w.classList.add('dragging'); }
-        e.preventDefault();
-        var r = w.getBoundingClientRect();
-        var x = Math.max(4, Math.min(window.innerWidth - r.width - 4, e.clientX - drag.dx));
-        var y = Math.max(4, Math.min(window.innerHeight - r.height - 4, e.clientY - drag.dy));
-        w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.right = 'auto'; w.style.bottom = 'auto';
-      }, { passive: false });
-      function end() {
-        if (!drag) return;
-        drag = null; w.classList.remove('dragging');
-        if (moved) {
-          var r = w.getBoundingClientRect();
-          prefs.widgetPos = { x: r.left / window.innerWidth, y: r.top / window.innerHeight }; writeJson(PREF_KEY, prefs);
-        }
-      }
-      window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
-      // 끌어 옮긴 직후의 클릭은 사이드바를 열지 않습니다.
-      w.addEventListener('click', function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
-      window.addEventListener('resize', place);
-      if (modal && window.MutationObserver) new MutationObserver(function () { place(); }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(place).observe(modal, { attributes: true, attributeFilter: ['class'] });
     }
     place();
   }

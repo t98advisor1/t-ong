@@ -477,31 +477,42 @@ html .cal-editor-overlay .cal-form input, html .cal-editor-overlay .cal-form sel
   .tdy-bar .tdy-quick button { padding: 5px 9px; }
 }
 
-/* ===== 인덱스 탭: 왼쪽 남색 메뉴 아래 빈 곳에 붙임 ===== */
-.cal-rail .tdy-tabs.in-rail {
-  order: 99; margin-top: auto; padding: 8px 0 2px; gap: 5px;
-  display: flex; flex-direction: column; border-top: 1px solid rgba(255,255,255,.18);
-}
-.cal-rail .tdy-tabs.in-rail[hidden] { display: none; }
-.cal-rail .tdy-tabs.in-rail::before { content: '목차'; color: #9fb0d4; font-size: .6rem; font-weight: 800; text-align: center; }
-.cal-rail .tdy-tabs.in-rail .tdy-tab {
-  writing-mode: horizontal-tb; text-orientation: mixed; letter-spacing: 0;
-  width: auto; padding: 8px 0; border: 0; border-radius: 8px; font-size: .82rem; text-align: center;
-  transform: none; box-shadow: none; position: relative;
-}
-.cal-rail .tdy-tabs.in-rail .tdy-tab:hover { transform: translateX(2px); }
-/* 고른 탭은 책 쪽으로 튀어나온 책갈피처럼 */
-.cal-rail .tdy-tabs.in-rail .tdy-tab.active { transform: translateX(6px); border-radius: 8px 10px 10px 8px; box-shadow: 3px 2px 8px rgba(0,0,0,.3); }
-@media (min-width: 601px) and (max-height: 820px) {
-  .cal-rail .tdy-tabs.in-rail { gap: 3px; padding-top: 5px; }
-  .cal-rail .tdy-tabs.in-rail .tdy-tab { padding: 6px 0; font-size: .76rem; }
-}
 
-/* ===== '오늘' 위젯: 다이어리 위 오른쪽 아래에 얹고 끌어 옮기기 ===== */
-body.tdy-widget-float .floating-today-btn { right: 34px; bottom: 26px; touch-action: none; cursor: grab; }
-body.tdy-widget-float .floating-today-btn .ft-avatar-ring { transform: scale(.86); }
-body.tdy-widget-float .floating-today-btn.dragging { cursor: grabbing; transform: scale(1.06); transition: none; filter: drop-shadow(0 14px 24px rgba(15, 23, 42, .38)); }
-
-/* 연간: 칸을 누르면 크게, 달 이름을 누르면 월간으로 */
-.tdy-ycell-h b { cursor: pointer; text-decoration: underline dotted rgba(30,41,90,.35); text-underline-offset: 3px; }
-.tdy-ycell-h b::after { content: ' ›'; font-weight: 700; opacity: .5; }
+/* ===== 다이어리: 왼쪽 세로 메뉴 없이 — 메뉴 단추는 위 막대로, 목차는 책 왼쪽 책갈피로 ===== */
+#calendarModal.tdy-on .calendar-content.cal-railed { padding-left: 0 !important; padding-right: 0 !important; }
+#calendarModal.tdy-on .cal-railed .calendar-body:has(.tdy-pane:not([hidden])) { padding: 6px 8px 6px 4px !important; }
+.tdy-bar #tdyTitle { display: none; }
+.tdy-bar .cal-rail.in-bar {
+  position: static; width: auto; height: auto; flex: none; flex-direction: row; align-items: stretch; gap: 0;
+  padding: 0; margin-right: auto; overflow: visible; background: #fff; border: 1px solid #c9cfdc; border-radius: 999px;
+}
+.tdy-bar .cal-rail.in-bar .cal-rail-title, .tdy-bar .cal-rail.in-bar .cal-rail-sep { display: none; }
+.tdy-bar .cal-rail.in-bar .cal-rail-btn {
+  flex-direction: row; gap: 5px; padding: 5px 11px; border-radius: 0; color: var(--tdy-navy); background: transparent; min-width: 0;
+}
+.tdy-bar .cal-rail.in-bar .cal-rail-btn[hidden] { display: none; }
+.tdy-bar .cal-rail.in-bar .cal-rail-btn + .cal-rail-btn { border-left: 1px solid #e1e5ee; }
+.tdy-bar .cal-rail.in-bar .cal-rail-btn:first-of-type { border-radius: 999px 0 0 999px; }
+.tdy-bar .cal-rail.in-bar .cal-rail-btn b { font-size: 1rem; }
+.tdy-bar .cal-rail.in-bar .cal-rail-btn span { font-size: .8rem; white-space: nowrap; }
+.tdy-bar .cal-rail.in-bar .cal-rail-btn:hover { background: #eef1f7; color: var(--tdy-navy); }
+.tdy-bar .cal-rail.in-bar .cal-rail-btn.on { background: var(--tdy-navy); color: #fff; }
+.tdy-bar .cal-rail.in-bar .cal-rail-btn.close { color: #b4232d; }
+.tdy-bar .cal-rail.in-bar .cal-rail-btn.primary b, .tdy-bar .cal-rail.in-bar .cal-rail-btn.g b { width: 20px; height: 20px; font-size: .78rem; }
+/* 폭이 좁으면 메뉴 단추는 그림만 (이름은 손가락을 대면 나옵니다) */
+@media (max-width: 1600px) {
+  .tdy-bar .cal-rail.in-bar .cal-rail-btn { padding: 5px 9px; }
+  .tdy-bar .cal-rail.in-bar .cal-rail-btn:not(.primary) span { display: none; }
+}
+/* 구글·가져오기 서랍은 위 막대 아래에 */
+#calendarModal.tdy-on .cal-railed #calGooglePanel[open], #calendarModal.tdy-on .cal-railed #calTransferPanel[open] { left: 10px; right: auto; top: 56px; }
+/* 책은 목차 바로 옆에 붙여 둡니다 */
+@media (min-width: 1001px), (min-width: 761px) and (orientation: landscape) {
+  .tdy-stage > .tdy-view > .tdy-sizer { margin-left: 0; }
+}
+/* 다이어리에서는 오른쪽 아래 '오늘' 위젯을 숨깁니다 */
+body.tdy-hide-widget .floating-today-btn { display: none !important; }
+/* 세로 화면: 책을 목차 탭 바로 아래에 붙입니다 */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  .tdy-stage > .tdy-view > .tdy-sizer { margin-top: 0; }
+}
