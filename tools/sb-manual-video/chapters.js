@@ -430,7 +430,10 @@ module.exports = [
       await d.press('Control+`', 'Ctrl + `  게시');
       await d.drag(130, 180, 520, 540);
       await d.wait(800);
-      await d.say('고른 부분이 <b>조각</b>이 되어 화면 위에 떠 있습니다', '고른 부분이 조각이 되어 화면 위에 떠 있습니다.');
+      await d.say('고른 부분이 <b>2.5배 크게</b> 조각이 되어 떠 있습니다', '고른 부분이 두 배 반 크기의 조각이 되어 화면 위에 떠 있습니다.');
+      await d.say('조각 아래 <b>－ 1× 2× 3× ＋</b>로 크기를 바꿉니다', '조각 아래 크기 막대로 원래 크기, 두 배, 세 배를 고르거나 한 단계씩 줄이고 키웁니다.');
+      await d.click('.sb-pin-zoom [data-pz="1"]', 1100);
+      await d.click('.sb-pin-zoom [data-pz="2"]', 1100);
       await d.press('Control+2', 'Ctrl + 2  판서');
       await d.say('<b>쪽을 넘겨도</b> 조각은 남아 비교하며 설명할 수 있습니다', '쪽을 넘겨도 조각은 남아 있어 비교하며 설명할 수 있습니다.');
       await d.click('#sbAddPageBtn', 900);
