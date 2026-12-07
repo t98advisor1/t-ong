@@ -4477,7 +4477,8 @@ function exportData() {
     currentClassIndex: currentClassIndex,
     customFavorites: CustomFavorites.getData(),
     calendarEvents: ScheduleCalendar.getData(),
-    calendarProperties: ScheduleCalendar.getProperties()
+    calendarProperties: ScheduleCalendar.getProperties(),
+    diary: window.TongDiary && window.TongDiary.data ? window.TongDiary.data() : null
   };
   document.getElementById('exportCode').value = 'SEAT_V7_' + btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
   showToast('코드 생성 완료');
@@ -4516,6 +4517,13 @@ function importData() {
       CustomFavorites.setData(obj.customFavorites || []);
       ScheduleCalendar.setData(obj.calendarEvents || []);
       ScheduleCalendar.setProperties(obj.calendarProperties || []);
+      if (obj.diary && typeof obj.diary === 'object') {
+        try {
+          if (obj.diary.store) localStorage.setItem('tongDiary_v1', JSON.stringify(obj.diary.store));
+          if (obj.diary.ink) localStorage.setItem('tongDiaryInk_v1', JSON.stringify(obj.diary.ink));
+          if (window.TongDiary && window.TongDiary.reload) window.TongDiary.reload();
+        } catch (e) { showToast('다이어리 손글씨가 너무 커서 일부를 복원하지 못했습니다.', 'error'); }
+      }
       initAllClassData();
       loadCurrentClassData();
       saveToLocalStorage();
@@ -5178,11 +5186,11 @@ var GUIDE_SLIDES = [
     img: 'guide/v69-calendar-main.webp',
     title: '5번 메뉴 · 일정·학사달력 — 모든 버튼은 오른쪽 메뉴에',
     spots: [
-      { num: 1, target: [94.1, 16.2, 4.8, 24.0], card: [66, 8], title: '보기 고르기', text: '월간·주간·오늘·📖 다이어리 중 하나를 고릅니다.', when: '' },
+      { num: 1, target: [94.1, 16.2, 4.8, 22.7], card: [66, 8], title: '보기 고르기', text: '📖 다이어리·월간·주간·오늘 중 하나를 고릅니다. 처음에는 다이어리가 열립니다.', when: '' },
       { num: 2, target: [94.1, 42.8, 4.8, 6.4], card: [40, 26], title: '+ 일정 추가', text: '학사·수업·학급·상담·개인 등 속성별로 일정을 등록합니다.', when: '시험·상담 예약 입력 시' },
       { num: 3, target: [94.1, 49.6, 4.8, 5.4], card: [66, 38], title: 'NEIS 학사', text: '2번 메뉴에서 고른 우리 학교 공식 학사일정을 한 번에 채웁니다.', when: '학기 초 1클릭 일괄 등록' },
       { num: 4, target: [94.1, 55.4, 4.8, 13.4], card: [40, 56], title: '구글 동기화 · 가져오기', text: '누르면 옆에 창이 열립니다. 바깥을 누르면 닫힙니다.', when: '스마트폰과 일정 공유 시' },
-      { num: 5, target: [94.1, 71.0, 4.8, 5.4], card: [66, 72], title: '창 크기 · 사용법', text: '창을 화면 가득 키우고, 이 안내를 엽니다.', when: '' }
+      { num: 5, target: [94.1, 71.0, 4.8, 11.2], card: [66, 72], title: '창 크기 · 사용법', text: '창을 화면 가득 키우고, 이 안내를 엽니다.', when: '' }
     ],
     callout: { type: 'good', text: '일정 카드는 마우스로 끌어 다른 날짜로 바로 옮길 수 있고, 휠로 달을 넘깁니다.' }
   },
@@ -5210,31 +5218,46 @@ var GUIDE_SLIDES = [
   {
     section: 'calendar',
     img: 'guide/v68-calendar-diary.webp',
-    title: '📖 다이어리 보기 — 책처럼 펼쳐 넘기고, 크게 키워 씁니다',
+    title: '📖 다이어리 — 5번 메뉴를 열면 가장 먼저 펼쳐지는 책',
     spots: [
-      { num: 1, target: [94.1, 15.8, 4.8, 24.0], card: [66, 10], title: '오른쪽 메뉴', text: '월간·주간·오늘·📖 다이어리 보기를 여기서 고릅니다.', when: '' },
-      { num: 2, target: [89.0, 10.0, 3.6, 40.5], card: [66, 34], title: '인덱스 탭', text: '연간·월간·주간·하루·메모 쪽으로 바로 넘어갑니다.', when: '' },
-      { num: 3, target: [50.5, 2.7, 14.7, 3.5], card: [26, 12], title: '이전 · 오늘 · 다음', text: '쪽을 넘깁니다. ←/→ 키, 손가락으로 밀어도 됩니다.', when: '' },
-      { num: 4, target: [65.9, 2.7, 14.8, 3.5], card: [36, 32], title: '확대 · 한 쪽', text: '＋/－ 또는 두 손가락으로 벌려 300%까지 키우고, 한 손가락으로 끌어 옮깁니다. 📄 한 쪽은 한 면만 크게 봅니다.', when: '달력에 손글씨를 쓸 때' },
-      { num: 5, target: [94.1, 42.8, 4.8, 26.0], card: [66, 60], title: '일정 추가 · NEIS · 구글', text: '일정 추가·NEIS 학사·구글 동기화·가져오기도 오른쪽 메뉴에 있습니다.', when: '' },
-      { num: 6, target: [77.3, 19.9, 10.0, 71.0], card: [36, 66], title: '이달 목표 · 메모', text: '목표를 적고 Enter, 다 하면 체크합니다.', when: '학급 목표·할 일 관리' }
+      { num: 1, target: [94.1, 16.2, 4.8, 22.7], card: [66, 3], title: '보기 고르기', text: '📖 다이어리가 맨 위에 있고, 월간·주간·오늘 보기로도 바꿀 수 있습니다.', when: '' },
+      { num: 2, target: [89.0, 10.2, 3.7, 40.2], card: [66, 22], title: '인덱스 탭', text: '연간·월간·주간·하루·메모 쪽으로 바로 넘어갑니다.', when: '' },
+      { num: 3, target: [38.2, 2.7, 14.7, 3.5], card: [12, 9], title: '이전 · 오늘 · 다음', text: '쪽을 넘깁니다. 손가락으로 책장을 잡고 옆으로 밀면 종이가 말리며 넘어갑니다.', when: '' },
+      { num: 4, target: [53.6, 2.7, 14.8, 3.5], card: [35, 9], title: '확대 · 한 쪽', text: '＋/－ 또는 두 손가락으로 300%까지 키웁니다. 📄 한 쪽은 한 면만 크게 봅니다.', when: '' },
+      { num: 5, target: [74.5, 2.4, 18.1, 3.9], card: [42, 32], title: '넘김 효과 · 첫 화면 · 단축키', text: '첫 화면을 켜 두면 TONG을 켤 때 다이어리부터 보입니다. ⌨️ 단축키로 키 목록을 봅니다.', when: '' },
+      { num: 6, target: [16.8, 33.9, 9.1, 14.8], card: [18, 58], title: '칸을 누르면 크게', text: '달력 칸이나 주간 칸을 누르면 그 칸이 크게 펼쳐져 바로 쓸 수 있습니다. 날짜 숫자를 누르면 하루 쪽으로 갑니다.', when: '칸에 손글씨를 쓸 때' },
+      { num: 7, target: [94.1, 42.8, 4.8, 26.0], card: [66, 58], title: '일정 추가 · NEIS · 구글', text: 'NEIS 학사를 불러온 뒤 잘못되었으면 ↶ NEIS 되돌리기가 나타납니다.', when: '' }
     ],
-    callout: { type: 'good', text: '날짜를 한 번 누르면 하루 쪽, 두 번 누르면 일정 추가.' }
+    callout: { type: 'good', text: '다른 학교로 NEIS 학사를 다시 불러오면 예전 학교 일정은 지우고 새 학교 일정으로 바꿉니다. 일정이 두세 배로 늘지 않습니다.' }
   },
 
   {
     section: 'calendar',
     img: 'guide/v68-calendar-diary-pen.webp',
-    title: '✏️ 다이어리에 펜으로 쓰기 — 갤럭시탭 S펜은 바로 써집니다',
+    title: '✏️ 다이어리에 쓰기 — 펜 · 텍스트 · 스탬프 · 도형',
     spots: [
-      { num: 1, target: [81.4, 2.4, 4.6, 4.0], card: [56, 12], title: '✏️ 펜', text: '켜면 왼쪽에 펜 도구가 나옵니다. S펜은 켜지 않아도 바로 써집니다.', when: '손글씨 메모·표시' },
-      { num: 2, target: [2.0, 8.2, 3.8, 15.9], card: [9, 6], title: '펜 · 형광펜 · 지우개', text: '언제나 펜으로 시작합니다. S펜 옆 버튼을 누른 채 그으면 지워집니다.', when: '' },
-      { num: 3, target: [2.0, 25.7, 3.8, 20.3], card: [9, 28], title: '색 · 굵기', text: '색 6가지, 굵기 3단계. 누르는 힘에 따라 굵기가 달라집니다.', when: '' },
-      { num: 4, target: [2.0, 47.6, 3.8, 10.5], card: [9, 48], title: '되돌리기 · 쪽 지우기', text: '↶ 방금 쓴 획 되돌리기(Ctrl+Z), 🗑 이 쪽 손글씨 모두 지우기.', when: '' },
-      { num: 5, target: [2.0, 59.6, 3.8, 6.4], card: [9, 68], title: '손가락은 넘기기만', text: '손바닥이 닿아도 글씨가 생기지 않습니다. S펜을 쓰면 자동으로 켜집니다.', when: '태블릿에서 펜으로 쓸 때' },
-      { num: 6, target: [14.5, 41.0, 8.0, 9.5], card: [40, 62], title: '쪽마다 저장', text: '넘기거나 확대해도 손글씨가 제자리에 남습니다.', when: '' }
+      { num: 1, target: [2.0, 8.2, 5.6, 9.8], card: [12, 2], title: '펜 · 형광펜 · 텍스트 · 지우개', text: 'S펜은 켜지 않아도 바로 써집니다. 🅣 텍스트는 누른 곳에 글자를 입력합니다.', when: '' },
+      { num: 2, target: [2.0, 18.4, 5.6, 11.0], card: [38, 32], title: '번호 · 사각번호 · 스탬프', text: '누를 때마다 1, 2, 3… 번호가 찍힙니다. ⭐ 스탬프는 참 잘했어요·완료·마감 등을 고릅니다.', when: '발표 순서·할 일 표시' },
+      { num: 3, target: [8.6, 7.4, 17.3, 24.4], card: [12, 21], title: '스탬프 모음', text: '고른 뒤 쪽을 누르면 찍힙니다.', when: '' },
+      { num: 4, target: [2.0, 24.7, 5.6, 9.8], card: [12, 40], title: '직선 · 사각형 · 원', text: '누른 곳에서 끌어 반듯한 도형을 그립니다.', when: '' },
+      { num: 5, target: [52.9, 21.1, 28.9, 24.2], card: [56, 3], title: '꾹 누르면 반듯하게', text: '손으로 그리다 멈추고 0.5초 누르고 있으면 사각형·원·삼각형·직선·별로 바뀝니다.', when: '' },
+      { num: 6, target: [52.1, 50.7, 15.0, 16.7], card: [70, 74], title: '찍힌 번호', text: 'SS(빠르게 두 번) 또는 0을 누르면 다음 번호가 1번부터 다시 찍힙니다.', when: '' },
+      { num: 7, target: [2.0, 58.0, 5.6, 15.9], card: [12, 62], title: '되돌리기 · 다시 · 쪽 지우기', text: 'Z 되돌리기, X 다시 실행, Shift+E 이 쪽 모두 지우기.', when: '' }
     ],
-    callout: { type: 'warn', text: '칸이 작으면 ＋로 키워서 쓰세요. 손글씨는 이 기기에 저장됩니다.' }
+    callout: { type: 'warn', text: '손글씨·스탬프는 이 기기에 저장되고, 위쪽 [데이터 백업] 파일에도 함께 들어갑니다. 다른 기기로는 백업 파일로 옮기세요.' }
+  },
+
+  {
+    section: 'calendar',
+    img: 'guide/v70-calendar-diary-keys.webp',
+    title: '⌨️ 다이어리 단축키 — 스마트 판서와 같은 글자',
+    desc: '<ul>' +
+      '<li><strong>여는 법</strong>? 키나 위쪽 ⌨️ 단축키 버튼 · Esc로 닫기</li>' +
+      '<li><strong>쓰기</strong>P 펜 · H 형광펜 · T 텍스트 · E 지우개 · 1~6 색 · R/C/L 사각형·원·직선</li>' +
+      '<li><strong>스탬프</strong>S 번호 · Q 사각번호 · SS 또는 0 번호 다시 · I 스탬프 모음</li>' +
+      '<li><strong>넘기기 · 화면</strong>Space/→ 다음 · ← 이전 · Home 오늘 · Y/M/W/D/N 보기 · Ctrl+1 확대 · O 한 쪽 · F 창 크기</li>' +
+      '</ul>',
+    callout: { type: 'good', text: '글상자에 글을 쓰는 동안에는 단축키가 동작하지 않습니다.' }
   },
 
   // ===== 5. 6번 메뉴: 교실 도구 =====
@@ -6680,7 +6703,7 @@ var ScheduleCalendar = (function () {
     function fallback(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('상담 기록을 복사했습니다');}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){showToast('상담 기록을 복사했습니다');}).catch(fallback);else fallback();
   }
-  function open(){load();if(!selectedDate)selectedDate=todayKey();var d=dateFromKey(selectedDate);monthCursor=new Date(d.getFullYear(),d.getMonth(),1);hideEditor();resetForm();render();openModal('calendarModal');}
+  function open(){load();if(!selectedDate)selectedDate=todayKey();var d=dateFromKey(selectedDate);monthCursor=new Date(d.getFullYear(),d.getMonth(),1);hideEditor();resetForm();render();openModal('calendarModal');if(window.TongDiary&&window.TongDiary.show)window.TongDiary.show();}
   function init(){
     load();selectedDate=todayKey();monthCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
     var form=el('calForm');if(form)form.addEventListener('submit',submit);
@@ -10902,6 +10925,26 @@ var TeacherSchedule = (function () {
   //  - 인증키가 있으면 이번 학년도(3월~다음 해 2월) 전체를 한 번에 받습니다.
   //  - 인증키가 없으면 요청당 5건만 오므로 이번 달·다음 달을 8일 단위로 나눠 받습니다(일부 누락 가능).
   //  - 일정 날짜는 NEIS 가 준 날짜(AA_YMD)를 그대로 씁니다.
+  // 마지막 NEIS 가져오기를 되돌립니다: 새로 넣은 일정은 지우고, 지웠던 일정은 다시 넣습니다.
+  var NEIS_UNDO_KEY = 'tongNeisLastSync_v1';
+  function undoNeisSync() {
+    var last = readJson(NEIS_UNDO_KEY, null);
+    if (!last || typeof ScheduleCalendar === 'undefined') { if (typeof showToast === 'function') showToast('되돌릴 NEIS 가져오기가 없습니다.', 'info'); return; }
+    var addedSet = {}; (last.added || []).forEach(function (id) { addedSet[id] = true; });
+    var list = ScheduleCalendar.getData();
+    var gone = list.filter(function (ev) { return addedSet[ev.id]; });
+    if (typeof GoogleCalendarSync !== 'undefined' && GoogleCalendarSync.noteLocalDelete) gone.forEach(function (ev) { GoogleCalendarSync.noteLocalDelete(ev); });
+    list = list.filter(function (ev) { return !addedSet[ev.id]; });
+    var have = {}; list.forEach(function (ev) { have[ev.id] = true; });
+    (last.removed || []).forEach(function (ev) { if (!have[ev.id]) list.push(Object.assign({}, ev, { updatedAt: Date.now() })); });
+    ScheduleCalendar.setData(list);
+    localStorage.removeItem(NEIS_UNDO_KEY);
+    if (window.TongCalRail) window.TongCalRail.sync();
+    if (typeof GoogleCalendarSync !== 'undefined' && GoogleCalendarSync.onLocalChanged) GoogleCalendarSync.onLocalChanged();
+    if (typeof showToast === 'function') showToast('NEIS 가져오기를 되돌렸습니다. (지운 ' + gone.length + '건 · 되살린 ' + (last.removed || []).length + '건)', 'success');
+  }
+  window.TongNeisUndo = undoNeisSync;
+
   async function syncAcademicScheduleToCalendar(silent, force) {
     ensureDefaultSchool();
     if (!selectedSchool) return [];
@@ -10993,17 +11036,29 @@ var TeacherSchedule = (function () {
         ScheduleCalendar.setProperties(props);
       }
       var existing = ScheduleCalendar.getData();
+      // 학교를 바꿔 다시 가져오면, 전에 다른 학교에서 가져온 NEIS 일정은 지우고 지금 학교 것으로 바꿉니다. (되돌리기 가능)
+      var myPrefix = selectedSchool.schoolName + ' NEIS';
+      var removedEvents = existing.filter(function (ev) {
+        if (!/^neis-/.test(String(ev.id || ''))) return false;
+        if (ev.neisSchool) return ev.neisSchool !== schoolId;
+        return String(ev.memo || '').indexOf(myPrefix) !== 0;
+      });
+      if (removedEvents.length) {
+        if (typeof GoogleCalendarSync !== 'undefined' && GoogleCalendarSync.noteLocalDelete) removedEvents.forEach(function (ev) { GoogleCalendarSync.noteLocalDelete(ev); });
+        existing = existing.filter(function (ev) { return removedEvents.indexOf(ev) < 0; });
+      }
       var existingMap = {};
       existing.forEach(function (ev) {
         existingMap[ev.start + '|' + ev.title] = true;
       });
-      var addedCount = 0;
+      var addedCount = 0, addedIds = [];
       fetchedEvents.forEach(function (ev) {
         var key = ev.start + '|' + ev.title;
         if (!existingMap[key]) {
           existingMap[key] = true;
           existing.push({
             id: 'neis-' + ev.start.replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7),
+            neisSchool: schoolId,
             title: ev.title,
             start: ev.start,
             end: ev.end,
@@ -11018,17 +11073,23 @@ var TeacherSchedule = (function () {
             createdAt: Date.now(),
             updatedAt: Date.now()
           });
+          addedIds.push(existing[existing.length - 1].id);
           addedCount++;
         }
       });
-      if (addedCount > 0) {
+      if (addedCount > 0 || removedEvents.length) {
         ScheduleCalendar.setData(existing);
+        writeJson(NEIS_UNDO_KEY, { at: Date.now(), school: selectedSchool.schoolName, added: addedIds, removed: removedEvents });
+        if (typeof GoogleCalendarSync !== 'undefined' && GoogleCalendarSync.onLocalChanged) GoogleCalendarSync.onLocalChanged();
       } else {
         ScheduleCalendar.render();
       }
-      if (!silent && typeof showToast === 'function') {
-        showToast(selectedSchool.schoolName + ' NEIS 학사일정 ' + (addedCount > 0 ? addedCount + '건을 달력에 새로 입력했습니다.' : '이 이미 최신 상태로 반영되어 있습니다.') +
-          (complete ? '' : ' (NEIS 인증키가 없어 이번 달·다음 달 일부만 가져왔습니다)'));
+      if ((!silent || removedEvents.length) && typeof showToast === 'function') {
+        var msg = selectedSchool.schoolName + ' NEIS 학사일정 ' + (addedCount > 0 ? addedCount + '건을 달력에 새로 입력했습니다.' : '이 이미 최신 상태로 반영되어 있습니다.') +
+          (removedEvents.length ? ' 다른 학교에서 가져온 학사일정 ' + removedEvents.length + '건은 지웠습니다.' : '') +
+          (complete ? '' : ' (NEIS 인증키가 없어 이번 달·다음 달 일부만 가져왔습니다)');
+        if (addedCount > 0 || removedEvents.length) showToast(msg, 'success', '되돌리기', undoNeisSync, 9000);
+        else showToast(msg);
       }
     }
     if (typeof TodayBriefing !== 'undefined' && TodayBriefing.refreshAll) {

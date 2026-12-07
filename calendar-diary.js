@@ -15,9 +15,15 @@
     { id: 'day', label: '하루' },
     { id: 'memo', label: '메모' }
   ];
-  var PEN_TOOLS = [['pen', '✒️', '펜'], ['hl', '🖍', '형광펜'], ['erase', '🧽', '지우개']];
+  // [도구, 아이콘, 이름, 단축키]  — 스마트 판서 보드와 같은 글자를 씁니다.
+  var PEN_TOOLS = [['pen', '✒️', '펜', 'P'], ['hl', '🖍', '형광펜', 'H'], ['text', '🅣', '텍스트', 'T'], ['erase', '🧽', '지우개', 'E'],
+    ['num', '①', '번호', 'S'], ['sq', '🔢', '사각번호', 'Q'], ['stamp', '⭐', '스탬프', 'I'],
+    ['line', '╱', '직선', 'L'], ['rect', '▭', '사각형', 'R'], ['ellipse', '◯', '원', 'C']];
+  var SHAPE_TOOLS = { line: 1, rect: 1, ellipse: 1 };
+  var STAMPS = ['⭐', '✅', '❗', '❤️', '👍', '🎉', '📌', '🔥', '참 잘했어요', '중요', '완료', '마감', '시험', '회의', '출장', '확인'];
   var PEN_COLORS = [['#1b2e5a', '남색'], ['#111827', '검정'], ['#dc2626', '빨강'], ['#2563eb', '파랑'], ['#16a34a', '초록'], ['#facc15', '노랑']];
   var PEN_SIZES = [[1.4, '가늘게'], [2.4, '보통'], [4, '굵게']];
+  var COLOR_KEYS = { '#dc2626': '1', '#16a34a': '2', '#2563eb': '3', '#facc15': '4', '#1b2e5a': '5', '#111827': '6' };
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -150,7 +156,7 @@
       R: head('', '') +
         '<div class="tdy-month"><div class="tdy-dow c3m"><span>금</span><span class="sat">토</span><span class="sun">일</span><span>MEMO</span></div>' +
         '<div class="tdy-mbody r"><div class="tdy-mgrid c3">' + monthCells(weeks, [4, 5, 6], today, list, m) + '</div>' + goalHtml + '</div></div>' +
-        foot('날짜를 누르면 하루 쪽으로 · 두 번 누르면 일정 추가', true)
+        foot('칸을 누르면 크게 · 날짜 숫자는 하루 쪽 · 두 번 누르면 일정 추가', true)
     };
   }
 
@@ -176,7 +182,7 @@
         '<div class="tdy-week">' + [3, 4].map(function (i) { return dayBox(addDays(mon, i), list, today); }).join('') +
         '<div class="tdy-wend">' + dayBox(addDays(mon, 5), list, today, true) + dayBox(addDays(mon, 6), list, today, true) + '</div>' +
         '<label class="tdy-wmemo">이번 주 메모<textarea data-store="weekMemo" data-key="' + wkKey + '" placeholder="이번 주 꼭 챙길 것">' + esc(bucket('weekMemo')[wkKey] || '') + '</textarea></label>' +
-        '</div>' + foot('요일을 누르면 하루 쪽으로', true)
+        '</div>' + foot('칸을 누르면 크게 · 요일을 누르면 하루 쪽', true)
     };
   }
 
@@ -230,22 +236,28 @@
         '<strong id="tdyTitle"></strong>' +
         '<div class="tdy-nav"><button type="button" data-nav="-1">◀ 이전</button><button type="button" data-nav="0">오늘</button><button type="button" data-nav="1">다음 ▶</button></div>' +
         '<div class="tdy-zoom" role="group" aria-label="확대">' +
-          '<button type="button" data-zoom="-" title="작게">－</button>' +
-          '<button type="button" data-zoom="1" id="tdyZoomVal" title="원래 크기로">100%</button>' +
-          '<button type="button" data-zoom="+" title="크게 (두 손가락으로 벌려도 됩니다)">＋</button>' +
-          '<button type="button" data-zoom="one" id="tdyOneBtn" title="한 쪽만 크게 보기">📄 한 쪽</button>' +
+          '<button type="button" data-zoom="-" title="작게 (-)">－</button>' +
+          '<button type="button" data-zoom="1" id="tdyZoomVal" title="원래 크기로 (Ctrl+1)">100%</button>' +
+          '<button type="button" data-zoom="+" title="크게 (+ · 두 손가락으로 벌려도 됩니다)">＋</button>' +
+          '<button type="button" data-zoom="one" id="tdyOneBtn" title="한 쪽만 크게 보기 (O)">📄 한 쪽</button>' +
         '</div>' +
-        '<button type="button" class="tdy-pen-btn" id="tdyPenBtn" aria-pressed="false" title="펜으로 쓰기 (태블릿 펜은 켜지 않아도 바로 써집니다)">✏️ 펜</button>' +
+        '<button type="button" class="tdy-pen-btn" id="tdyPenBtn" aria-pressed="false" title="펜으로 쓰기 (P · 태블릿 펜은 켜지 않아도 바로 써집니다)">✏️ 펜</button>' +
         '<label class="tdy-flip-pref"><input type="checkbox" id="tdyFlipPref"' + (prefs.flip ? ' checked' : '') + '> 넘김 효과</label>' +
+        '<label class="tdy-flip-pref" title="TONG을 켜면 다이어리부터 보여 줍니다"><input type="checkbox" id="tdyStartPref"' + (prefs.startDiary !== false ? ' checked' : '') + '> 첫 화면</label>' +
+        '<button type="button" class="tdy-key-btn" id="tdyKeyBtn" title="단축키 (?)">⌨️ 단축키</button>' +
       '</div>' +
       '<div class="tdy-stage">' +
         '<div class="tdy-penbar" id="tdyPenBar" hidden>' +
-          '<div class="tdy-pen-group">' + PEN_TOOLS.map(function (t) { return '<button type="button" data-pen-tool="' + t[0] + '" title="' + t[2] + '"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>'; }).join('') + '</div>' +
-          '<div class="tdy-pen-group sws">' + PEN_COLORS.map(function (c) { return '<button type="button" class="sw" data-pen-color="' + c[0] + '" title="' + c[1] + '" style="--c:' + c[0] + '"></button>'; }).join('') + '</div>' +
+          '<div class="tdy-pen-group tools">' + PEN_TOOLS.map(function (t) { return '<button type="button" data-pen-tool="' + t[0] + '" data-k="' + t[3] + '" title="' + t[2] + ' (' + t[3] + ')"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>'; }).join('') + '</div>' +
+          '<div class="tdy-pen-group sws">' + PEN_COLORS.map(function (c) { return '<button type="button" class="sw" data-pen-color="' + c[0] + '" title="' + c[1] + ' (' + COLOR_KEYS[c[0]] + ')" style="--c:' + c[0] + '"></button>'; }).join('') + '</div>' +
           '<div class="tdy-pen-group">' + PEN_SIZES.map(function (z) { return '<button type="button" class="sz" data-pen-size="' + z[0] + '" title="' + z[1] + '"><i style="width:' + (z[0] * 2 + 2) + 'px;height:' + (z[0] * 2 + 2) + 'px"></i></button>'; }).join('') + '</div>' +
-          '<div class="tdy-pen-group"><button type="button" data-pen-act="undo" title="되돌리기 (Ctrl+Z)"><b>↶</b><small>되돌리기</small></button><button type="button" data-pen-act="clear" title="지금 보이는 쪽의 손글씨를 지웁니다"><b>🗑</b><small>쪽 지우기</small></button></div>' +
+          '<div class="tdy-pen-group"><button type="button" data-pen-act="undo" data-k="Z" title="되돌리기 (Z · Ctrl+Z)"><b>↶</b><small>되돌리기</small></button><button type="button" data-pen-act="redo" data-k="X" title="다시 실행 (X)"><b>↷</b><small>다시</small></button><button type="button" data-pen-act="clear" data-k="⇧E" title="지금 보이는 쪽의 손글씨를 지웁니다 (Shift+E)"><b>🗑</b><small>쪽 지우기</small></button></div>' +
           '<div class="tdy-pen-group"><button type="button" data-pen-act="penonly" id="tdyPenOnlyBtn" title="켜면 손가락·손바닥으로는 글씨가 생기지 않고 넘기기·이동만 합니다"><b>✋</b><small>손가락은<br>넘기기만</small></button></div>' +
         '</div>' +
+        '<div class="tdy-stamps" id="tdyStamps" hidden><p>스탬프를 고른 뒤 쪽을 누르세요</p><div>' + STAMPS.map(function (x) {
+          return '<button type="button" data-stamp="' + x + '" class="' + (x.length > 2 ? 'seal' : '') + '">' + x + '</button>';
+        }).join('') + '</div></div>' +
+        '<button type="button" class="tdy-fitbtn" id="tdyFitBtn" title="전체 보기 (Ctrl+1)">↩ 전체 보기</button>' +
         '<div class="tdy-view" id="tdyView"><div class="tdy-sizer" id="tdySizer">' +
           '<div class="tdy-book" id="tdyBook"><section class="tdy-page L" id="tdyPageL"></section><div class="tdy-spine"></div><section class="tdy-page R" id="tdyPageR"></section></div>' +
         '</div></div>' +
@@ -256,8 +268,17 @@
     book = el('tdyBook'); pageL = el('tdyPageL'); pageR = el('tdyPageR'); titleEl = el('tdyTitle');
     view = el('tdyView'); sizer = el('tdySizer');
     el('tdyFlipPref').addEventListener('change', function () { prefs.flip = this.checked; writeJson(PREF_KEY, prefs); });
+    el('tdyStartPref').addEventListener('change', function () { prefs.startDiary = this.checked; writeJson(PREF_KEY, prefs); flash(this.checked ? 'TONG을 켜면 다이어리가 먼저 나옵니다.' : 'TONG을 켜면 홈 화면이 먼저 나옵니다.'); });
     el('tdyPenBtn').addEventListener('click', function () { setPenOn(!pen.on); });
     el('tdyPenBar').addEventListener('click', onPenBar);
+    el('tdyStamps').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-stamp]'); if (!b) return;
+      e.stopPropagation();
+      pen.stamp = b.dataset.stamp; prefs.stamp = pen.stamp; writeJson(PREF_KEY, prefs);
+      el('tdyStamps').hidden = true; syncPenBar();
+    });
+    el('tdyFitBtn').addEventListener('click', function () { animateZoom(1); });
+    el('tdyKeyBtn').addEventListener('click', toggleKeys);
     pane.querySelector('.tdy-zoom').addEventListener('click', onZoomBtn);
     initInk();
     initGestures();
@@ -315,12 +336,38 @@
     view.scrollLeft += (nr.left + fx * nr.width) - cx;
     view.scrollTop += (nr.top + fy * nr.height) - cy;
   }
+  // 부드럽게 확대·축소 (cx, cy: 화면에서 고정할 점)
+  var zoomAnim = 0;
+  function animateZoom(z, cx, cy, after) {
+    cancelAnimationFrame(zoomAnim);
+    var from = zoom, t0 = performance.now(), dur = 220;
+    (function frame(now) {
+      var t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+      setZoom(from + (z - from) * e, cx, cy);
+      if (t < 1) zoomAnim = requestAnimationFrame(frame); else if (after) after();
+    })(t0);
+  }
+  // 달력 칸·요일 칸을 누르면 그 칸을 화면 가운데에 크게 띄웁니다.
+  function zoomToEl(node) {
+    var r = node.getBoundingClientRect(), vr = view.getBoundingClientRect();
+    var k = Math.min((view.clientHeight * 0.62) / r.height, (view.clientWidth * 0.8) / r.width);
+    var z = Math.max(1.5, Math.min(3, zoom * k));
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    animateZoom(z, cx, cy, function () {
+      var nr = node.getBoundingClientRect();
+      var tl = view.scrollLeft + (nr.left + nr.width / 2) - (vr.left + view.clientWidth / 2);
+      var tt = view.scrollTop + (nr.top + nr.height / 2) - (vr.top + view.clientHeight / 2);
+      if (view.scrollTo) view.scrollTo({ left: tl, top: tt, behavior: 'smooth' }); else { view.scrollLeft = tl; view.scrollTop = tt; }
+    });
+    if (!pen.on) setPenOn(true);
+    flash('크게 펼쳤습니다 · 펜으로 쓰세요 (↩ 전체 보기)');
+  }
   function onZoomBtn(e) {
     var b = e.target.closest('[data-zoom]'); if (!b) return;
     var v = b.dataset.zoom, i;
     if (v === '+') { for (i = 0; i < ZOOMS.length && ZOOMS[i] <= zoom + 0.01; i++); setZoom(ZOOMS[Math.min(i, ZOOMS.length - 1)]); }
     else if (v === '-') { for (i = ZOOMS.length - 1; i >= 0 && ZOOMS[i] >= zoom - 0.01; i--); setZoom(ZOOMS[Math.max(i, 0)]); }
-    else if (v === '1') setZoom(1);
+    else if (v === '1') animateZoom(1);
     else if (v === 'one') { prefs.onePage = !prefs.onePage; writeJson(PREF_KEY, prefs); paint(); }
   }
   // 손가락 하나: 확대했을 때는 화면 이동, 아닐 때는 좌우로 밀어 넘기기. 손가락 둘: 벌리고 오므려 확대.
@@ -340,7 +387,7 @@
         g = { pinch: true, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, z: zoom };
         suppressClick = Date.now() + 500;
       } else if (count() === 1) {
-        g = { pinch: false, x: e.clientX, y: e.clientY, sl: view.scrollLeft, st: view.scrollTop, moved: false, type: e.pointerType };
+        g = { pinch: false, x: e.clientX, y: e.clientY, sl: view.scrollLeft, st: view.scrollTop, moved: false, type: e.pointerType, t: performance.now(), hist: [] };
       }
     });
     window.addEventListener('pointermove', function (e) {
@@ -354,7 +401,22 @@
       if (g.pinch || inkDown) return;
       var dx = e.clientX - g.x, dy = e.clientY - g.y;
       if (Math.abs(dx) + Math.abs(dy) > 8) g.moved = true;
-      if (zoom > 1.01 && g.moved) { view.scrollLeft = g.sl - dx; view.scrollTop = g.st - dy; }
+      if (zoom > 1.01) { if (g.moved) { view.scrollLeft = g.sl - dx; view.scrollTop = g.st - dy; } return; }
+      g.hist.push([performance.now(), e.clientX]); if (g.hist.length > 6) g.hist.shift();
+      // 손가락을 따라 종이가 넘어갑니다.
+      if (!g.drag && !g.noDrag && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.3 && !busy) {
+        var n = dx < 0 ? 1 : -1, ch = navChange(n);
+        if (!ch) { g.noDrag = true; return; }
+        closeTextEditor(true);
+        if (!canAnimate()) { g.noDrag = true; return; }
+        g.drag = { leaf: startLeaf(ch, n), n: n, single: narrow() };
+        g.x0 = e.clientX;
+      }
+      if (g.drag) {
+        var w = book.getBoundingClientRect().width;
+        if (g.drag.single) g.drag.leaf.set((g.drag.n > 0 ? -(e.clientX - g.x0) : (e.clientX - g.x0)) / (w * 0.9));
+        else g.drag.leaf.set((g.drag.n > 0 ? -(e.clientX - g.x0) : (e.clientX - g.x0)) / (w * 0.5));
+      }
     }, { passive: true });
     function end(e) {
       if (!ptrs[e.pointerId]) return;
@@ -362,9 +424,17 @@
       if (!g) return;
       if (g.pinch) { if (!count()) g = null; return; }
       var dx = e.clientX - g.x, dy = e.clientY - g.y, was = g; g = null;
+      if (was.drag) {
+        suppressClick = Date.now() + 350;
+        var h = was.hist, v = 0;
+        if (h.length > 1) { var a = h[0], b = h[h.length - 1]; v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]); }
+        var toward = was.drag.n > 0 ? -v : v;   // 넘기는 방향 속도(px/ms)
+        var lf = was.drag.leaf, commit = e.type !== 'pointercancel' && (lf.get() > 0.33 || toward > 0.45) && toward > -0.3;
+        lf.finish(commit, toward * 1.6);
+        return;
+      }
       if (inkDown || e.type === 'pointercancel') return;
       if (was.moved) suppressClick = Date.now() + 300;
-      if (zoom <= 1.01 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) nav(dx < 0 ? 1 : -1);
     }
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
@@ -374,9 +444,12 @@
       setZoom(zoom * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY);
     }, { passive: false });
   }
+  var lastTitle = '';
   function paint() {
+    closeTextEditor(true);
     var r = build();
-    titleEl.textContent = r.title;
+    lastTitle = r.title;
+    if (!titleEl.classList.contains('warn')) titleEl.textContent = r.title;
     pageL.innerHTML = r.L; pageR.innerHTML = r.R;
     curSingle = wantSingle();
     book.classList.toggle('single', curSingle);
@@ -392,8 +465,8 @@
   // 획은 쪽 크기에 대한 비율(0~1)로 저장해서 창 크기가 바뀌어도 같은 자리에 남습니다.
   var INK_KEY = 'tongDiaryInk_v1';
   var ink = readJson(INK_KEY, {});
-  var pen = { on: false, tool: prefs.penTool || 'pen', color: prefs.penColor || '#1b2e5a', size: prefs.penSize || 2.4 };
-  var inkUndo = [];
+  var pen = { on: false, tool: prefs.penTool || 'pen', color: prefs.penColor || '#1b2e5a', size: prefs.penSize || 2.4, stamp: prefs.stamp || '⭐' };
+  var inkUndo = [], inkRedo = [];
   var inkDown = null;
   var lastPen = 0, penNearTimer = null;
   function inkKey(side) {
@@ -410,8 +483,9 @@
   }
   function flash(msg) {
     var t = el('tdyTitle'); if (!t) return;
-    var old = t.textContent; t.textContent = msg; t.classList.add('warn');
-    setTimeout(function () { t.textContent = old; t.classList.remove('warn'); }, 2600);
+    t.textContent = msg; t.classList.add('warn');
+    clearTimeout(flash.timer);
+    flash.timer = setTimeout(function () { t.textContent = lastTitle; t.classList.remove('warn'); }, 2600);
   }
   function attachInk(page, side) {
     var c = document.createElement('canvas');
@@ -427,7 +501,188 @@
     c.style.width = w + 'px'; c.style.height = h + 'px';
     drawInk(c);
   }
+  // 스탬프·텍스트: 쪽 너비에 대한 비율로 위치·크기를 저장합니다. b = 지우개가 쓰는 테두리 상자(비율)
+  var FONT = '"Noto Sans KR", "Malgun Gothic", sans-serif';
+  function sizeMul(z) { return z <= 1.5 ? 0.8 : z >= 3.5 ? 1.35 : 1; }
+  function itemFont(s, W) { return (s.t === 'text' ? '700 ' : '900 ') + Math.round(s.f * W) + 'px ' + FONT; }
+  function measureItem(s, ctx, W, H) {
+    ctx.save(); ctx.font = itemFont(s, W);
+    var lines = String(s.s).split('\n'), fs = s.f * W, lh = fs * 1.3, w = 0;
+    lines.forEach(function (l) { w = Math.max(w, ctx.measureText(l).width); });
+    ctx.restore();
+    var seal = s.t === 'stamp' && s.s.length > 2, padX = seal ? fs * 0.45 : 0, padY = seal ? fs * 0.3 : 0;
+    var bw = w + padX * 2, bh = lines.length * lh + padY * 2;
+    var x0 = s.t === 'text' ? s.x * W : s.x * W - bw / 2, y0 = s.t === 'text' ? s.y * H : s.y * H - bh / 2;
+    return { x0: x0, y0: y0, w: bw, h: bh, lines: lines, fs: fs, lh: lh, padX: padX, padY: padY, seal: seal };
+  }
+  function drawItem(ctx, s, W, H) {
+    var m = measureItem(s, ctx, W, H);
+    s.b = [m.x0 / W, m.y0 / H, (m.x0 + m.w) / W, (m.y0 + m.h) / H].map(function (v) { return Math.round(v * 10000) / 10000; });
+    ctx.save();
+    ctx.font = itemFont(s, W); ctx.textBaseline = 'middle';
+    if (s.t === 'stamp') {
+      ctx.translate(s.x * W, s.y * H); ctx.rotate(m.seal ? -0.09 : 0);
+      if (m.seal) {
+        ctx.globalAlpha = 0.9; ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = Math.max(1.5, m.fs * 0.12);
+        var r = m.fs * 0.35, x = -m.w / 2, y = -m.h / 2;
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + m.w, y, x + m.w, y + m.h, r); ctx.arcTo(x + m.w, y + m.h, x, y + m.h, r);
+        ctx.arcTo(x, y + m.h, x, y, r); ctx.arcTo(x, y, x + m.w, y, r); ctx.closePath(); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.fillText(s.s, 0, m.fs * 0.04);
+      } else { ctx.textAlign = 'center'; ctx.fillText(s.s, 0, m.fs * 0.06); }
+    } else {
+      ctx.fillStyle = s.c; ctx.textAlign = 'left';
+      m.lines.forEach(function (l, i) { ctx.fillText(l, s.x * W, s.y * H + m.lh * (i + 0.5)); });
+    }
+    ctx.restore();
+  }
+  // 번호 스탬프: 이 쪽에서 아직 안 쓴 가장 작은 번호 (0 · SS 로 1번부터 다시)
+  function nextNum(key) {
+    var ser = ink['#ser:' + key] || 0, used = {};
+    (ink[key] || []).forEach(function (o) { if (o.t === 'num' && (o.ser || 0) === ser) used[o.n] = true; });
+    var n = 1; while (used[n]) n++; return n;
+  }
+  function resetNums() {
+    var keys = curSingle ? [inkKey(state.side)] : [inkKey('L'), inkKey('R')], any = false;
+    keys.forEach(function (k) {
+      var ser = ink['#ser:' + k] || 0;
+      if ((ink[k] || []).some(function (o) { return o.t === 'num' && (o.ser || 0) === ser; })) { ink['#ser:' + k] = ser + 1; any = true; }
+    });
+    if (any) saveInk();
+    flash('다음 번호 스탬프는 1번부터 찍힙니다.');
+  }
+  function drawNum(ctx, s, W, H) {
+    var R = s.f * W, x = s.x * W, y = s.y * H;
+    s.b = [r4((x - R) / W), r4((y - R) / H), r4((x + R) / W), r4((y + R) / H)];
+    ctx.save();
+    ctx.fillStyle = s.c; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, R * 0.12);
+    ctx.beginPath();
+    if (s.sh === 's') { var k = R * 0.25; ctx.moveTo(x - R + k, y - R); ctx.arcTo(x + R, y - R, x + R, y + R, k); ctx.arcTo(x + R, y + R, x - R, y + R, k); ctx.arcTo(x - R, y + R, x - R, y - R, k); ctx.arcTo(x - R, y - R, x + R, y - R, k); ctx.closePath(); }
+    else ctx.arc(x, y, R, 0, Math.PI * 2);
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = R * 0.3; ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 ' + Math.round(R * (s.n > 9 ? 1.0 : 1.25)) + 'px ' + FONT;
+    ctx.fillText(String(s.n), x, y + R * 0.06);
+    ctx.restore();
+  }
+  // 도형을 점 목록(쪽 크기 비율)으로 만듭니다. 손글씨 획과 같은 방식으로 저장되어 지우개·되돌리기가 그대로 됩니다.
+  function shapePoints(sh, W, H) {
+    var pts = [], i;
+    if (sh.type === 'line') pts = [[sh.x1, sh.y1], [sh.x2, sh.y2]];
+    else if (sh.type === 'poly') pts = sh.pts;
+    else {
+      var x0 = sh.x1 != null ? Math.min(sh.x1, sh.x2) : sh.x, y0 = sh.y1 != null ? Math.min(sh.y1, sh.y2) : sh.y;
+      var w = sh.x1 != null ? Math.abs(sh.x2 - sh.x1) : sh.w, h = sh.y1 != null ? Math.abs(sh.y2 - sh.y1) : sh.h;
+      if (sh.type === 'rect') pts = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h], [x0, y0]];
+      else for (i = 0; i <= 72; i++) { var a = i / 72 * Math.PI * 2; pts.push([x0 + w / 2 + Math.cos(a) * w / 2, y0 + h / 2 + Math.sin(a) * h / 2]); }
+    }
+    var out = [];
+    // 사각형·삼각형 변은 점을 촘촘히 넣어 굵기가 고르게 보이게 합니다.
+    for (i = 0; i < pts.length; i++) {
+      if (i && sh.type !== 'line' && sh.type !== 'circle') {
+        var p0 = pts[i - 1], p1 = pts[i];
+        for (var t = 0.1; t < 1; t += 0.1) out.push(r4((p0[0] + (p1[0] - p0[0]) * t) / W), r4((p0[1] + (p1[1] - p0[1]) * t) / H));
+      }
+      out.push(r4(pts[i][0] / W), r4(pts[i][1] / H));
+    }
+    return out;
+  }
+  // 손으로 그린 선 → 직선·삼각형·사각형·원·별 (스마트 판서 보드와 같은 규칙)
+  function rdp(points, eps) {
+    if (points.length < 3) return points.slice();
+    var a = points[0], b = points[points.length - 1], maxD = -1, idx = 0;
+    var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    for (var i = 1; i < points.length - 1; i++) {
+      var d = Math.abs(dy * points[i].x - dx * points[i].y + b.x * a.y - b.y * a.x) / len;
+      if (d > maxD) { maxD = d; idx = i; }
+    }
+    if (maxD <= eps) return [a, b];
+    return rdp(points.slice(0, idx + 1), eps).slice(0, -1).concat(rdp(points.slice(idx), eps));
+  }
+  function resamplePath(pts, n, pathLen) {
+    var step = pathLen / n, out = [{ x: pts[0].x, y: pts[0].y }], acc = 0;
+    for (var i = 1; i < pts.length && out.length < n; i++) {
+      var a = pts[i - 1], b = pts[i], d = Math.hypot(b.x - a.x, b.y - a.y);
+      while (acc + d >= step && out.length < n) {
+        var t = (step - acc) / d;
+        a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+        out.push(a); d = Math.hypot(b.x - a.x, b.y - a.y); acc = 0;
+      }
+      acc += d;
+    }
+    return out;
+  }
+  function detectStar(pts, pathLen, k) {
+    var N = 160, rs = resamplePath(pts, N, pathLen);
+    if (rs.length < N * 0.8) return null;
+    var cx = 0, cy = 0;
+    rs.forEach(function (p) { cx += p.x; cy += p.y; });
+    cx /= rs.length; cy /= rs.length;
+    var raw = rs.map(function (p) { return Math.hypot(p.x - cx, p.y - cy); });
+    var L = raw.length, r = raw.map(function (_, i) { return (raw[(i - 2 + L) % L] + raw[(i - 1 + L) % L] + raw[i] + raw[(i + 1) % L] + raw[(i + 2) % L]) / 5; });
+    var maxR = Math.max.apply(null, r);
+    if (maxR < 20 * k) return null;
+    var minIdx = 0;
+    r.forEach(function (v, i) { if (v < r[minIdx]) minIdx = i; });
+    if (r[minIdx] > 0.6 * maxR) return null;
+    var peaks = [], high = false, best = -1;
+    for (var q = 0; q <= L; q++) {
+      var i = (minIdx + q) % L;
+      if (!high && r[i] > 0.75 * maxR) { high = true; best = i; }
+      else if (high && r[i] > r[best]) best = i;
+      if (high && (r[i] < 0.6 * maxR || q === L)) { high = false; peaks.push(best); }
+    }
+    if (peaks.length !== 5) return null;
+    var R = 0;
+    peaks.forEach(function (pi) { R += Math.hypot(rs[pi].x - cx, rs[pi].y - cy); });
+    R /= 5;
+    var top = peaks.reduce(function (a, b) { return rs[b].y < rs[a].y ? b : a; });
+    var rot = Math.atan2(rs[top].y - cy, rs[top].x - cx), verts = [];
+    for (var v = 0; v <= 10; v++) { var rr = v % 2 ? R * 0.4 : R, ang = rot + v * Math.PI / 5; verts.push([cx + rr * Math.cos(ang), cy + rr * Math.sin(ang)]); }
+    return { type: 'poly', pts: verts };
+  }
+  function recognizeShape(pts, k) {
+    // k: 화면 1px 이 캔버스에서 몇 px 인지 (확대해도 같은 손놀림으로 인식되게)
+    if (!pts || pts.length < 6) return null;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, pathLen = 0;
+    pts.forEach(function (p, i) {
+      minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+      if (i) pathLen += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+    });
+    var w = maxX - minX, h = maxY - minY, diag = Math.hypot(w, h);
+    if (diag < 24 * k) return null;
+    var s0 = pts[0], s1 = pts[pts.length - 1], chord = Math.hypot(s1.x - s0.x, s1.y - s0.y);
+    if (chord > 0.9 * pathLen) {
+      var x2 = s1.x, y2 = s1.y, ang = Math.abs(Math.atan2(s1.y - s0.y, s1.x - s0.x) * 180 / Math.PI);
+      if (ang < 7 || ang > 173) y2 = s0.y; else if (Math.abs(ang - 90) < 7) x2 = s0.x;
+      return { type: 'line', x1: s0.x, y1: s0.y, x2: x2, y2: y2 };
+    }
+    if (chord > Math.max(40 * k, 0.3 * diag)) return null;
+    var star = detectStar(pts, pathLen, k);
+    if (star) return star;
+    var far = 0, farD = -1;
+    pts.forEach(function (p, i) { var dd = Math.hypot(p.x - s0.x, p.y - s0.y); if (dd > farD) { farD = dd; far = i; } });
+    var eps = 0.07 * diag;
+    var poly = rdp(pts.slice(0, far + 1), eps).slice(0, -1).concat(rdp(pts.slice(far).concat([s0]), eps));
+    var corners = [];
+    poly.slice(0, -1).forEach(function (p) {
+      if (!corners.some(function (c) { return Math.hypot(c.x - p.x, c.y - p.y) < 0.15 * diag; })) corners.push(p);
+    });
+    if (corners.length === 3) return { type: 'poly', pts: corners.concat([corners[0]]).map(function (p) { return [p.x, p.y]; }) };
+    if (corners.length === 4) return { type: 'rect', x: minX, y: minY, w: w, h: h };
+    var ratio = w / Math.max(1, h);
+    if (ratio > 0.82 && ratio < 1.22) { var rr = (w + h) / 2, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2; return { type: 'circle', x: cx - rr / 2, y: cy - rr / 2, w: rr, h: rr }; }
+    return { type: 'circle', x: minX, y: minY, w: w, h: h };
+  }
+  function hitItem(list, nx, ny, pad) {
+    for (var i = list.length - 1; i >= 0; i--) {
+      var b = list[i].b; if (!b || list[i].p) continue;
+      if (nx >= b[0] - pad && nx <= b[2] + pad && ny >= b[1] - pad && ny <= b[3] + pad) return i;
+    }
+    return -1;
+  }
   function drawStroke(ctx, s, W, H) {
+    if (s.t === 'num') return drawNum(ctx, s, W, H);
+    if (s.t === 'stamp' || s.t === 'text') return drawItem(ctx, s, W, H);
     var p = s.p; if (!p || p.length < 2) return;
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -464,8 +719,10 @@
   function eraseAt(c, x, y) {
     var list = ink[c.dataset.key]; if (!list || !list.length) return;
     var W = c.width, H = c.height, r = 12 * (c.width / c.getBoundingClientRect().width), hit = false;
+    var hi = hitItem(list, x / W, y / H, 0.004);
+    if (hi >= 0) { inkDown.removed.push({ i: hi, s: list[hi] }); list.splice(hi, 1); drawInk(c); return; }
     for (var i = list.length - 1; i >= 0; i--) {
-      var p = list[i].p;
+      var p = list[i].p; if (!p) continue;
       for (var j = 0; j < p.length; j += 2) {
         var dx = p[j] * W - x, dy = p[j + 1] * H - y;
         if (dx * dx + dy * dy < r * r) { inkDown.removed.push({ i: i, s: list[i] }); list.splice(i, 1); hit = true; break; }
@@ -513,7 +770,19 @@
       var rect = c.getBoundingClientRect(), sxr = c.width / rect.width, syr = c.height / rect.height;
       // 펜 지우개 끝(버튼 5)·S펜 옆 버튼(버튼 2)을 누른 채 쓰면 지우개가 됩니다.
       var tool = e.button === 5 || (e.buttons & 32) || (isPen && e.button === 2) ? 'erase' : pen.tool;
-      inkDown = { id: e.pointerId, c: c, rect: rect, tool: tool, removed: [],
+      if (tool === 'stamp' || tool === 'text' || tool === 'num' || tool === 'sq') {
+        var nx0 = (e.clientX - rect.left) / rect.width, ny0 = (e.clientY - rect.top) / rect.height;
+        suppressClick = Date.now() + 400;
+        if (tool === 'num' || tool === 'sq') {
+          var key0 = c.dataset.key, ser = ink['#ser:' + key0] || 0;
+          addItem(c, { t: 'num', sh: tool === 'sq' ? 's' : 'c', n: nextNum(key0), ser: ser, x: r4(nx0), y: r4(ny0), f: r4(0.026 * sizeMul(pen.size)), c: sealColor() });
+          return;
+        }
+        if (tool === 'stamp') { addItem(c, { t: 'stamp', s: pen.stamp, x: r4(nx0), y: r4(ny0), f: r4(0.075 * sizeMul(pen.size) * (pen.stamp.length > 2 ? 0.5 : 1)), c: sealColor() }); return; }
+        openTextEditor(page, c, nx0, ny0);
+        return;
+      }
+      inkDown = { id: e.pointerId, c: c, rect: rect, tool: tool, removed: [], shape: SHAPE_TOOLS[tool] ? tool : null,
         s: { t: tool === 'hl' ? 'hl' : 'pen', c: tool === 'hl' ? (pen.color === '#1b2e5a' || pen.color === '#111827' ? '#facc15' : pen.color) : pen.color,
           w: (tool === 'hl' ? 7 + pen.size * 3 : pen.size) / rect.width, p: [], r: [] } };
       inkDown.abort = function () {
@@ -526,6 +795,22 @@
         var x = (ev.clientX - rect.left) * sxr, y = (ev.clientY - rect.top) * syr;
         if (inkDown.tool === 'erase') { eraseAt(c, x, y); return; }
         var s = inkDown.s, n = s.p.length;
+        // 도형 도구(직선·사각형·원): 누른 곳에서 지금 손끝까지 반듯한 도형을 그립니다.
+        if (inkDown.shape || inkDown.snapped) {
+          if (!inkDown.from) { inkDown.from = [x, y]; }
+          var sh = inkDown.shape ? { type: inkDown.shape === 'ellipse' ? 'circle' : inkDown.shape, x1: inkDown.from[0], y1: inkDown.from[1], x2: x, y2: y } : inkDown.snapped;
+          if (!inkDown.shape) { if (sh.type !== 'line') return; sh.x2 = x; sh.y2 = y; }
+          s.p = shapePoints(sh, c.width, c.height); s.r = [];
+          drawInk(c); drawStroke(c.getContext('2d'), s, c.width, c.height);
+          return;
+        }
+        // 그리다 멈추고 꾹(0.55초) 누르고 있으면 반듯한 도형으로 바꿉니다.
+        var a = inkDown.anchor;
+        if (!a || Math.hypot(x - a[0], y - a[1]) > 6 * sxr) {
+          inkDown.anchor = [x, y];
+          clearTimeout(inkDown.hold);
+          inkDown.hold = setTimeout(snapHeld, 550);
+        }
         var nx = Math.round(x / c.width * 10000) / 10000, ny = Math.round(y / c.height * 10000) / 10000;
         if (n && Math.abs(s.p[n - 2] - nx) < 0.0008 && Math.abs(s.p[n - 1] - ny) < 0.0008) return;
         s.p.push(nx, ny); s.r.push(ev.pressure && ev.pointerType === 'pen' ? Math.round(ev.pressure * 100) / 100 : 0.5);
@@ -538,6 +823,18 @@
         ctx.beginPath(); ctx.moveTo(s.p[L - 4] * c.width, s.p[L - 3] * c.height); ctx.lineTo(nx * c.width, ny * c.height); ctx.stroke();
         ctx.restore();
       }
+      function snapHeld() {
+        if (!inkDown || inkDown.snapped || inkDown.shape || inkDown.tool === 'erase') return;
+        var s = inkDown.s, pts = [];
+        for (var i = 0; i < s.p.length; i += 2) pts.push({ x: s.p[i] * c.width, y: s.p[i + 1] * c.height });
+        var sh = recognizeShape(pts, sxr);
+        if (!sh) return;
+        if (sh.type === 'line') { sh.x1 = pts[0].x; sh.y1 = pts[0].y; }
+        inkDown.snapped = sh;
+        s.p = shapePoints(sh, c.width, c.height); s.r = [];
+        drawInk(c); drawStroke(c.getContext('2d'), s, c.width, c.height);
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {}
+      }
       function move(ev) {
         if (ev.pointerId !== inkDown.id) return;
         ev.preventDefault();
@@ -548,10 +845,15 @@
         if (ev.pointerId !== inkDown.id) return;
         window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
         var d = inkDown; inkDown = null;
+        clearTimeout(d.hold);
         suppressClick = Date.now() + 350;
+        if (d.shape && d.s.p.length >= 4) {
+          var bw = 0; for (var q = 2; q < d.s.p.length; q += 2) bw = Math.max(bw, Math.abs(d.s.p[q] - d.s.p[0]) * d.c.width + Math.abs(d.s.p[q + 1] - d.s.p[1]) * d.c.height);
+          if (bw < 6 * sxr) d.s.p = [];
+        }
         var key = d.c.dataset.key;
-        if (d.tool === 'erase') { if (d.removed.length) { inkUndo.push({ key: key, type: 'erase', removed: d.removed }); saveInk(); } }
-        else if (d.s.p.length >= 2) { (ink[key] = ink[key] || []).push(d.s); inkUndo.push({ key: key, type: 'add' }); saveInk(); }
+        if (d.tool === 'erase') { if (d.removed.length) { pushUndo({ key: key, type: 'erase', removed: d.removed }); saveInk(); } }
+        else if (d.s.p.length >= 2) { (ink[key] = ink[key] || []).push(d.s); pushUndo({ key: key, type: 'add' }); saveInk(); }
         if (inkUndo.length > 200) inkUndo.shift();
         drawInk(d.c);
       }
@@ -561,15 +863,70 @@
     }, true);
   }
   function redrawVisible() { pane.querySelectorAll('.tdy-book > .tdy-page canvas.tdy-ink').forEach(drawInk); }
+  function pushUndo(u) { inkUndo.push(u); inkRedo = []; if (inkUndo.length > 200) inkUndo.shift(); }
+  function r4(v) { return Math.round(v * 10000) / 10000; }
+  function sealColor() { return pen.color === '#1b2e5a' || pen.color === '#111827' ? '#dc2626' : pen.color; }
+  function addItem(c, item) {
+    var key = c.dataset.key;
+    (ink[key] = ink[key] || []).push(item); pushUndo({ key: key, type: 'add' }); drawInk(c); saveInk();
+  }
+  // 텍스트: 쪽 위 누른 자리에 글상자를 띄우고, Enter(줄바꿈은 Shift+Enter)나 바깥을 누르면 글씨로 남깁니다.
+  var textEd = null;
+  function closeTextEditor(commit) {
+    if (!textEd) return;
+    var t = textEd; textEd = null;
+    var v = t.ta.value.replace(/\s+$/, '');
+    t.ta.remove();
+    if (commit && v) addItem(t.c, { t: 'text', s: v, x: t.x, y: t.y, f: t.f, c: t.color });
+    else if (t.old) { drawInk(t.c); }
+  }
+  function openTextEditor(page, c, nx, ny) {
+    closeTextEditor(true);
+    var key = c.dataset.key, list = ink[key] || [], hi = hitItem(list, nx, ny, 0.004), old = null;
+    var f = r4(0.03 * sizeMul(pen.size)), color = pen.color, x = r4(nx), y = r4(ny - f * 0.65);
+    if (hi >= 0 && list[hi].t === 'text') {
+      old = list[hi]; list.splice(hi, 1); pushUndo({ key: key, type: 'erase', removed: [{ i: hi, s: old }] }); saveInk(); drawInk(c);
+      f = old.f; color = old.c; x = old.x; y = old.y;
+    }
+    var W = page.clientWidth, H = page.clientHeight;
+    var ta = document.createElement('textarea');
+    ta.className = 'tdy-textin'; ta.rows = 1; ta.value = old ? old.s : '';
+    ta.style.left = (x * W) + 'px'; ta.style.top = (y * H) + 'px';
+    ta.style.fontSize = Math.round(f * W) + 'px'; ta.style.color = color;
+    ta.placeholder = '글씨 입력 · Enter';
+    page.appendChild(ta);
+    textEd = { ta: ta, c: c, x: x, y: y, f: f, color: color, old: old };
+    function fit() { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; ta.style.width = 'auto'; ta.style.width = Math.min(W - x * W - 8, Math.max(120, ta.scrollWidth + 12)) + 'px'; }
+    ta.addEventListener('input', fit);
+    ta.addEventListener('keydown', function (ev) {
+      ev.stopPropagation();
+      if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); closeTextEditor(true); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); closeTextEditor(true); }
+    });
+    ta.addEventListener('blur', function () { setTimeout(function () { if (textEd && textEd.ta === ta) closeTextEditor(true); }, 0); });
+    ta.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    fit();
+    setTimeout(function () { ta.focus(); }, 0);
+  }
   function undoInk() {
     var u = inkUndo.pop(); if (!u) { flash('되돌릴 손글씨가 없습니다.'); return; }
     var list = ink[u.key] = ink[u.key] || [];
-    if (u.type === 'add') list.pop();
+    if (u.type === 'add') { u.s = list.pop(); }
     else u.removed.slice().reverse().forEach(function (r) { list.splice(Math.min(r.i, list.length), 0, r.s); });
+    inkRedo.push(u);
+    saveInk(); redrawVisible();
+  }
+  function redoInk() {
+    var u = inkRedo.pop(); if (!u) { flash('다시 실행할 것이 없습니다.'); return; }
+    var list = ink[u.key] = ink[u.key] || [];
+    if (u.type === 'add') { if (u.s) list.push(u.s); }
+    else u.removed.forEach(function (r) { var i = list.indexOf(r.s); if (i >= 0) list.splice(i, 1); });
+    inkUndo.push(u);
     saveInk(); redrawVisible();
   }
   function setPenOn(on) {
     pen.on = on;
+    if (!on) { closeTextEditor(true); el('tdyStamps').hidden = true; }
     if (on && pen.tool === 'erase') { pen.tool = 'pen'; syncPenBar(); }
     pane.classList.toggle('tdy-pen-on', on);
     el('tdyPenBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -582,21 +939,37 @@
     bar.querySelectorAll('[data-pen-color]').forEach(function (b) { b.classList.toggle('on', b.dataset.penColor === pen.color); });
     bar.querySelectorAll('[data-pen-size]').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.penSize) === pen.size); });
     pane.classList.toggle('tdy-erasing', pen.tool === 'erase');
+    pane.classList.toggle('tdy-texting', pen.tool === 'text');
+    pane.classList.toggle('tdy-stamping', pen.tool === 'stamp');
+    var sb = bar.querySelector('[data-pen-tool="stamp"] b'); if (sb) sb.textContent = pen.stamp.length > 2 ? '🔖' : pen.stamp;
+    var ss = el('tdyStamps'); if (ss) ss.querySelectorAll('[data-stamp]').forEach(function (b) { b.classList.toggle('on', b.dataset.stamp === pen.stamp); });
     var po = el('tdyPenOnlyBtn'); if (po) po.classList.toggle('on', !!prefs.penOnly);
+  }
+  function selectTool(t, fromBar) {
+    if (!pen.on) setPenOn(true);
+    if (t !== 'text') closeTextEditor(true);
+    var again = pen.tool === t;
+    pen.tool = t;
+    var ss = el('tdyStamps');
+    if (t === 'stamp') ss.hidden = fromBar ? (again ? !ss.hidden : false) : !ss.hidden ? true : false;
+    else ss.hidden = true;
+    prefs.penTool = t === 'erase' ? 'pen' : t; writeJson(PREF_KEY, prefs);
+    syncPenBar();
   }
   function onPenBar(e) {
     var b = e.target.closest('button'); if (!b) return;
     e.stopPropagation();
-    if (b.dataset.penTool) pen.tool = b.dataset.penTool;
+    if (b.dataset.penTool) selectTool(b.dataset.penTool, true);
     if (b.dataset.penColor) { pen.color = b.dataset.penColor; if (pen.tool === 'erase') pen.tool = 'pen'; }
     if (b.dataset.penSize) pen.size = Number(b.dataset.penSize);
     if (b.dataset.penAct === 'undo') undoInk();
+    if (b.dataset.penAct === 'redo') redoInk();
     if (b.dataset.penAct === 'penonly') { prefs.penOnly = !prefs.penOnly; flash(prefs.penOnly ? '손가락으로는 넘기기·이동만 합니다. 글씨는 펜으로 쓰세요.' : '손가락으로도 글씨를 씁니다.'); }
     if (b.dataset.penAct === 'clear') {
       var keys = (curSingle ? [inkKey(state.side)] : [inkKey('L'), inkKey('R')]).filter(function (k) { return ink[k] && ink[k].length; });
       if (!keys.length) { flash('이 쪽에는 손글씨가 없습니다.'); return; }
       if (!confirm('지금 펼친 쪽의 손글씨를 모두 지울까요?')) return;
-      keys.forEach(function (k) { inkUndo.push({ key: k, type: 'erase', removed: ink[k].map(function (s, i) { return { i: i, s: s }; }) }); ink[k] = []; });
+      keys.forEach(function (k) { pushUndo({ key: k, type: 'erase', removed: ink[k].map(function (s, i) { return { i: i, s: s }; }) }); ink[k] = []; });
       saveInk(); redrawVisible();
     }
     prefs.penTool = pen.tool === 'erase' ? 'pen' : pen.tool; prefs.penColor = pen.color; prefs.penSize = pen.size; writeJson(PREF_KEY, prefs);
@@ -604,42 +977,111 @@
   }
 
   // ---------- 쪽 넘김 ----------
+  function canAnimate() { return prefs.flip && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function go(change, dir) {
     if (busy) return;
-    var animate = prefs.flip && dir && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (!animate) { change(); paint(); return; }
-    if (narrow()) { return slide(change, dir); }
-    var rect = book.getBoundingClientRect();
-    var oldL = cloneWithInk(pageL), oldR = cloneWithInk(pageR);
-    change(); paint();
-    var newL = cloneWithInk(pageL), newR = cloneWithInk(pageR);
-    busy = true;
-    var hold = document.createElement('div'); hold.className = 'tdy-hold ' + (dir > 0 ? 'L' : 'R');
-    hold.appendChild(dir > 0 ? oldL : oldR);
-    var leaf = document.createElement('div'); leaf.className = 'tdy-leaf ' + (dir > 0 ? 'fwd' : 'back');
-    var front = document.createElement('div'); front.className = 'tdy-leaf-face front';
-    var back = document.createElement('div'); back.className = 'tdy-leaf-face back';
-    front.appendChild(dir > 0 ? oldR : oldL); back.appendChild(dir > 0 ? newL : newR);
-    leaf.appendChild(front); leaf.appendChild(back);
-    book.appendChild(hold); book.appendChild(leaf);
-    void leaf.offsetWidth;
-    leaf.classList.add('turn');
-    var done = false;
-    function end() { if (done) return; done = true; hold.remove(); leaf.remove(); busy = false; }
-    leaf.addEventListener('transitionend', end);
-    setTimeout(end, 900);
+    if (!dir || !canAnimate()) { change(); paint(); return; }
+    startLeaf(change, dir).finish(true, 0);
   }
-  function slide(change, dir) {
+  // 종이 넘김: 한 장을 가는 세로 띠로 잘라 경첩처럼 이어 붙이고, 띠마다 조금씩 꺾어
+  // 둥근 원통처럼 말리게 합니다. 말린 부분(접힌 곳)이 바깥에서 안쪽으로 굴러 가며 넘어가고,
+  // 접힌 곳 바로 앞 아래 쪽에는 그림자가 지고, 말린 면은 빛을 받는 각도에 따라 밝기가 바뀝니다.
+  var STRIPS = 24, CURL = 0.36;
+  function blankPage() { var d = document.createElement('section'); d.className = 'tdy-page tdy-blank'; return d; }
+  function startLeaf(change, dir) {
+    var single = curSingle;
+    var snap = JSON.stringify(state), oldTitle = lastTitle;
+    var vis = single ? (state.side === 'R' ? pageR : pageL) : null;
+    var oldL = cloneWithInk(pageL), oldR = cloneWithInk(pageR), oldVis = single ? cloneWithInk(vis) : null;
+    change(); paint();
+    if (!titleEl.classList.contains('warn')) titleEl.textContent = oldTitle;   // 다 넘어간 뒤에 제목을 바꿉니다
+    var newVis = single ? cloneWithInk(state.side === 'R' ? pageR : pageL) : null;
+    var newL = single ? null : cloneWithInk(pageL), newR = single ? null : cloneWithInk(pageR);
     busy = true;
-    sizer.classList.add(dir > 0 ? 'slide-out-l' : 'slide-out-r');
-    setTimeout(function () {
-      change(); paint();
-      sizer.classList.remove('slide-out-l', 'slide-out-r');
-      sizer.classList.add(dir > 0 ? 'slide-in-r' : 'slide-in-l');
-      void sizer.offsetWidth;
-      sizer.classList.remove('slide-in-r', 'slide-in-l');
-      setTimeout(function () { busy = false; }, 220);
-    }, 180);
+    // 한 쪽 보기: 앞으로는 지금 쪽이 왼쪽으로 말려 넘어가고, 뒤로는 앞 쪽이 왼쪽에서 말려 돌아옵니다.
+    var reverse = single && dir < 0;
+    var hinge = single || dir > 0 ? 'fwd' : 'back';
+    var W = (single ? (state.side === 'R' ? pageR : pageL) : pageL).offsetWidth;
+    var H = pageL.offsetHeight || pageR.offsetHeight, sw = W / STRIPS;
+    var extra = [];
+    if (!single) {
+      var hold = document.createElement('div'); hold.className = 'tdy-hold ' + (dir > 0 ? 'L' : 'R');
+      hold.appendChild(dir > 0 ? oldL : oldR); extra.push(hold);
+    } else if (reverse) {
+      var hold1 = document.createElement('div'); hold1.className = 'tdy-hold one';
+      hold1.appendChild(oldVis); extra.push(hold1);
+    }
+    var under = document.createElement('div'); under.className = 'tdy-under ' + (single ? 'one' : (dir > 0 ? 'R' : 'L'));
+    var leaf = document.createElement('div'); leaf.className = 'tdy-curl ' + hinge + (single ? ' one' : '');
+    var frontSrc = single ? (reverse ? newVis : oldVis) : (dir > 0 ? oldR : oldL);
+    var backSrc = single ? blankPage() : (dir > 0 ? newL : newR);
+    function piece(src, off, cls) {
+      var f = document.createElement('div'); f.className = 'tdy-cface ' + cls;
+      var win = document.createElement('div'); win.className = 'tdy-cwin';
+      var pg = src.classList.contains('tdy-blank') ? blankPage() : cloneWithInk(src);
+      pg.style.width = W + 'px'; pg.style.height = H + 'px'; pg.style.left = (-off) + 'px';
+      win.appendChild(pg); f.appendChild(win);
+      var sh = document.createElement('i'); sh.className = 'tdy-shade'; f.appendChild(sh);
+      return { face: f, shade: sh };
+    }
+    var parent = leaf, strips = [], fwdHinge = hinge === 'fwd';
+    for (var i = 0; i < STRIPS; i++) {
+      var st = document.createElement('div'); st.className = 'tdy-strip';
+      st.style.width = (sw + 0.8) + 'px';
+      var pos = i === 0 ? '0px' : sw + 'px';
+      if (fwdHinge) st.style.left = pos; else st.style.right = pos;
+      var fOff = fwdHinge ? i * sw : (STRIPS - 1 - i) * sw;
+      var bOff = fwdHinge ? (STRIPS - 1 - i) * sw : i * sw;
+      var fp = piece(frontSrc, fOff, 'front'), bp = piece(backSrc, bOff, 'back');
+      st.appendChild(fp.face); st.appendChild(bp.face);
+      parent.appendChild(st); parent = st;
+      strips.push({ el: st, fs: fp.shade, bs: bp.shade });
+    }
+    extra.forEach(function (x) { book.appendChild(x); });
+    book.appendChild(under); book.appendChild(leaf);
+    var prog = 0, raf = 0, sign = fwdHinge ? -1 : 1, r = CURL * W / Math.PI;
+    function setRaw(q) {
+      // q: 0(펼침) ~ 1(다 넘어감). 접힌 곳 f 가 바깥 끝(1)에서 경첩(−CURL)까지 움직입니다.
+      var f = 1 - q * (1 + CURL), prev = 0;
+      for (var i = 0; i < STRIPS; i++) {
+        var u = (i + 0.5) / STRIPS;
+        var t = Math.max(0, Math.min(1, (u - f) / CURL));
+        var th = 180 * t, d = th - prev; prev = th;
+        strips[i].el.style.transform = 'rotateY(' + (sign * d).toFixed(2) + 'deg)';
+        var rad = th * Math.PI / 180, lit = Math.sin(rad);
+        // 말린 곳 바깥쪽은 어둡게, 꼭대기는 살짝 밝게
+        strips[i].fs.style.opacity = (t > 0 && t < 1 ? 0.06 + Math.pow(lit, 0.8) * 0.34 * (th < 90 ? 1 : 1.25) : 0).toFixed(3);
+        strips[i].bs.style.opacity = (t > 0 ? (t < 1 ? 0.08 + lit * 0.3 : 0.1) : 0).toFixed(3);
+      }
+      // 접힌 곳 바로 앞(새로 드러나는 쪽)에 지는 그림자
+      var x0 = Math.max(0, Math.min(1, f + r / W)) * 100, side = fwdHinge ? '90deg' : '270deg';
+      var depth = Math.sin(Math.min(1, q * 1.15) * Math.PI) * 0.34;
+      under.style.background = 'linear-gradient(' + side + ', rgba(0,0,0,0) ' + Math.max(0, x0 - 1).toFixed(1) + '%, rgba(40,26,6,' + depth.toFixed(3) + ') ' + x0.toFixed(1) + '%, rgba(40,26,6,0) ' + Math.min(100, x0 + 14).toFixed(1) + '%)';
+    }
+    function set(p) { prog = Math.max(0, Math.min(1, p)); setRaw(reverse ? 1 - prog : prog); }
+    set(0);
+    return {
+      dir: dir, set: set,
+      get: function () { return prog; },
+      finish: function (commit, velocity) {
+        cancelAnimationFrame(raf);
+        var from = prog, to = commit ? 1 : 0, dist = Math.abs(to - from);
+        var dur = Math.max(220, Math.min(950, dist * 950 / Math.max(1, Math.abs(velocity || 0) * 2.2)));
+        var t0 = performance.now();
+        function frame(now) {
+          var t = Math.min(1, (now - t0) / dur);
+          // 처음엔 천천히 들리고, 가운데서 빨라졌다가, 내려앉을 때 부드럽게 멈춥니다.
+          var e = from === 0 && commit ? (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) : 1 - Math.pow(1 - t, 3);
+          set(from + (to - from) * e);
+          if (t < 1) { raf = requestAnimationFrame(frame); return; }
+          extra.forEach(function (x) { x.remove(); }); under.remove(); leaf.remove();
+          busy = false;
+          if (!commit) { var st = JSON.parse(snap); Object.keys(st).forEach(function (k) { state[k] = st[k]; }); paint(); }
+          else if (!titleEl.classList.contains('warn')) titleEl.textContent = lastTitle;
+        }
+        raf = requestAnimationFrame(frame);
+      }
+    };
   }
   var ORDER = { year: 0, month: 1, week: 2, day: 3, memo: 4 };
   function step(k, n) {
@@ -648,16 +1090,21 @@
     if (state.view === 'week') return addDays(mondayOf(k), 7 * n);
     return addDays(k, n);
   }
-  function nav(n) {
-    if (n === 0) { var t = todayKey(); return go(function () { state.date = t; state.side = 'L'; }, state.date < t ? 1 : -1); }
+  function navChange(n) {
     if (narrow()) {
-      if (n > 0 && state.side === 'L') return go(function () { state.side = 'R'; }, 1);
-      if (n < 0 && state.side === 'R') return go(function () { state.side = 'L'; }, -1);
+      if (n > 0 && state.side === 'L') return function () { state.side = 'R'; };
+      if (n < 0 && state.side === 'R') return function () { state.side = 'L'; };
     }
-    go(function () {
+    if (state.view === 'memo' && n < 0 && state.memoPage <= 1) return null;
+    return function () {
       if (state.view === 'memo') state.memoPage = Math.max(1, state.memoPage + n); else state.date = step(state.date, n);
       state.side = n > 0 ? 'L' : 'R';
-    }, n);
+    };
+  }
+  function nav(n) {
+    closeTextEditor(true);
+    if (n === 0) { var t = todayKey(); return go(function () { state.date = t; state.side = 'L'; }, state.date < t ? 1 : -1); }
+    var ch = navChange(n); if (ch) go(ch, n > 0 ? 1 : -1);
   }
   function openView(view, dateKey) {
     var dir = ORDER[view] === ORDER[state.view] ? (dateKey && dateKey < state.date ? -1 : 1) : (ORDER[view] > ORDER[state.view] ? 1 : -1);
@@ -683,7 +1130,10 @@
     if ((b = t.closest('[data-goto-day]'))) {
       var k = b.dataset.gotoDay;
       clearTimeout(dayTimer);
-      dayTimer = setTimeout(function () { openView('day', k); }, 230);
+      // 날짜 숫자·요일 머리를 누르면 하루 쪽으로, 칸의 빈 곳을 누르면 그 칸을 크게 펼쳐 씁니다.
+      var toDay = t.closest('.tdy-mcell .n, .tdy-wday-h') || b.classList.contains('out');
+      if (!toDay && zoom > 1.01) return;
+      dayTimer = setTimeout(function () { if (toDay) openView('day', k); else zoomToEl(b); }, 230);
     }
   }
   var dayTimer = null;
@@ -716,14 +1166,65 @@
       var again = pane.querySelector('[data-list="' + ul.dataset.list + '"] [data-add]'); if (again) again.focus();
     }
   }
+  // ---------- 단축키 (스마트 판서 보드와 같은 글자) ----------
+  var KEYS = [
+    ['쓰기', [['P', '펜'], ['H', '형광펜'], ['T', '텍스트'], ['1~6', '색 (빨 · 초 · 파 · 노 · 남 · 검)'], ['R · C · L', '사각형 · 원 · 직선'], ['꾹 멈춤', '손으로 그린 도형을 반듯하게'], ['Esc', '펜 끄기']]],
+    ['스탬프', [['S · Q', '원형 · 사각 번호 스탬프'], ['SS · 0', '번호 1번부터 다시'], ['I', '스탬프 모음 (⭐ · 참 잘했어요 …)']]],
+    ['고치기', [['Z · Ctrl+Z', '되돌리기'], ['X · Ctrl+Y', '다시 실행'], ['E', '지우개'], ['Shift+E', '이 쪽 손글씨 모두 지우기']]],
+    ['넘기기', [['Space · →', '다음 쪽'], ['←', '이전 쪽'], ['Home', '오늘'], ['Y · M · W · D · N', '연간 · 월간 · 주간 · 하루 · 메모']]],
+    ['화면', [['Ctrl+1', '확대 (한 번 더 → 전체 보기)'], ['+ / -', '크게 / 작게'], ['O', '한 쪽 크게'], ['F', '창 크기'], ['?', '단축키 보기']]]
+  ];
+  function toggleKeys() {
+    var box = el('tdyKeys');
+    if (box) { box.remove(); return; }
+    box = document.createElement('div'); box.id = 'tdyKeys'; box.className = 'tdy-keys';
+    box.innerHTML = '<div class="tdy-keys-card"><h3>⌨️ 다이어리 단축키 <button type="button" aria-label="닫기">✕</button></h3><div class="tdy-keys-grid">' +
+      KEYS.map(function (g) {
+        return '<section><h4>' + g[0] + '</h4>' + g[1].map(function (k) { return '<p><kbd>' + k[0] + '</kbd><span>' + k[1] + '</span></p>'; }).join('') + '</section>';
+      }).join('') + '</div><p class="tdy-keys-foot">스마트 판서 보드와 같은 글자입니다. 글상자에 쓰는 중에는 단축키가 동작하지 않습니다.</p></div>';
+    box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('h3 button')) box.remove(); });
+    pane.appendChild(box);
+  }
+  var keyS = 0;
+  var COLOR_BY_KEY = { '1': '#dc2626', '2': '#16a34a', '3': '#2563eb', '4': '#facc15', '5': '#1b2e5a', '6': '#111827' };
   document.addEventListener('keydown', function (e) {
     if (!active || pane.hidden) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
     var overlay = el('calEditorOverlay'); if (overlay && !overlay.hidden) return;
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undoInk(); return; }
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nav(1); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); nav(-1); }
-  });
+    // 사용설명서 등 다른 창이 위에 떠 있으면 그 창이 키를 받습니다.
+    var mods = document.querySelectorAll('.modal.show');
+    for (var mi = 0; mi < mods.length; mi++) if (!mods[mi].contains(pane)) return;
+    var k = e.key, low = k.length === 1 ? k.toLowerCase() : k, ctrl = e.ctrlKey || e.metaKey;
+    function stop() { e.preventDefault(); e.stopPropagation(); }
+    if (ctrl && !e.shiftKey && low === 'z') { stop(); undoInk(); return; }
+    if (ctrl && (low === 'y' || (e.shiftKey && low === 'z'))) { stop(); redoInk(); return; }
+    if (ctrl && k === '1') { stop(); animateZoom(zoom > 1.01 ? 1 : 2); return; }
+    if (ctrl || e.altKey) return;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { stop(); nav(1); return; }
+    if (k === 'ArrowLeft' || k === 'PageUp') { stop(); nav(-1); return; }
+    if (k === 'Home') { stop(); nav(0); return; }
+    if (k === 'Escape') { if (el('tdyKeys')) { stop(); el('tdyKeys').remove(); return; } if (pen.on) { stop(); setPenOn(false); } return; }
+    if (k === '?' || k === 'F1') { stop(); toggleKeys(); return; }
+    if (COLOR_BY_KEY[k]) { stop(); if (!pen.on) setPenOn(true); pen.color = COLOR_BY_KEY[k]; if (pen.tool === 'erase') pen.tool = 'pen'; prefs.penColor = pen.color; writeJson(PREF_KEY, prefs); syncPenBar(); return; }
+    if (e.shiftKey && low === 'e') { stop(); if (!pen.on) setPenOn(true); var cb = pane.querySelector('[data-pen-act="clear"]'); if (cb) cb.click(); return; }
+    if (low === 's' && !e.shiftKey) {
+      stop();
+      // S 를 빠르게 두 번 → 번호를 1번부터 다시 (스마트 판서 보드와 같음)
+      if (Date.now() - (keyS || 0) < 450) { keyS = 0; resetNums(); return; }
+      keyS = Date.now(); selectTool('num'); return;
+    }
+    var tools = { p: 'pen', h: 'hl', t: 'text', q: 'sq', i: 'stamp', e: 'erase', l: 'line', r: 'rect', c: 'ellipse' };
+    if (tools[low] && !e.shiftKey) { stop(); selectTool(tools[low]); return; }
+    if (low === 'z') { stop(); undoInk(); return; }
+    if (low === 'x') { stop(); redoInk(); return; }
+    if (k === '+' || k === '=') { stop(); pane.querySelector('[data-zoom="+"]').click(); return; }
+    if (k === '-' || k === '_') { stop(); pane.querySelector('[data-zoom="-"]').click(); return; }
+    if (k === '0') { stop(); resetNums(); return; }
+    if (low === 'o') { stop(); pane.querySelector('[data-zoom="one"]').click(); return; }
+    if (low === 'f') { var fb = el('calFullscreenToggleBtn'); if (fb) { stop(); fb.click(); } return; }
+    var views = { y: 'year', m: 'month', w: 'week', d: 'day', n: 'memo' };
+    if (views[low]) { stop(); if (state.view !== views[low]) openView(views[low]); }
+  }, true);
 
   // ---------- 일정관리 창과 연결 ----------
   var OTHER = ['calLayout', 'calWeekPane', 'calTodayPane'];
@@ -748,7 +1249,52 @@
     var tb = document.querySelector('#calendarModal .cal-toolbar'); if (tb) tb.hidden = false;
     var hint = document.querySelector('#calendarModal .cal-gesture-hint'); if (hint) hint.hidden = false;
   }
+  // 일정 입력 창: 태블릿 키보드가 올라오면 보이는 높이에 맞추고, 제목 줄을 끌어 옮길 수 있게 합니다.
+  function fitEditor() {
+    var ov = document.getElementById('calEditorOverlay');
+    if (!ov || ov.dataset.tdyFit) return;
+    ov.dataset.tdyFit = '1';
+    var card = ov.querySelector('.cal-editor-card'), head = ov.querySelector('.cal-editor-head');
+    var vv = window.visualViewport;
+    function size() {
+      if (ov.hidden) return;
+      var h = vv ? vv.height : window.innerHeight;
+      ov.style.setProperty('--tdy-vvh', Math.round(h) + 'px');
+      // 키보드 때문에 화면이 밀려 올라간 만큼 창도 따라 내려 보이는 곳에 둡니다.
+      ov.style.paddingTop = (14 + (vv ? Math.max(0, vv.offsetTop) : 0)) + 'px';
+    }
+    if (vv) { vv.addEventListener('resize', size); vv.addEventListener('scroll', size); }
+    window.addEventListener('resize', size);
+    card.addEventListener('focusin', function (e) {
+      size();
+      setTimeout(function () { if (e.target.scrollIntoView) e.target.scrollIntoView({ block: 'nearest' }); }, 320);
+    });
+    new MutationObserver(function () {
+      if (!ov.hidden) { ov.style.setProperty('--tdy-dx', '0px'); ov.style.setProperty('--tdy-dy', '0px'); size(); }
+    }).observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+    var drag = null;
+    head.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY,
+        dx: parseFloat(ov.style.getPropertyValue('--tdy-dx')) || 0, dy: parseFloat(ov.style.getPropertyValue('--tdy-dy')) || 0 };
+      try { head.setPointerCapture(e.pointerId); } catch (x) {}
+      head.style.cursor = 'grabbing';
+    });
+    head.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var r = card.getBoundingClientRect(), W = window.innerWidth, H = vv ? vv.height : window.innerHeight;
+      var nx = drag.dx + e.clientX - drag.x, ny = drag.dy + e.clientY - drag.y;
+      // 제목 줄이 화면 밖으로 나가지 않게 막습니다.
+      var baseL = r.left - (parseFloat(ov.style.getPropertyValue('--tdy-dx')) || 0), baseT = r.top - (parseFloat(ov.style.getPropertyValue('--tdy-dy')) || 0);
+      nx = Math.max(-baseL + 4 - r.width + 120, Math.min(W - baseL - 120, nx));
+      ny = Math.max(-baseT + 4, Math.min(H - baseT - 56, ny));
+      ov.style.setProperty('--tdy-dx', nx + 'px'); ov.style.setProperty('--tdy-dy', ny + 'px');
+    });
+    function end() { drag = null; head.style.cursor = ''; }
+    head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
+  }
   function init() {
+    try { fitEditor(); } catch (x) {}
     pane = el('calDiaryPane'); var tab = el('calDiaryTab');
     if (!pane || !tab) return;
     skeleton();
@@ -757,10 +1303,22 @@
       b.addEventListener('click', function () { if (active) { hide(); if (window.ScheduleCalendar) ScheduleCalendar.render(); } }, true);
     });
     window.addEventListener('resize', function () { if (active) paint(); });
+    // TONG을 켜면 다이어리를 첫 화면으로 엽니다. (다른 창이 떠 있거나, 바로가기 주소로 들어왔으면 열지 않습니다)
+    if (prefs.startDiary !== false && !location.hash && !/[?&](open|tool|page|mode|guide)=/.test(location.search)) {
+      var tries = 0;
+      (function tryOpen() {
+        if (document.querySelector('.modal.show')) return;
+        if (!window.ScheduleCalendar || !ScheduleCalendar.open) { if (++tries < 20) setTimeout(tryOpen, 150); return; }
+        ScheduleCalendar.open();
+      })();
+    }
   }
   window.TongDiary = {
     refresh: function () { if (!active || !pane) return; hideOthers(); if (!busy && !inkDown && !(document.activeElement && pane.contains(document.activeElement) && document.activeElement.matches('textarea,input'))) paint(); },
-    show: function (view, dateKey) { if (view) state.view = view; if (dateKey) state.date = dateKey; show(); }
+    show: function (view, dateKey) { if (view) state.view = view; if (dateKey) state.date = dateKey; show(); },
+    // 백업 복원 뒤 다시 읽기
+    reload: function () { store = readJson(STORE_KEY, {}); ink = readJson(INK_KEY, {}); inkUndo = []; inkRedo = []; if (active) paint(); },
+    data: function () { return { store: readJson(STORE_KEY, {}), ink: readJson(INK_KEY, {}) }; }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
@@ -774,13 +1332,14 @@
   var ITEMS = [
     { icon: '✕', label: '닫기', sel: '#calendarModal .calendar-head .close-btn', cls: 'close' },
     { sep: '보기' },
+    { icon: '📖', label: '다이어리', sel: '#calDiaryTab', diary: true },
     { icon: '🗓', label: '월간', view: 'month' },
     { icon: '🗒', label: '주간', view: 'week' },
     { icon: '☀️', label: '오늘', view: 'day' },
-    { icon: '📖', label: '다이어리', sel: '#calDiaryTab', diary: true },
     { sep: '일정' },
     { icon: '＋', label: '일정 추가', sel: '#calAddBtn', cls: 'primary' },
     { icon: '🏫', label: 'NEIS 학사', sel: '#calNeisSyncBtn' },
+    { icon: '↶', label: 'NEIS 되돌리기', fn: 'TongNeisUndo', neisUndo: true },
     { icon: 'G', label: '구글 동기화', sel: '#calGoogleBtn', cls: 'g', panel: 'calGooglePanel' },
     { icon: '⇄', label: '가져오기 내보내기', sel: '#calTransferBtn', panel: 'calTransferPanel' },
     { sep: '' },
@@ -809,8 +1368,14 @@
         // 다른 서랍은 닫고, 이 서랍을 오른쪽에 엽니다.
         ['calGooglePanel', 'calTransferPanel'].forEach(function (id) { var p = document.getElementById(id); if (p && id !== it.panel) p.open = false; });
       }
+      if (it.fn) {
+        if (it.neisUndo && !confirm('마지막 NEIS 학사일정 가져오기를 되돌릴까요?\n(그때 새로 넣은 일정은 지우고, 그때 지운 일정은 되살립니다)')) return;
+        if (typeof window[it.fn] === 'function') window[it.fn]();
+        setTimeout(sync, 0); return;
+      }
       var target = it.view ? q('#calendarModal [data-cal-view="' + it.view + '"]') : q(it.sel);
       if (target) target.click();
+      if (it.sel === '#calNeisSyncBtn') setTimeout(sync, 2500);
       setTimeout(sync, 0);
     });
     var tabs = q('#calendarModal .cal-view-tabs');
@@ -829,9 +1394,11 @@
     if (!rail) return;
     rail.querySelectorAll('[data-rail]').forEach(function (b) {
       var it = ITEMS[Number(b.dataset.rail)], on = false;
-      if (it.view) { var t = q('#calendarModal [data-cal-view="' + it.view + '"]'); on = !!(t && t.classList.contains('active')); }
+      var dOn = !!(q('#calDiaryTab') && q('#calDiaryTab').classList.contains('active'));
+      if (it.view) { var t = q('#calendarModal [data-cal-view="' + it.view + '"]'); on = !dOn && !!(t && t.classList.contains('active')); }
       else if (it.diary) { var d = q('#calDiaryTab'); on = !!(d && d.classList.contains('active')); }
       else if (it.panel) { var p = document.getElementById(it.panel); on = !!(p && p.open); }
+      if (it.neisUndo) { var has = false; try { has = !!localStorage.getItem('tongNeisLastSync_v1'); } catch (e) {} b.hidden = !has; }
       b.classList.toggle('on', on);
     });
   }

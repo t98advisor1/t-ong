@@ -192,21 +192,24 @@
 .tdy-tt th { width: 52px; text-align: left; color: #be3455; font-weight: 800; padding: 5px 0; border-bottom: 1px dotted var(--tdy-line); }
 .tdy-tt td { padding: 5px 4px; border-bottom: 1px dotted var(--tdy-line); font-weight: 600; }
 
-/* 넘김 효과 */
-.tdy-hold, .tdy-leaf { position: absolute; top: 10px; bottom: 10px; width: calc(50% - 10px); z-index: 4; }
-.tdy-hold.L, .tdy-leaf.back { left: 10px; }
-.tdy-hold.R, .tdy-leaf.fwd { left: 50%; }
-.tdy-hold > .tdy-page, .tdy-leaf-face > .tdy-page { height: 100%; box-sizing: border-box; pointer-events: none; }
-.tdy-leaf { z-index: 5; transform-style: preserve-3d; transition: transform .62s cubic-bezier(.45, .05, .3, 1); pointer-events: none; }
-.tdy-leaf.fwd { transform-origin: left center; }
-.tdy-leaf.back { transform-origin: right center; }
-.tdy-leaf.fwd.turn { transform: rotateY(-180deg); }
-.tdy-leaf.back.turn { transform: rotateY(180deg); }
-.tdy-leaf-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 24px rgba(40, 30, 10, .25); }
-.tdy-leaf-face.back { transform: rotateY(180deg); }
-.tdy-leaf-face::after { content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity .62s; }
-.tdy-leaf.fwd .front::after { background: linear-gradient(90deg, rgba(0,0,0,.18), transparent 40%); opacity: 0; }
-.tdy-leaf.fwd.turn .front::after { opacity: 1; }
+/* 넘김 효과: 띠를 경첩처럼 이어 종이가 휘며 넘어갑니다 */
+.tdy-hold, .tdy-curl, .tdy-under { position: absolute; top: 10px; bottom: 10px; width: calc(50% - 10px); }
+.tdy-hold { z-index: 4; }
+.tdy-hold.L, .tdy-curl.back, .tdy-under.L { left: 10px; }
+.tdy-hold.R, .tdy-curl.fwd, .tdy-under.R { left: 50%; }
+.tdy-hold > .tdy-page { height: 100%; box-sizing: border-box; pointer-events: none; }
+.tdy-under { z-index: 4; pointer-events: none; }
+.tdy-hold.one, .tdy-curl.one, .tdy-under.one { left: 10px; width: calc(100% - 20px); }
+.tdy-blank { background: var(--tdy-paper); background-image: linear-gradient(90deg, rgba(60,45,20,.05), rgba(60,45,20,0) 30%); }
+.tdy-curl { z-index: 5; transform-style: preserve-3d; pointer-events: none; }
+.tdy-strip { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.tdy-curl.fwd .tdy-strip { transform-origin: left center; }
+.tdy-curl.back .tdy-strip { transform-origin: right center; }
+.tdy-cface { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tdy-cface.back { transform: rotateY(180deg); }
+.tdy-cwin { position: absolute; inset: 0; overflow: hidden; }
+.tdy-cwin > .tdy-page { position: absolute; top: 0; box-sizing: border-box; pointer-events: none; border-radius: 0; box-shadow: none; }
+.tdy-shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #2a1d08; }
 
 /* 좁은 화면: 한 쪽씩 */
 .tdy-book.single { grid-template-columns: 1fr; }
@@ -334,3 +337,94 @@
   .cal-rail-btn span { font-size: .6rem; }
   .cal-rail-btn.primary b, .cal-rail-btn.g b { width: 22px; height: 22px; font-size: .8rem; }
 }
+
+/* 스탬프 고르기 (펜 막대 옆에 뜸) */
+.tdy-stage { position: relative; }
+.tdy-stamps { position: absolute; left: 72px; top: 0; z-index: 30; width: 236px; padding: 8px; background: #fff; border: 1px solid #d9dfeb; border-radius: 12px; box-shadow: 0 10px 28px rgba(31,41,64,.18); }
+.tdy-stamps[hidden] { display: none; }
+.tdy-stamps p { margin: 0 0 6px; font-size: .72rem; font-weight: 800; color: #5b6478; }
+.tdy-stamps div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.tdy-stamps button { border: 1px solid #e3e7ef; background: #f7f8fb; border-radius: 8px; padding: 6px 2px; font-size: 1.25rem; line-height: 1.1; cursor: pointer; font-family: inherit; }
+.tdy-stamps button.seal { font-size: .7rem; font-weight: 900; color: #dc2626; border-color: #f1c4c4; padding: 8px 2px; }
+.tdy-stamps button.on { outline: 2.5px solid #1b2e5a; background: #eef2f8; }
+/* 단축키 글자 */
+.tdy-pen-group button[data-k] { position: relative; }
+.tdy-pen-group button[data-k]::after { content: attr(data-k); position: absolute; top: 1px; right: 3px; font-size: .52rem; font-weight: 900; color: #8a93a6; }
+.tdy-pen-group button.on[data-k]::after { color: #c9d3ea; }
+.tdy-key-btn { border: 1px solid #c9cfdc; background: #fff; color: var(--tdy-navy); border-radius: 999px; padding: 7px 12px; font-weight: 800; font-size: .8rem; font-family: inherit; cursor: pointer; }
+/* 크게 펼친 뒤 전체 보기 */
+.tdy-fitbtn { display: none; position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 25; border: 0; background: #1b2e5a; color: #fff; border-radius: 999px; padding: 10px 18px; font-weight: 800; font-size: .9rem; font-family: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(27,46,90,.35); }
+.tdy-zoomed .tdy-fitbtn { display: block; }
+/* 텍스트 입력 */
+.tdy-textin { position: absolute; z-index: 6; margin: 0; padding: 0 3px; min-width: 120px; border: 1.5px dashed #2563eb; border-radius: 4px; background: rgba(255,255,255,.75); font-weight: 700; line-height: 1.3; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; resize: none; overflow: hidden; outline: none; white-space: pre; touch-action: auto !important; user-select: text !important; }
+.tdy-pen-on.tdy-texting .tdy-book > .tdy-page { cursor: text; }
+.tdy-pen-on.tdy-stamping .tdy-book > .tdy-page { cursor: copy; }
+/* 단축키 보기 */
+.tdy-keys { position: absolute; inset: 0; z-index: 60; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.tdy-keys-card { background: #fff; border-radius: 16px; padding: 18px 22px; width: min(760px, 100%); max-height: 100%; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.tdy-keys-card h3 { margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; color: #1b2e5a; font-size: 1.15rem; }
+.tdy-keys-card h3 button { border: 0; background: #f1f3f7; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 1rem; }
+.tdy-keys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 22px; }
+.tdy-keys-grid h4 { margin: 4px 0 6px; font-size: .82rem; color: #be3455; }
+.tdy-keys-grid p { display: flex; gap: 10px; align-items: center; margin: 0 0 5px; font-size: .86rem; }
+.tdy-keys-grid kbd { flex: none; min-width: 98px; text-align: center; background: #1b2e5a; color: #fff; border-radius: 6px; padding: 3px 6px; font-family: inherit; font-weight: 800; font-size: .76rem; line-height: 1.3; }
+.tdy-keys-foot { margin: 10px 0 0; font-size: .74rem; color: #6b7280; }
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  .tdy-stamps { left: 8px; top: 96px; }
+}
+/* 넘기는 동안 복제한 쪽은 한 쪽 보기 규칙(왼쪽/오른쪽 숨김)과 관계없이 보여 줍니다 */
+.tdy-book .tdy-curl .tdy-page, .tdy-book .tdy-hold .tdy-page { display: flex !important; }
+/* 도구가 늘어 2칸으로 */
+.tdy-penbar { width: 86px; }
+.tdy-pen-group.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.tdy-pen-group.tools button { padding: 4px 1px; }
+.tdy-pen-group.tools button small { font-size: .56rem; letter-spacing: -.02em; }
+.tdy-stamps { left: 96px; }
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  .tdy-penbar { width: auto; }
+  .tdy-pen-group.tools { display: flex; }
+  .tdy-stamps { left: 8px; }
+}
+
+/* ===== 일정 입력 창: 다이어리 종이와 같은 모양 · 태블릿 키보드에 가리지 않게 위쪽에 ===== */
+html .cal-editor-overlay { place-items: start center; padding: 14px 14px 0; background: rgba(27, 34, 54, .42); }
+html .cal-editor-overlay .cal-editor-card {
+  position: relative;
+  width: min(560px, calc(100vw - 28px));
+  max-height: calc(var(--tdy-vvh, 100dvh) - 28px);
+  background: #fffdf6;
+  color: #1f2937;
+  border: 1px solid #e6dcc6;
+  border-radius: 6px 14px 14px 6px;
+  box-shadow: 0 22px 60px rgba(27, 34, 54, .34), inset 6px 0 0 #be3455;
+  font-family: 'Noto Sans KR', 'Pretendard', sans-serif;
+  transform: translate(var(--tdy-dx, 0px), var(--tdy-dy, 0px));
+}
+html .cal-editor-overlay .cal-editor-head {
+  background: #fffdf6;
+  border-bottom: 2px solid #1b2e5a;
+  margin: 0 16px; padding: 14px 2px 10px;
+  cursor: grab; touch-action: none; user-select: none;
+}
+html .cal-editor-overlay .cal-editor-head::before { content: '⋮⋮'; color: #c4b99f; font-weight: 900; letter-spacing: -3px; margin-right: 2px; }
+html .cal-editor-overlay .cal-editor-head h4 { flex: 1; color: #1b2e5a; font-size: 1.02rem; font-weight: 900; }
+html .cal-editor-overlay .cal-editor-card .cal-form { padding: 12px 18px 0 20px; background: transparent; }
+html .cal-editor-overlay .cal-form label { color: #5b6478; font-weight: 800; font-size: .8rem; }
+html .cal-editor-overlay .cal-form input,
+html .cal-editor-overlay .cal-form select {
+  background: transparent; border: 0; border-bottom: 1.5px solid #d8cfba; border-radius: 0;
+  padding: 8px 2px; color: #111827; font-family: inherit; font-size: .95rem; box-shadow: none;
+}
+html .cal-editor-overlay .cal-form input:focus,
+html .cal-editor-overlay .cal-form select:focus { outline: 0; border-bottom-color: #1b2e5a; background: rgba(27, 46, 90, .04); }
+html .cal-editor-overlay .cal-property-control button { background: #f6f1e4; border: 1px solid #e1d7c0; color: #1b2e5a; border-radius: 8px; }
+html .cal-editor-overlay .cal-editor-card .cal-form-actions {
+  background: linear-gradient(to bottom, rgba(255, 253, 246, .9), #fffdf6 35%);
+  box-shadow: none; border-top: 1px dashed #e1d7c0;
+}
+html .cal-editor-overlay .cal-form-actions .btn { border-radius: 10px; font-weight: 800; font-size: .88rem; padding: 10px; background: #fff; border: 1px solid #d9dfeb; color: #33405c; }
+html .cal-editor-overlay .cal-form-actions .btn.primary { background: #1b2e5a; border-color: #1b2e5a; color: #fff; }
+html .cal-editor-overlay .cal-form-actions .cal-delete-event-btn { background: #fff1f2; border-color: #f0b8bd; color: #b4232d; }
+html .cal-editor-overlay .cal-form-actions .btn.primary { background: #1b2e5a !important; background-image: none !important; border-color: #1b2e5a !important; color: #fff !important; }
+html .cal-editor-overlay .cal-form input, html .cal-editor-overlay .cal-form select { scroll-margin: 70px 0 90px; }
+.tdy-pen-group.tools button small { white-space: nowrap; }
