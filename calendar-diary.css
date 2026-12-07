@@ -33,7 +33,7 @@
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: max(560px, calc(100vh - 250px));
+  height: max(380px, calc(100vh - 250px));
   max-height: 900px;
   perspective: 2600px;
   border-radius: 14px;
@@ -255,4 +255,10 @@
 .tdy-pen-group button.sz i { display: block; border-radius: 50%; background: currentColor; }
 .tdy-pen-only { display: flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 700; color: #5b6478; cursor: pointer; }
 @media (max-width: 760px) { .tdy-penbar { margin-right: 0; } .tdy-pen-group { padding-right: 6px; } }
-.tdy-pen-on .tdy-book { height: max(520px, calc(100vh - 310px)); }
+.tdy-pen-on .tdy-book { height: max(360px, calc(100vh - 310px)); }
+
+/* 태블릿(갤럭시탭 S펜): 쪽 위에서는 브라우저 스크롤 대신 필기·넘기기를 받습니다. 글상자는 손가락 스크롤 허용 */
+.tdy-book > .tdy-page { touch-action: none; -webkit-user-select: none; user-select: none; }
+.tdy-book > .tdy-page textarea, .tdy-book > .tdy-page input { touch-action: pan-y; -webkit-user-select: text; user-select: text; }
+.tdy-book.pen-near > .tdy-page textarea, .tdy-book.pen-near > .tdy-page input,
+.tdy-pen-on .tdy-book > .tdy-page textarea, .tdy-pen-on .tdy-book > .tdy-page input { touch-action: none; }

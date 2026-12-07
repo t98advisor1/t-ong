@@ -262,7 +262,8 @@
     });
   }
   var suppressClick = 0;
-  function narrow() { return pane.clientWidth < 760; }
+  // 태블릿 세로 화면(갤럭시탭 세로 800px 안팎)도 한 쪽씩 크게 보여 줍니다.
+  function narrow() { var w = pane.clientWidth; return w < 760 || (w < 1000 && window.innerHeight > window.innerWidth); }
   function paint() {
     var r = build();
     titleEl.textContent = r.title;
@@ -282,6 +283,7 @@
   var pen = { on: false, tool: prefs.penTool || 'pen', color: prefs.penColor || '#1b2e5a', size: prefs.penSize || 2.4 };
   var inkUndo = [];
   var inkDown = null;
+  var lastPen = 0, penNearTimer = null;
   function inkKey(side) {
     var v = state.view;
     if (v === 'memo') return 'n:' + (state.memoPage * 2 - (side === 'L' ? 1 : 0));
@@ -367,12 +369,28 @@
       if (pen.on && !prefs.penOnly && e.target.closest && e.target.closest('.tdy-page')) e.preventDefault();
     }
     book.addEventListener('touchstart', stylusGuard, { passive: false });
+    // S펜은 화면에 닿기 전(떠 있을 때)부터 신호가 옵니다. 펜이 가까이 오면 글상자도 스크롤 대신 필기로 받습니다.
+    function notePen(e) {
+      if (e.pointerType !== 'pen') return;
+      lastPen = Date.now();
+      if (!book.classList.contains('pen-near')) book.classList.add('pen-near');
+      if (!prefs.penSeen) { prefs.penSeen = true; prefs.penOnly = true; writeJson(PREF_KEY, prefs); var po = el('tdyPenOnly'); if (po) po.checked = true; }
+      clearTimeout(penNearTimer);
+      penNearTimer = setTimeout(function () { book.classList.remove('pen-near'); }, 2500);
+    }
+    book.addEventListener('pointerover', notePen);
+    book.addEventListener('pointermove', notePen);
+    // S펜 옆 버튼은 지우개로 쓰므로 길게 누를 때 뜨는 메뉴를 막습니다.
+    book.addEventListener('contextmenu', function (e) { if (Date.now() - lastPen < 1500 || pen.on) e.preventDefault(); });
     book.addEventListener('touchmove', stylusGuard, { passive: false });
     book.addEventListener('pointerdown', function (e) {
       if (busy || inkDown) return;
       var page = e.target.closest('.tdy-page');
       if (!page || page.parentNode !== book) return;
       var isPen = e.pointerType === 'pen';
+      if (isPen) notePen(e);
+      // 펜으로 쓰는 동안 닿은 손바닥은 무시합니다.
+      if (e.pointerType === 'touch' && Date.now() - lastPen < 1200) { e.preventDefault(); e.stopPropagation(); suppressClick = Date.now() + 500; return; }
       if (!isPen && !pen.on) return;
       if (!isPen && e.pointerType === 'touch' && prefs.penOnly) return;
       if (!isPen && e.button !== 0) return;
@@ -381,7 +399,8 @@
       e.preventDefault(); e.stopPropagation();
       if (document.activeElement && document.activeElement.blur && page.contains(document.activeElement)) document.activeElement.blur();
       var rect = c.getBoundingClientRect(), sxr = c.width / rect.width, syr = c.height / rect.height;
-      var tool = e.button === 5 || (e.buttons & 32) ? 'erase' : pen.tool;
+      // 펜 지우개 끝(버튼 5)·S펜 옆 버튼(버튼 2)을 누른 채 쓰면 지우개가 됩니다.
+      var tool = e.button === 5 || (e.buttons & 32) || (isPen && (e.button === 2 || (e.buttons & 2))) ? 'erase' : pen.tool;
       inkDown = { id: e.pointerId, c: c, rect: rect, tool: tool, removed: [],
         s: { t: tool === 'hl' ? 'hl' : 'pen', c: tool === 'hl' ? (pen.color === '#1b2e5a' || pen.color === '#111827' ? '#facc15' : pen.color) : pen.color,
           w: (tool === 'hl' ? 7 + pen.size * 3 : pen.size) / rect.width, p: [], r: [] } };
@@ -528,6 +547,7 @@
   // ---------- 이벤트 ----------
   function onClick(e) {
     if (Date.now() < suppressClick) return;
+    if (e.pointerType === 'touch' && Date.now() - lastPen < 1200 && e.target.closest('.tdy-book')) return;
     var t = e.target;
     var b;
     if ((b = t.closest('[data-nav]'))) return nav(Number(b.dataset.nav));
