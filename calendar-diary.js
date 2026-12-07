@@ -1066,12 +1066,12 @@
       finish: function (commit, velocity) {
         cancelAnimationFrame(raf);
         var from = prog, to = commit ? 1 : 0, dist = Math.abs(to - from);
-        var dur = Math.max(220, Math.min(950, dist * 950 / Math.max(1, Math.abs(velocity || 0) * 2.2)));
+        var dur = Math.max(480, Math.min(1400, dist * 1400 / Math.max(1, Math.abs(velocity || 0) * 1.2)));
         var t0 = performance.now();
         function frame(now) {
           var t = Math.min(1, (now - t0) / dur);
           // 처음엔 천천히 들리고, 가운데서 빨라졌다가, 내려앉을 때 부드럽게 멈춥니다.
-          var e = from === 0 && commit ? (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) : 1 - Math.pow(1 - t, 3);
+          var e = from === 0 && commit ? (1 - Math.cos(Math.PI * t)) / 2 : 1 - Math.pow(1 - t, 2.4);
           set(from + (to - from) * e);
           if (t < 1) { raf = requestAnimationFrame(frame); return; }
           extra.forEach(function (x) { x.remove(); }); under.remove(); leaf.remove();
@@ -1331,11 +1331,6 @@
   'use strict';
   var ITEMS = [
     { icon: '✕', label: '닫기', sel: '#calendarModal .calendar-head .close-btn', cls: 'close' },
-    { sep: '보기' },
-    { icon: '📖', label: '다이어리', sel: '#calDiaryTab', diary: true },
-    { icon: '🗓', label: '월간', view: 'month' },
-    { icon: '🗒', label: '주간', view: 'week' },
-    { icon: '☀️', label: '오늘', view: 'day' },
     { sep: '일정' },
     { icon: '＋', label: '일정 추가', sel: '#calAddBtn', cls: 'primary' },
     { icon: '🏫', label: 'NEIS 학사', sel: '#calNeisSyncBtn' },

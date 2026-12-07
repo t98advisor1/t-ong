@@ -5183,50 +5183,16 @@ var GUIDE_SLIDES = [
   // ===== 4. 5번 메뉴: 일정·학사달력 =====
   {
     section: 'calendar',
-    img: 'guide/v69-calendar-main.webp',
-    title: '5번 메뉴 · 일정·학사달력 — 모든 버튼은 오른쪽 메뉴에',
-    spots: [
-      { num: 1, target: [94.1, 16.2, 4.8, 22.7], card: [66, 8], title: '보기 고르기', text: '📖 다이어리·월간·주간·오늘 중 하나를 고릅니다. 처음에는 다이어리가 열립니다.', when: '' },
-      { num: 2, target: [94.1, 42.8, 4.8, 6.4], card: [40, 26], title: '+ 일정 추가', text: '학사·수업·학급·상담·개인 등 속성별로 일정을 등록합니다.', when: '시험·상담 예약 입력 시' },
-      { num: 3, target: [94.1, 49.6, 4.8, 5.4], card: [66, 38], title: 'NEIS 학사', text: '2번 메뉴에서 고른 우리 학교 공식 학사일정을 한 번에 채웁니다.', when: '학기 초 1클릭 일괄 등록' },
-      { num: 4, target: [94.1, 55.4, 4.8, 13.4], card: [40, 56], title: '구글 동기화 · 가져오기', text: '누르면 옆에 창이 열립니다. 바깥을 누르면 닫힙니다.', when: '스마트폰과 일정 공유 시' },
-      { num: 5, target: [94.1, 71.0, 4.8, 11.2], card: [66, 72], title: '창 크기 · 사용법', text: '창을 화면 가득 키우고, 이 안내를 엽니다.', when: '' }
-    ],
-    callout: { type: 'good', text: '일정 카드는 마우스로 끌어 다른 날짜로 바로 옮길 수 있고, 휠로 달을 넘깁니다.' }
-  },
-  {
-    section: 'calendar',
-    img: 'guide/v67-calendar-delete.png',
-    title: '일정 수정·삭제 및 학생 상담 기록 관리',
-    desc: '<ul>' +
-      '<li><strong>일정 카드 클릭 수정</strong>달력에 표시된 일정을 클릭하면 제목·날짜·분류·메모를 즉시 수정하거나 삭제할 수 있습니다.</li>' +
-      '<li><strong>상담 기록 전용 필드</strong>분류를 [상담]으로 고르면 학생 이름, 상담 방법(대면·전화), 후속 조치를 함께 기록합니다.<span class="gd-when">활용: 학부모·학생 상담 누가기록</span></li>' +
-      '</ul>',
-    callout: { type: 'good', text: '상담 기록은 기본적으로 교무수첩 내부에만 저장되며, Google 캘린더 연동 시 포함 여부를 직접 켜고 끌 수 있습니다.' }
-  },
-  {
-    section: 'calendar',
-    img: 'guide/v67-google-calendar-sync.png',
-    title: 'Google 캘린더 양방향 동기화 — 통합 로그인으로 스마트폰까지 연결',
-    desc: '<ul>' +
-      '<li><strong>1번 메뉴와 통합 로그인</strong>[1 G인증]에서 통합 로그인을 하면 Google 기본 캘린더와 자동으로 양방향 동기화됩니다.<span class="gd-when">활용: 스마트폰 캘린더와 일정 공유</span></li>' +
-      '<li><strong>캘린더 전용 계정 변경</strong>필요 시 교무수첩 계정은 유지한 채 캘린더만 다른 Google 계정으로 연결할 수도 있습니다.</li>' +
-      '</ul>',
-    callout: { type: 'warn', text: '브라우저를 새로고침하면 보안상 캘린더 토큰이 초기화되므로, 새로고침 후에는 오른쪽 메뉴 [구글 동기화]에서 연결/동기화 버튼을 한 번 눌러주세요.' }
-  },
-
-  {
-    section: 'calendar',
     img: 'guide/v68-calendar-diary.webp',
-    title: '📖 다이어리 — 5번 메뉴를 열면 가장 먼저 펼쳐지는 책',
+    title: '5번 메뉴 · 📖 일정 다이어리 — 책처럼 펼쳐 쓰는 일정',
     spots: [
-      { num: 1, target: [94.1, 16.2, 4.8, 22.7], card: [66, 3], title: '보기 고르기', text: '📖 다이어리가 맨 위에 있고, 월간·주간·오늘 보기로도 바꿀 수 있습니다.', when: '' },
-      { num: 2, target: [89.0, 10.2, 3.7, 40.2], card: [66, 22], title: '인덱스 탭', text: '연간·월간·주간·하루·메모 쪽으로 바로 넘어갑니다.', when: '' },
+      { num: 1, target: [94.1, 44.5, 4.8, 11.2], card: [66, 50], title: '창 크기 · 사용법', text: '창을 화면 가득 키우고, 이 안내를 엽니다.', when: '' },
+      { num: 2, target: [89.0, 10.2, 3.7, 40.2], card: [66, 27], title: '인덱스 탭', text: '연간·월간·주간·하루·메모 쪽으로 바로 넘어갑니다.', when: '' },
       { num: 3, target: [38.2, 2.7, 14.7, 3.5], card: [12, 9], title: '이전 · 오늘 · 다음', text: '쪽을 넘깁니다. 손가락으로 책장을 잡고 옆으로 밀면 종이가 말리며 넘어갑니다.', when: '' },
       { num: 4, target: [53.6, 2.7, 14.8, 3.5], card: [35, 9], title: '확대 · 한 쪽', text: '＋/－ 또는 두 손가락으로 300%까지 키웁니다. 📄 한 쪽은 한 면만 크게 봅니다.', when: '' },
       { num: 5, target: [74.5, 2.4, 18.1, 3.9], card: [42, 32], title: '넘김 효과 · 첫 화면 · 단축키', text: '첫 화면을 켜 두면 TONG을 켤 때 다이어리부터 보입니다. ⌨️ 단축키로 키 목록을 봅니다.', when: '' },
       { num: 6, target: [16.8, 33.9, 9.1, 14.8], card: [18, 58], title: '칸을 누르면 크게', text: '달력 칸이나 주간 칸을 누르면 그 칸이 크게 펼쳐져 바로 쓸 수 있습니다. 날짜 숫자를 누르면 하루 쪽으로 갑니다.', when: '칸에 손글씨를 쓸 때' },
-      { num: 7, target: [94.1, 42.8, 4.8, 26.0], card: [66, 58], title: '일정 추가 · NEIS · 구글', text: 'NEIS 학사를 불러온 뒤 잘못되었으면 ↶ NEIS 되돌리기가 나타납니다.', when: '' }
+      { num: 7, target: [94.1, 16.2, 4.8, 26.0], card: [66, 3], title: '일정 추가 · NEIS · 구글', text: '일정은 모두 오른쪽 메뉴에서 넣습니다. NEIS 학사를 불러온 뒤 잘못되었으면 ↶ NEIS 되돌리기가 나타납니다.', when: '' }
     ],
     callout: { type: 'good', text: '다른 학교로 NEIS 학사를 다시 불러오면 예전 학교 일정은 지우고 새 학교 일정으로 바꿉니다. 일정이 두세 배로 늘지 않습니다.' }
   },
@@ -5258,6 +5224,26 @@ var GUIDE_SLIDES = [
       '<li><strong>넘기기 · 화면</strong>Space/→ 다음 · ← 이전 · Home 오늘 · Y/M/W/D/N 보기 · Ctrl+1 확대 · O 한 쪽 · F 창 크기</li>' +
       '</ul>',
     callout: { type: 'good', text: '글상자에 글을 쓰는 동안에는 단축키가 동작하지 않습니다.' }
+  },
+  {
+    section: 'calendar',
+    img: 'guide/v67-calendar-delete.png',
+    title: '일정 수정·삭제 및 학생 상담 기록 관리',
+    desc: '<ul>' +
+      '<li><strong>일정 카드 클릭 수정</strong>달력에 표시된 일정을 클릭하면 제목·날짜·분류·메모를 즉시 수정하거나 삭제할 수 있습니다.</li>' +
+      '<li><strong>상담 기록 전용 필드</strong>분류를 [상담]으로 고르면 학생 이름, 상담 방법(대면·전화), 후속 조치를 함께 기록합니다.<span class="gd-when">활용: 학부모·학생 상담 누가기록</span></li>' +
+      '</ul>',
+    callout: { type: 'good', text: '상담 기록은 기본적으로 교무수첩 내부에만 저장되며, Google 캘린더 연동 시 포함 여부를 직접 켜고 끌 수 있습니다.' }
+  },
+  {
+    section: 'calendar',
+    img: 'guide/v67-google-calendar-sync.png',
+    title: 'Google 캘린더 양방향 동기화 — 통합 로그인으로 스마트폰까지 연결',
+    desc: '<ul>' +
+      '<li><strong>1번 메뉴와 통합 로그인</strong>[1 G인증]에서 통합 로그인을 하면 Google 기본 캘린더와 자동으로 양방향 동기화됩니다.<span class="gd-when">활용: 스마트폰 캘린더와 일정 공유</span></li>' +
+      '<li><strong>캘린더 전용 계정 변경</strong>필요 시 교무수첩 계정은 유지한 채 캘린더만 다른 Google 계정으로 연결할 수도 있습니다.</li>' +
+      '</ul>',
+    callout: { type: 'warn', text: '브라우저를 새로고침하면 보안상 캘린더 토큰이 초기화되므로, 새로고침 후에는 오른쪽 메뉴 [구글 동기화]에서 연결/동기화 버튼을 한 번 눌러주세요.' }
   },
 
   // ===== 5. 6번 메뉴: 교실 도구 =====
