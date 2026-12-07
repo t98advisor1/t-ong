@@ -1,0 +1,227 @@
+/* 일정관리 · 📖 다이어리 보기 (샘플) */
+.cal-diary-tab { position: relative; }
+.cal-diary-tab.active { background: #1b2e5a !important; color: #fff !important; box-shadow: 0 3px 9px rgba(27, 46, 90, .28) !important; }
+
+.tdy-pane {
+  --tdy-paper: #fbf8f1;
+  --tdy-line: #d9d2c3;
+  --tdy-ink: #23324f;
+  --tdy-navy: #1b2e5a;
+  --tdy-muted: #8a8578;
+  font-family: 'Noto Sans KR', Pretendard, 'Malgun Gothic', sans-serif;
+  color: var(--tdy-ink);
+  padding: 6px 4px 10px;
+}
+.tdy-pane[hidden] { display: none !important; }
+.tdy-pane .muted { color: var(--tdy-muted); font-weight: 500; }
+
+#calendarModal.tdy-on #calLayout, #calendarModal.tdy-on #calWeekPane, #calendarModal.tdy-on #calTodayPane,
+#calendarModal.tdy-on .cal-toolbar, #calendarModal.tdy-on .cal-gesture-hint, #calendarModal.tdy-on .cal-day-preview { display: none !important; }
+
+/* 위 막대 */
+.tdy-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 52px 10px 2px; }
+.tdy-bar strong { font-size: 1.15rem; font-weight: 900; color: var(--tdy-navy); margin-right: auto; }
+.tdy-nav { display: flex; border: 1px solid #c9cfdc; border-radius: 999px; overflow: hidden; background: #fff; }
+.tdy-nav button { border: 0; background: transparent; padding: 7px 14px; font-weight: 800; font-size: .82rem; line-height: 1; font-family: inherit; color: var(--tdy-navy); cursor: pointer; }
+.tdy-nav button + button { border-left: 1px solid #e1e5ee; }
+.tdy-nav button:hover { background: #eef2f8; }
+.tdy-flip-pref { display: flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 700; color: #5b6478; cursor: pointer; }
+
+/* 책 */
+.tdy-stage { position: relative; padding-right: 46px; }
+.tdy-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: max(560px, calc(100vh - 250px));
+  max-height: 900px;
+  perspective: 2600px;
+  border-radius: 14px;
+  background: #ece5d6;
+  padding: 10px;
+  box-shadow: 0 18px 40px rgba(31, 41, 64, .22), inset 0 0 0 1px #d6ccb8;
+}
+.tdy-spine {
+  position: absolute; top: 10px; bottom: 10px; left: 50%; width: 34px; margin-left: -17px; z-index: 3; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(60,45,20,.10) 42%, rgba(60,45,20,.22) 50%, rgba(60,45,20,.10) 58%, rgba(0,0,0,0) 100%);
+}
+.tdy-page {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: var(--tdy-paper);
+  padding: 18px 22px 26px;
+}
+.tdy-page.L { border-radius: 8px 2px 2px 8px; box-shadow: inset -10px 0 18px -14px rgba(60,45,20,.35); }
+.tdy-page.R { border-radius: 2px 8px 8px 2px; box-shadow: inset 10px 0 18px -14px rgba(60,45,20,.35); }
+.tdy-head { display: flex; align-items: baseline; gap: 10px; min-height: 44px; border-bottom: 2px solid var(--tdy-navy); padding-bottom: 6px; margin-bottom: 10px; }
+.tdy-head strong { font-size: 1.9rem; font-weight: 900; color: var(--tdy-navy); letter-spacing: -.5px; line-height: 1; }
+.tdy-head span { font-size: .8rem; font-weight: 700; color: var(--tdy-muted); letter-spacing: 1.5px; text-transform: uppercase; }
+.tdy-page.R .tdy-head { justify-content: flex-end; }
+.tdy-foot { position: absolute; left: 22px; bottom: 7px; font-size: .68rem; color: var(--tdy-muted); letter-spacing: 1px; }
+.tdy-foot.r { left: auto; right: 22px; }
+
+/* 인덱스 탭 */
+.tdy-tabs { position: absolute; top: 34px; right: 0; display: flex; flex-direction: column; gap: 6px; z-index: 6; }
+.tdy-tab {
+  writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px;
+  width: 44px; padding: 14px 0 14px 6px; border: 1px solid rgba(0,0,0,.08); border-left: 0;
+  border-radius: 0 10px 10px 0; cursor: pointer;
+  font-weight: 800; font-size: .9rem; line-height: 1; font-family: inherit;
+  transform: translateX(-6px); transition: transform .15s, box-shadow .15s;
+  box-shadow: 2px 2px 6px rgba(0,0,0,.08);
+}
+.tdy-tab:hover { transform: translateX(-2px); }
+.tdy-tab.active { transform: translateX(0); color: #fff !important; box-shadow: 3px 3px 10px rgba(0,0,0,.2); }
+.tdy-tab.t-year  { background: #dfe6f3; color: #1b2e5a; } .tdy-tab.t-year.active  { background: #1b2e5a; }
+.tdy-tab.t-month { background: #d7efe9; color: #0f6b5c; } .tdy-tab.t-month.active { background: #0f766e; }
+.tdy-tab.t-week  { background: #fbead0; color: #9a5b0c; } .tdy-tab.t-week.active  { background: #c2700f; }
+.tdy-tab.t-day   { background: #f7dde2; color: #a0304a; } .tdy-tab.t-day.active   { background: #be3455; }
+.tdy-tab.t-memo  { background: #e6e0f5; color: #5b3fa0; } .tdy-tab.t-memo.active  { background: #6d4fc2; }
+.tdy-book.v-year  .tdy-head { border-color: #1b2e5a; }
+.tdy-book.v-month .tdy-head { border-color: #0f766e; } .tdy-book.v-month .tdy-head strong { color: #0f766e; }
+.tdy-book.v-week  .tdy-head { border-color: #c2700f; } .tdy-book.v-week  .tdy-head strong { color: #b4650c; }
+.tdy-book.v-day   .tdy-head { border-color: #be3455; } .tdy-book.v-day   .tdy-head strong { color: #be3455; }
+.tdy-book.v-memo  .tdy-head { border-color: #6d4fc2; } .tdy-book.v-memo  .tdy-head strong { color: #6d4fc2; }
+
+/* 일정 칩 */
+.tdy-chip, .tdy-ev {
+  display: block; width: 100%; text-align: left; border: 0; cursor: pointer;
+  font-weight: 700; font-size: .72rem; line-height: 1.3; font-family: inherit;
+  padding: 2px 6px; margin-top: 2px; border-radius: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: #e8edf6; color: #1b2e5a; border-left: 3px solid #1b2e5a;
+}
+.tdy-chip.type-0, .tdy-ev.type-0 { background: #fde8ec; color: #9f1d3c; border-color: #e11d48; }
+.tdy-chip.type-1, .tdy-ev.type-1 { background: #e3f1ff; color: #1d4f91; border-color: #2563eb; }
+.tdy-chip.type-2, .tdy-ev.type-2 { background: #fff2d9; color: #8a4b05; border-color: #f59e0b; }
+.tdy-chip.type-3, .tdy-ev.type-3 { background: #e2f6ec; color: #126b45; border-color: #10b981; }
+.tdy-chip.type-4, .tdy-ev.type-4 { background: #efe7fb; color: #5b2ea6; border-color: #8b5cf6; }
+
+/* 연간 */
+.tdy-goal { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 800; color: var(--tdy-navy); margin-bottom: 8px; min-height: 32px; }
+.tdy-goal input { flex: 1; min-width: 0; border: 0; border-bottom: 1px dashed var(--tdy-line); background: transparent; font-weight: 600; font-size: .85rem; font-family: inherit; padding: 4px 2px; color: var(--tdy-ink); }
+.tdy-goal-sp { min-height: 40px; }
+.tdy-ygrid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); border-top: 1px solid var(--tdy-line); border-left: 1px solid var(--tdy-line); }
+.tdy-ycell { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden; text-align: left; padding: 8px 10px; border: 0; border-right: 1px solid var(--tdy-line); border-bottom: 1px solid var(--tdy-line); background: transparent; cursor: pointer; font-family: inherit; color: inherit; }
+.tdy-ycell:hover { background: rgba(27, 46, 90, .05); }
+.tdy-ycell-h { display: flex; align-items: baseline; justify-content: space-between; }
+.tdy-ycell-h b { font-size: 1rem; font-weight: 900; color: var(--tdy-navy); }
+.tdy-ycell-h small { font-size: .62rem; color: var(--tdy-muted); letter-spacing: 1px; }
+.tdy-mini { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; font-size: .58rem; color: #6b7280; text-align: center; }
+.tdy-mini i { font-style: normal; line-height: 1.5; border-radius: 3px; }
+.tdy-mini i.on { background: #fde68a; color: #7c4a03; font-weight: 800; }
+.tdy-mini i.today { outline: 1.5px solid #be3455; color: #be3455; font-weight: 900; }
+.tdy-ycell-ev { display: flex; flex-direction: column; gap: 1px; font-size: .68rem; font-weight: 600; min-height: 0; overflow: hidden; }
+.tdy-ycell-ev span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 월간 */
+.tdy-month { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tdy-dow { display: grid; font-size: .74rem; font-weight: 800; color: #5b6478; letter-spacing: 1px; text-align: center; padding-bottom: 4px; }
+.tdy-dow.c4 { grid-template-columns: 26px repeat(4, 1fr); }
+.tdy-dow.c3m { grid-template-columns: repeat(3, 1fr) 1.15fr; }
+.tdy-dow .sat { color: #2563eb; } .tdy-dow .sun { color: #dc2626; }
+.tdy-mbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 26px 1fr; }
+.tdy-mbody.r { grid-template-columns: 3fr 1.15fr; }
+.tdy-wkcol { display: flex; flex-direction: column; }
+.tdy-wkcol span { flex: 1; writing-mode: vertical-rl; transform: rotate(180deg); font-size: .6rem; font-weight: 700; color: var(--tdy-muted); letter-spacing: 1px; text-align: center; border-top: 1px solid var(--tdy-line); }
+.tdy-mgrid { display: flex; flex-direction: column; border-left: 1px solid var(--tdy-line); border-bottom: 1px solid var(--tdy-line); }
+.tdy-mrow { flex: 1; min-height: 0; display: grid; }
+.tdy-mgrid.c4 .tdy-mrow { grid-template-columns: repeat(4, 1fr); }
+.tdy-mgrid.c3 .tdy-mrow { grid-template-columns: repeat(3, 1fr); }
+.tdy-mcell { min-width: 0; min-height: 0; overflow: hidden; padding: 4px 5px; border-top: 1px solid var(--tdy-line); border-right: 1px solid var(--tdy-line); cursor: pointer; }
+.tdy-mcell:hover { background: rgba(15, 118, 110, .06); }
+.tdy-mcell .n { display: block; font-size: .8rem; font-weight: 800; }
+.tdy-mcell.wkend .n { color: #9ca3af; }
+.tdy-mcell.out { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0,0,0,.035) 6px 7px); }
+.tdy-mcell.out .n { color: #c9c2b2; }
+.tdy-mcell.today { background: #fff4d6; }
+.tdy-mcell.today .n { display: inline-block; min-width: 22px; text-align: center; border-radius: 999px; background: #be3455; color: #fff; }
+.tdy-mcell em { font-style: normal; font-size: .66rem; font-weight: 800; color: var(--tdy-muted); }
+.tdy-mmemo { display: flex; flex-direction: column; min-height: 0; padding: 6px 0 0 10px; border-left: 1px solid var(--tdy-line); margin-left: 8px; }
+.tdy-mmemo h4, .tdy-sec h4 { margin: 0 0 6px; font-size: .76rem; font-weight: 900; color: var(--tdy-navy); letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+.tdy-mmemo textarea { flex: 1; min-height: 80px; }
+
+/* 체크리스트 · 메모 칸 */
+.tdy-check { list-style: none; margin: 0 0 8px; padding: 0; font-size: .84rem; }
+.tdy-check li { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px dotted var(--tdy-line); }
+.tdy-check li label { flex: 1; display: flex; gap: 6px; align-items: center; cursor: pointer; min-width: 0; }
+.tdy-check li.done span { text-decoration: line-through; color: var(--tdy-muted); }
+.tdy-check li button { border: 0; background: transparent; color: #b4ab98; cursor: pointer; font-size: 1rem; }
+.tdy-check li.add input { width: 100%; border: 0; background: transparent; font-weight: 600; font-size: .8rem; font-family: inherit; color: var(--tdy-ink); padding: 3px 0; }
+.tdy-pane textarea {
+  width: 100%; box-sizing: border-box; resize: none; border: 0; outline: 0; background: transparent;
+  font-weight: 500; font-size: .9rem; line-height: 28px; font-family: inherit; color: var(--tdy-ink); padding: 0 4px;
+  background-image: linear-gradient(transparent 27px, var(--tdy-line) 27px, var(--tdy-line) 28px);
+  background-size: 100% 28px; background-attachment: local;
+}
+.tdy-pane textarea:focus { background-color: rgba(255, 255, 255, .5); }
+.tdy-lined.full { flex: 1; }
+
+/* 주간 */
+.tdy-week { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.tdy-wday { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: 62px 1fr; border-top: 1px solid var(--tdy-line); padding-top: 6px; cursor: pointer; }
+.tdy-wday:hover { background: rgba(194, 112, 15, .05); }
+.tdy-wday.today { background: #fff4d6; }
+.tdy-wday-h b { display: block; font-size: 1.25rem; font-weight: 900; color: #b4650c; }
+.tdy-wday-h span { font-size: .74rem; color: var(--tdy-muted); font-weight: 700; }
+.tdy-wday-b { min-width: 0; overflow: hidden; }
+.tdy-tt-line { font-size: .72rem; color: #5b6478; margin-top: 4px; line-height: 1.6; }
+.tdy-tt-line i { font-style: normal; display: inline-block; min-width: 15px; text-align: center; border-radius: 3px; background: #eef2f8; color: var(--tdy-navy); font-weight: 800; margin-right: 2px; }
+.tdy-wend { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tdy-wday.compact { grid-template-columns: 44px 1fr; }
+.tdy-wday.compact .tdy-wday-h b { font-size: 1rem; }
+.tdy-wmemo { flex: 1.3; min-height: 0; display: flex; flex-direction: column; font-size: .76rem; font-weight: 900; color: var(--tdy-navy); letter-spacing: 1px; border-top: 1px solid var(--tdy-line); padding-top: 6px; }
+.tdy-wmemo textarea { flex: 1; margin-top: 4px; letter-spacing: 0; }
+
+/* 하루 */
+.tdy-sec { display: flex; flex-direction: column; min-height: 0; margin-bottom: 14px; }
+.tdy-lined-wrap { flex: 1; margin-bottom: 0; }
+.tdy-lined-wrap textarea { flex: 1; }
+.tdy-mini-btn { margin-left: auto; border: 1px solid #e3b4c0; background: #fff; color: #be3455; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: .7rem; line-height: 1.2; font-family: inherit; cursor: pointer; letter-spacing: 0; }
+.tdy-evlist { display: flex; flex-direction: column; gap: 4px; }
+.tdy-ev { display: flex; justify-content: space-between; gap: 8px; font-size: .86rem; padding: 6px 10px; }
+.tdy-ev small { font-weight: 600; opacity: .8; }
+.tdy-tt { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.tdy-tt th { width: 52px; text-align: left; color: #be3455; font-weight: 800; padding: 5px 0; border-bottom: 1px dotted var(--tdy-line); }
+.tdy-tt td { padding: 5px 4px; border-bottom: 1px dotted var(--tdy-line); font-weight: 600; }
+
+/* 넘김 효과 */
+.tdy-hold, .tdy-leaf { position: absolute; top: 10px; bottom: 10px; width: calc(50% - 10px); z-index: 4; }
+.tdy-hold.L, .tdy-leaf.back { left: 10px; }
+.tdy-hold.R, .tdy-leaf.fwd { left: 50%; }
+.tdy-hold > .tdy-page, .tdy-leaf-face > .tdy-page { height: 100%; box-sizing: border-box; pointer-events: none; }
+.tdy-leaf { z-index: 5; transform-style: preserve-3d; transition: transform .62s cubic-bezier(.45, .05, .3, 1); pointer-events: none; }
+.tdy-leaf.fwd { transform-origin: left center; }
+.tdy-leaf.back { transform-origin: right center; }
+.tdy-leaf.fwd.turn { transform: rotateY(-180deg); }
+.tdy-leaf.back.turn { transform: rotateY(180deg); }
+.tdy-leaf-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 24px rgba(40, 30, 10, .25); }
+.tdy-leaf-face.back { transform: rotateY(180deg); }
+.tdy-leaf-face::after { content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity .62s; }
+.tdy-leaf.fwd .front::after { background: linear-gradient(90deg, rgba(0,0,0,.18), transparent 40%); opacity: 0; }
+.tdy-leaf.fwd.turn .front::after { opacity: 1; }
+
+/* 좁은 화면: 한 쪽씩 */
+.tdy-book.single { grid-template-columns: 1fr; }
+.tdy-book.single .tdy-spine { display: none; }
+.tdy-book.single .tdy-page.R { display: none; }
+.tdy-book.single.show-R .tdy-page.L { display: none; }
+.tdy-book.single.show-R .tdy-page.R { display: flex; }
+.tdy-book.single .tdy-page { border-radius: 8px; }
+.tdy-book { transition: transform .18s ease, opacity .18s ease; }
+.tdy-book.slide-out-l { transform: translateX(-40px); opacity: 0; }
+.tdy-book.slide-out-r { transform: translateX(40px); opacity: 0; }
+.tdy-book.slide-in-r { transform: translateX(40px); opacity: 0; transition: none; }
+.tdy-book.slide-in-l { transform: translateX(-40px); opacity: 0; transition: none; }
+@media (max-width: 760px) {
+  .tdy-bar { margin-right: 0; }
+  .tdy-stage { padding-right: 0; padding-top: 44px; }
+  .tdy-tabs { top: 0; left: 0; right: 0; flex-direction: row; gap: 4px; }
+  .tdy-tab { writing-mode: horizontal-tb; text-orientation: mixed; width: auto; flex: 1; padding: 9px 0; border-radius: 10px 10px 0 0; border: 1px solid rgba(0,0,0,.08); border-bottom: 0; transform: translateY(4px); letter-spacing: 0; }
+  .tdy-tab:hover { transform: translateY(2px); }
+  .tdy-tab.active { transform: translateY(0); }
+  .tdy-book { height: max(520px, calc(100vh - 300px)); padding: 6px; }
+  .tdy-page { padding: 14px 14px 24px; }
+  .tdy-head strong { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tdy-leaf, .tdy-book { transition: none !important; } }

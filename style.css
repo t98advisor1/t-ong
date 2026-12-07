@@ -8532,7 +8532,13 @@ summary.lt-fold-sum::-webkit-details-marker { display: none; }
   font-weight: 800 !important;
 }
 #guideModal .guide-stage {
-  width: min(1240px, 100%) !important;
+  /* 그림과 빨간 표시 상자가 같은 크기가 되도록, 화면 높이에 맞춘 폭으로 줄입니다(그림 비율 1366:840). */
+  width: min(1240px, 100%, calc((100vh - 195px) * 1.626)) !important;
+}
+#guideModal .guide-stage-img {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
 }
 #guideModal .guide-call-head strong {
   font-size: 1.05rem !important;

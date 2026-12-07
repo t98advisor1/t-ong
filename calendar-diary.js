@@ -1,0 +1,416 @@
+// ===================================================================
+// 일정관리 · 📖 다이어리 보기 (샘플)
+// 펼친 책 모양(왼쪽·오른쪽 쪽) + 오른쪽 인덱스 탭(연간·월간·주간·하루·메모)
+// + 쪽 넘김 효과. 일정은 ScheduleCalendar 데이터를 그대로 씁니다.
+// ===================================================================
+(function () {
+  'use strict';
+  var STORE_KEY = 'tongDiary_v1';
+  var PREF_KEY = 'tongDiaryPrefs_v1';
+  var TT_KEY = 'tongTeacherTimetable_v1';
+  var TABS = [
+    { id: 'year', label: '연간' },
+    { id: 'month', label: '월간' },
+    { id: 'week', label: '주간' },
+    { id: 'day', label: '하루' },
+    { id: 'memo', label: '메모' }
+  ];
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  var MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  var state = { view: 'month', date: todayKey(), memoPage: 1, side: 'L' };
+  var active = false;
+  var busy = false;
+  var store = readJson(STORE_KEY, {});
+  var prefs = readJson(PREF_KEY, { flip: true });
+  var pane, book, pageL, pageR, titleEl;
+
+  function el(id) { return document.getElementById(id); }
+  function readJson(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function saveStore() { writeJson(STORE_KEY, store); }
+  function bucket(name) { if (!store[name] || typeof store[name] !== 'object') store[name] = {}; return store[name]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayKey() { return keyOf(new Date()); }
+  function dateOf(k) { var p = String(k).split('-').map(Number); return new Date(p[0], (p[1] || 1) - 1, p[2] || 1); }
+  function addDays(k, n) { var d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d); }
+  function mondayOf(k) { var d = dateOf(k); var w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return keyOf(d); }
+  function isoWeek(k) {
+    var d = dateOf(k); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+    var y1 = new Date(d.getFullYear(), 0, 4);
+    return 1 + Math.round(((d - y1) / 86400000 - 3 + (y1.getDay() + 6) % 7) / 7);
+  }
+  function monthKey(k) { return String(k).slice(0, 7); }
+
+  // ---------- 데이터 ----------
+  function events() {
+    try { return (window.ScheduleCalendar && ScheduleCalendar.getData) ? ScheduleCalendar.getData() : []; } catch (e) { return []; }
+  }
+  function eventsOn(k, list) {
+    return (list || events()).filter(function (e) { var end = e.end || e.start; return e.start <= k && k <= end; })
+      .sort(function (a, b) { return String(a.start).localeCompare(String(b.start)) || String(a.title).localeCompare(String(b.title)); });
+  }
+  function eventClass(e) {
+    try { return window.ScheduleCalendar && ScheduleCalendar.propertyClass ? ScheduleCalendar.propertyClass(e) : 'type-none'; } catch (x) { return 'type-none'; }
+  }
+  function timetableFor(k) {
+    var tt = readJson(TT_KEY, null);
+    var dn = DOW[dateOf(k).getDay()];
+    var row = tt && tt[dn];
+    var out = [];
+    for (var p = 1; p <= 7; p++) {
+      var c = row && row[p];
+      out.push({ p: p, subject: c && c.subject || '', cls: c && c.className || '', room: c && c.room || '' });
+    }
+    return out;
+  }
+
+  // ---------- 쪽 그리기 ----------
+  function chip(e) {
+    return '<button type="button" class="tdy-chip ' + eventClass(e) + '" data-ev="' + esc(e.id) + '" title="' + esc(e.title) + '">' + esc(e.title) + '</button>';
+  }
+  function head(big, small) {
+    return '<div class="tdy-head"><strong>' + big + '</strong>' + (small ? '<span>' + small + '</span>' : '') + '</div>';
+  }
+  function foot(text, align) { return '<div class="tdy-foot' + (align ? ' r' : '') + '">' + esc(text) + '</div>'; }
+
+  function miniMonth(y, m, list) {
+    var first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+    var lead = (first.getDay() + 6) % 7, today = todayKey(), cells = '';
+    for (var i = 0; i < lead; i++) cells += '<i></i>';
+    for (var d = 1; d <= days; d++) {
+      var k = y + '-' + pad(m + 1) + '-' + pad(d);
+      var has = eventsOn(k, list).length;
+      cells += '<i class="' + (has ? 'on' : '') + (k === today ? ' today' : '') + '">' + d + '</i>';
+    }
+    return '<div class="tdy-mini">' + cells + '</div>';
+  }
+  function yearPage(y, from, list) {
+    var html = '';
+    for (var m = from; m < from + 6; m++) {
+      var mk = y + '-' + pad(m + 1);
+      var evs = list.filter(function (e) { return monthKey(e.start) === mk; }).slice(0, 2);
+      html += '<button type="button" class="tdy-ycell" data-goto-month="' + mk + '">' +
+        '<div class="tdy-ycell-h"><b>' + (m + 1) + '월</b><small>' + MONTH_EN[m] + '</small></div>' +
+        miniMonth(y, m, list) +
+        '<div class="tdy-ycell-ev">' + (evs.length ? evs.map(function (e) { return '<span>' + esc(e.start.slice(8)) + ' ' + esc(e.title) + '</span>'; }).join('') : '<span class="muted">일정 없음</span>') + '</div>' +
+        '</button>';
+    }
+    return '<div class="tdy-ygrid">' + html + '</div>';
+  }
+  function renderYear() {
+    var y = dateOf(state.date).getFullYear(), list = events();
+    var goal = bucket('yearGoal')[y] || '';
+    return {
+      title: y + '년',
+      L: head(String(y), 'YEAR') +
+        '<label class="tdy-goal">올해 목표 <input data-store="yearGoal" data-key="' + y + '" value="' + esc(goal) + '" placeholder="예: 우리 반 모두 1년 무사히!"></label>' +
+        yearPage(y, 0, list) + foot(y + ' · 1월–6월'),
+      R: head('', '') + '<div class="tdy-goal-sp"></div>' + yearPage(y, 6, list) + foot('7월–12월 · 달을 누르면 월간으로', true)
+    };
+  }
+
+  function monthCells(weeks, cols, today, list, curM) {
+    var html = '';
+    weeks.forEach(function (mon) {
+      html += '<div class="tdy-mrow">';
+      cols.forEach(function (ci) {
+        var k = addDays(mon, ci), d = dateOf(k), out = d.getMonth() !== curM;
+        var evs = eventsOn(k, list);
+        html += '<div class="tdy-mcell' + (out ? ' out' : '') + (k === today ? ' today' : '') + (ci >= 5 ? ' wkend' : '') + '" data-goto-day="' + k + '">' +
+          '<span class="n">' + d.getDate() + '</span>' +
+          (out ? '' : evs.slice(0, 3).map(chip).join('') + (evs.length > 3 ? '<em>+' + (evs.length - 3) + '</em>' : '')) +
+          '</div>';
+      });
+      html += '</div>';
+    });
+    return html;
+  }
+  function renderMonth() {
+    var d = dateOf(state.date), y = d.getFullYear(), m = d.getMonth();
+    var first = keyOf(new Date(y, m, 1)), last = keyOf(new Date(y, m + 1, 0));
+    var weeks = [], w = mondayOf(first);
+    while (w <= last) { weeks.push(w); w = addDays(w, 7); }
+    var list = events(), today = todayKey(), mk = y + '-' + pad(m + 1);
+    var wk = '<div class="tdy-wkcol">' + weeks.map(function (x) { return '<span>W' + isoWeek(x) + '</span>'; }).join('') + '</div>';
+    var goals = bucket('goals')[mk] || [];
+    var goalHtml = '<div class="tdy-mmemo"><h4>이달 목표 · 메모</h4>' + checklist('goals', mk, goals, '목표 추가') +
+      '<textarea data-store="monthMemo" data-key="' + mk + '" placeholder="이달 메모">' + esc(bucket('monthMemo')[mk] || '') + '</textarea></div>';
+    return {
+      title: y + '년 ' + (m + 1) + '월',
+      L: head((m + 1) + '월', MONTH_EN[m] + ' ' + y) +
+        '<div class="tdy-month"><div class="tdy-dow c4"><i></i><span>월</span><span>화</span><span>수</span><span>목</span></div>' +
+        '<div class="tdy-mbody">' + wk + '<div class="tdy-mgrid c4">' + monthCells(weeks, [0, 1, 2, 3], today, list, m) + '</div></div></div>' +
+        foot(pad(m + 1) + ' / ' + y),
+      R: head('', '') +
+        '<div class="tdy-month"><div class="tdy-dow c3m"><span>금</span><span class="sat">토</span><span class="sun">일</span><span>MEMO</span></div>' +
+        '<div class="tdy-mbody r"><div class="tdy-mgrid c3">' + monthCells(weeks, [4, 5, 6], today, list, m) + '</div>' + goalHtml + '</div></div>' +
+        foot('날짜를 누르면 하루 쪽으로 · 두 번 누르면 일정 추가', true)
+    };
+  }
+
+  function dayBox(k, list, today, compact) {
+    var d = dateOf(k), evs = eventsOn(k, list);
+    var tt = timetableFor(k).filter(function (c) { return c.subject || c.cls; });
+    return '<div class="tdy-wday' + (k === today ? ' today' : '') + (compact ? ' compact' : '') + '" data-goto-day="' + k + '">' +
+      '<div class="tdy-wday-h"><b>' + DOW[d.getDay()] + '</b><span>' + (d.getMonth() + 1) + '.' + d.getDate() + '</span></div>' +
+      '<div class="tdy-wday-b">' + evs.map(chip).join('') +
+      (tt.length ? '<div class="tdy-tt-line">' + tt.map(function (c) { return '<i>' + c.p + '</i>' + esc(c.cls || c.subject); }).join(' ') + '</div>' : '') +
+      (!evs.length && !tt.length ? '<span class="muted">—</span>' : '') + '</div></div>';
+  }
+  function renderWeek() {
+    var mon = mondayOf(state.date), list = events(), today = todayKey();
+    var d = dateOf(mon), sun = dateOf(addDays(mon, 6));
+    var wkKey = d.getFullYear() + '-W' + pad(isoWeek(mon));
+    var range = (d.getMonth() + 1) + '.' + d.getDate() + ' – ' + (sun.getMonth() + 1) + '.' + sun.getDate();
+    return {
+      title: (d.getMonth() + 1) + '월 W' + isoWeek(mon) + ' (' + range + ')',
+      L: head('W' + isoWeek(mon), range) +
+        '<div class="tdy-week">' + [0, 1, 2].map(function (i) { return dayBox(addDays(mon, i), list, today); }).join('') + '</div>' + foot(wkKey),
+      R: head('', '') +
+        '<div class="tdy-week">' + [3, 4].map(function (i) { return dayBox(addDays(mon, i), list, today); }).join('') +
+        '<div class="tdy-wend">' + dayBox(addDays(mon, 5), list, today, true) + dayBox(addDays(mon, 6), list, today, true) + '</div>' +
+        '<label class="tdy-wmemo">이번 주 메모<textarea data-store="weekMemo" data-key="' + wkKey + '" placeholder="이번 주 꼭 챙길 것">' + esc(bucket('weekMemo')[wkKey] || '') + '</textarea></label>' +
+        '</div>' + foot('요일을 누르면 하루 쪽으로', true)
+    };
+  }
+
+  function checklist(store_, key, items, placeholder) {
+    return '<ul class="tdy-check" data-list="' + store_ + '" data-key="' + key + '">' + items.map(function (it, i) {
+      return '<li class="' + (it.done ? 'done' : '') + '"><label><input type="checkbox" data-check="' + i + '"' + (it.done ? ' checked' : '') + '><span>' + esc(it.t) + '</span></label><button type="button" data-del="' + i + '" aria-label="지우기">×</button></li>';
+    }).join('') + '<li class="add"><input type="text" data-add placeholder="＋ ' + placeholder + ' (Enter)"></li></ul>';
+  }
+  function renderDay() {
+    var k = state.date, d = dateOf(k), list = events(), evs = eventsOn(k, list);
+    var tt = timetableFor(k), hasTT = tt.some(function (c) { return c.subject || c.cls; });
+    var weekend = d.getDay() === 0 || d.getDay() === 6;
+    var ttHtml = '<div class="tdy-sec"><h4>시간표</h4>' + (weekend ? '<p class="muted">주말입니다.</p>' : hasTT ?
+      '<table class="tdy-tt">' + tt.map(function (c) { return '<tr><th>' + c.p + '교시</th><td>' + esc(c.cls) + '</td><td>' + esc(c.subject) + '</td><td class="muted">' + esc(c.room) + '</td></tr>'; }).join('') + '</table>' :
+      '<p class="muted">내 시간표를 등록하면 여기에 교시별 수업이 나옵니다.</p>') + '</div>';
+    var evHtml = '<div class="tdy-sec"><h4>일정 <button type="button" class="tdy-mini-btn" data-add-event="' + k + '">＋ 일정 추가</button></h4>' +
+      (evs.length ? '<div class="tdy-evlist">' + evs.map(function (e) {
+        var span = e.end && e.end !== e.start ? '<small>' + e.start.slice(5).replace('-', '.') + '–' + e.end.slice(5).replace('-', '.') + '</small>' : '';
+        return '<button type="button" class="tdy-ev ' + eventClass(e) + '" data-ev="' + esc(e.id) + '"><span>' + esc(e.title) + '</span>' + span + '</button>';
+      }).join('') + '</div>' : '<p class="muted">이날 일정이 없습니다.</p>') + '</div>';
+    return {
+      title: (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')',
+      L: head((d.getMonth() + 1) + '.' + d.getDate(), DOW[d.getDay()] + ' · ' + d.getFullYear()) + evHtml + ttHtml + foot(k),
+      R: head('', '') +
+        '<div class="tdy-sec"><h4>할 일</h4>' + checklist('todos', k, bucket('todos')[k] || [], '할 일') + '</div>' +
+        '<label class="tdy-sec tdy-lined-wrap"><h4>수업 · 하루 메모</h4><textarea class="tdy-lined" data-store="notes" data-key="' + k + '" placeholder="오늘 수업에서 남길 것, 학생 관찰, 내일 준비…">' + esc(bucket('notes')[k] || '') + '</textarea></label>' +
+        foot('하루 쪽', true)
+    };
+  }
+  function renderMemo() {
+    var n = state.memoPage, a = n * 2 - 1, b = n * 2, memo = bucket('memo');
+    return {
+      title: '메모 ' + a + '–' + b + '쪽',
+      L: head('메모', a + '쪽') + '<textarea class="tdy-lined full" data-store="memo" data-key="' + a + '" placeholder="자유 메모">' + esc(memo[a] || '') + '</textarea>' + foot(a + '쪽'),
+      R: head('', b + '쪽') + '<textarea class="tdy-lined full" data-store="memo" data-key="' + b + '">' + esc(memo[b] || '') + '</textarea>' + foot(b + '쪽', true)
+    };
+  }
+  function build() {
+    return state.view === 'year' ? renderYear() : state.view === 'week' ? renderWeek() :
+      state.view === 'day' ? renderDay() : state.view === 'memo' ? renderMemo() : renderMonth();
+  }
+
+  // ---------- 화면 틀 ----------
+  function skeleton() {
+    pane.innerHTML =
+      '<div class="tdy-bar">' +
+        '<strong id="tdyTitle"></strong>' +
+        '<div class="tdy-nav"><button type="button" data-nav="-1">◀ 이전</button><button type="button" data-nav="0">오늘</button><button type="button" data-nav="1">다음 ▶</button></div>' +
+        '<label class="tdy-flip-pref"><input type="checkbox" id="tdyFlipPref"' + (prefs.flip ? ' checked' : '') + '> 넘김 효과</label>' +
+      '</div>' +
+      '<div class="tdy-stage">' +
+        '<div class="tdy-book" id="tdyBook"><section class="tdy-page L" id="tdyPageL"></section><div class="tdy-spine"></div><section class="tdy-page R" id="tdyPageR"></section></div>' +
+        '<nav class="tdy-tabs" aria-label="다이어리 목차">' + TABS.map(function (t) {
+          return '<button type="button" class="tdy-tab t-' + t.id + '" data-tab="' + t.id + '">' + t.label + '</button>';
+        }).join('') + '</nav>' +
+      '</div>';
+    book = el('tdyBook'); pageL = el('tdyPageL'); pageR = el('tdyPageR'); titleEl = el('tdyTitle');
+    el('tdyFlipPref').addEventListener('change', function () { prefs.flip = this.checked; writeJson(PREF_KEY, prefs); });
+    pane.addEventListener('click', onClick);
+    pane.addEventListener('dblclick', onDbl);
+    pane.addEventListener('change', onChange);
+    pane.addEventListener('input', onInput);
+    pane.addEventListener('keydown', onKeyInPane);
+    pane.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
+    var sx = null;
+    book.addEventListener('pointerdown', function (e) { if (e.target.closest('input,textarea,button')) { sx = null; return; } sx = { x: e.clientX, y: e.clientY }; });
+    book.addEventListener('pointerup', function (e) {
+      if (!sx) return; var dx = e.clientX - sx.x, dy = e.clientY - sx.y; sx = null;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { suppressClick = Date.now() + 300; nav(dx < 0 ? 1 : -1); }
+    });
+  }
+  var suppressClick = 0;
+  function narrow() { return pane.clientWidth < 760; }
+  function paint() {
+    var r = build();
+    titleEl.textContent = r.title;
+    pageL.innerHTML = r.L; pageR.innerHTML = r.R;
+    book.classList.toggle('single', narrow());
+    book.classList.toggle('show-R', narrow() && state.side === 'R');
+    pane.querySelectorAll('.tdy-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === state.view); });
+    book.className = book.className.replace(/\bv-\w+/g, '').trim() + ' v-' + state.view;
+  }
+
+  // ---------- 쪽 넘김 ----------
+  function go(change, dir) {
+    if (busy) return;
+    var animate = prefs.flip && dir && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (!animate) { change(); paint(); return; }
+    if (narrow()) { return slide(change, dir); }
+    var rect = book.getBoundingClientRect();
+    var oldL = pageL.cloneNode(true), oldR = pageR.cloneNode(true);
+    change(); paint();
+    var newL = pageL.cloneNode(true), newR = pageR.cloneNode(true);
+    busy = true;
+    var hold = document.createElement('div'); hold.className = 'tdy-hold ' + (dir > 0 ? 'L' : 'R');
+    hold.appendChild(dir > 0 ? oldL : oldR);
+    var leaf = document.createElement('div'); leaf.className = 'tdy-leaf ' + (dir > 0 ? 'fwd' : 'back');
+    var front = document.createElement('div'); front.className = 'tdy-leaf-face front';
+    var back = document.createElement('div'); back.className = 'tdy-leaf-face back';
+    front.appendChild(dir > 0 ? oldR : oldL); back.appendChild(dir > 0 ? newL : newR);
+    leaf.appendChild(front); leaf.appendChild(back);
+    book.appendChild(hold); book.appendChild(leaf);
+    void leaf.offsetWidth;
+    leaf.classList.add('turn');
+    var done = false;
+    function end() { if (done) return; done = true; hold.remove(); leaf.remove(); busy = false; }
+    leaf.addEventListener('transitionend', end);
+    setTimeout(end, 900);
+  }
+  function slide(change, dir) {
+    busy = true;
+    book.classList.add(dir > 0 ? 'slide-out-l' : 'slide-out-r');
+    setTimeout(function () {
+      change(); paint();
+      book.classList.remove('slide-out-l', 'slide-out-r');
+      book.classList.add(dir > 0 ? 'slide-in-r' : 'slide-in-l');
+      void book.offsetWidth;
+      book.classList.remove('slide-in-r', 'slide-in-l');
+      setTimeout(function () { busy = false; }, 220);
+    }, 180);
+  }
+  var ORDER = { year: 0, month: 1, week: 2, day: 3, memo: 4 };
+  function step(k, n) {
+    if (state.view === 'year') { var y = dateOf(k); return keyOf(new Date(y.getFullYear() + n, 0, 1)); }
+    if (state.view === 'month') { var d = dateOf(k); return keyOf(new Date(d.getFullYear(), d.getMonth() + n, 1)); }
+    if (state.view === 'week') return addDays(mondayOf(k), 7 * n);
+    return addDays(k, n);
+  }
+  function nav(n) {
+    if (n === 0) { var t = todayKey(); return go(function () { state.date = t; state.side = 'L'; }, state.date < t ? 1 : -1); }
+    if (narrow()) {
+      if (n > 0 && state.side === 'L') return go(function () { state.side = 'R'; }, 1);
+      if (n < 0 && state.side === 'R') return go(function () { state.side = 'L'; }, -1);
+    }
+    go(function () {
+      if (state.view === 'memo') state.memoPage = Math.max(1, state.memoPage + n); else state.date = step(state.date, n);
+      state.side = n > 0 ? 'L' : 'R';
+    }, n);
+  }
+  function openView(view, dateKey) {
+    var dir = ORDER[view] === ORDER[state.view] ? (dateKey && dateKey < state.date ? -1 : 1) : (ORDER[view] > ORDER[state.view] ? 1 : -1);
+    go(function () { state.view = view; if (dateKey) state.date = dateKey; state.side = 'L'; }, dir);
+  }
+
+  // ---------- 이벤트 ----------
+  function onClick(e) {
+    if (Date.now() < suppressClick) return;
+    var t = e.target;
+    var b;
+    if ((b = t.closest('[data-nav]'))) return nav(Number(b.dataset.nav));
+    if ((b = t.closest('[data-tab]'))) return openView(b.dataset.tab);
+    if ((b = t.closest('[data-ev]'))) { e.stopPropagation(); if (window.ScheduleCalendar && ScheduleCalendar.editEvent) ScheduleCalendar.editEvent(b.dataset.ev); return; }
+    if ((b = t.closest('[data-add-event]'))) { if (window.ScheduleCalendar && ScheduleCalendar.addOn) ScheduleCalendar.addOn(b.dataset.addEvent); return; }
+    if ((b = t.closest('[data-del]'))) {
+      var ul = b.closest('[data-list]'), arr = bucket(ul.dataset.list)[ul.dataset.key] || [];
+      arr.splice(Number(b.dataset.del), 1); bucket(ul.dataset.list)[ul.dataset.key] = arr; saveStore(); paint(); return;
+    }
+    if (t.closest('input,textarea,label')) return;
+    if ((b = t.closest('[data-goto-month]'))) return openView('month', b.dataset.gotoMonth + '-01');
+    if ((b = t.closest('[data-goto-day]'))) {
+      var k = b.dataset.gotoDay;
+      clearTimeout(dayTimer);
+      dayTimer = setTimeout(function () { openView('day', k); }, 230);
+    }
+  }
+  var dayTimer = null;
+  function onDbl(e) {
+    var b = e.target.closest('.tdy-mcell[data-goto-day]');
+    if (!b || e.target.closest('[data-ev]')) return;
+    clearTimeout(dayTimer);
+    if (window.ScheduleCalendar && ScheduleCalendar.addOn) ScheduleCalendar.addOn(b.dataset.gotoDay);
+  }
+  function onChange(e) {
+    var t = e.target;
+    if (t.matches('[data-check]')) {
+      var ul = t.closest('[data-list]'), arr = bucket(ul.dataset.list)[ul.dataset.key] || [];
+      var it = arr[Number(t.dataset.check)]; if (it) it.done = t.checked;
+      saveStore(); t.closest('li').classList.toggle('done', t.checked);
+    }
+  }
+  function onInput(e) {
+    var t = e.target;
+    if (t.matches('[data-store]')) { bucket(t.dataset.store)[t.dataset.key] = t.value; saveStore(); }
+  }
+  function onKeyInPane(e) {
+    var t = e.target;
+    if (t.matches('[data-add]') && e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      var v = t.value.trim(); if (!v) return;
+      var ul = t.closest('[data-list]'), b = bucket(ul.dataset.list);
+      (b[ul.dataset.key] = b[ul.dataset.key] || []).push({ t: v, done: false });
+      saveStore(); paint();
+      var again = pane.querySelector('[data-list="' + ul.dataset.list + '"] [data-add]'); if (again) again.focus();
+    }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!active || pane.hidden) return;
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    var overlay = el('calEditorOverlay'); if (overlay && !overlay.hidden) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nav(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); nav(-1); }
+  });
+
+  // ---------- 일정관리 창과 연결 ----------
+  var OTHER = ['calLayout', 'calWeekPane', 'calTodayPane'];
+  function hideOthers() {
+    var modal = el('calendarModal'); if (modal) modal.classList.add('tdy-on');
+    OTHER.forEach(function (id) { var n = el(id); if (n) n.hidden = true; });
+    var tb = document.querySelector('#calendarModal .cal-toolbar'); if (tb) tb.hidden = true;
+    var hint = document.querySelector('#calendarModal .cal-gesture-hint'); if (hint) hint.hidden = true;
+  }
+  function show() {
+    active = true; pane.hidden = false; hideOthers();
+    document.querySelectorAll('#calendarModal [data-cal-view]').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    var tab = el('calDiaryTab'); tab.classList.add('active'); tab.setAttribute('aria-selected', 'true');
+    paint();
+  }
+  function hide() {
+    active = false; pane.hidden = true;
+    var modal = el('calendarModal'); if (modal) modal.classList.remove('tdy-on');
+    var tab = el('calDiaryTab'); tab.classList.remove('active'); tab.setAttribute('aria-selected', 'false');
+    var tb = document.querySelector('#calendarModal .cal-toolbar'); if (tb) tb.hidden = false;
+    var hint = document.querySelector('#calendarModal .cal-gesture-hint'); if (hint) hint.hidden = false;
+  }
+  function init() {
+    pane = el('calDiaryPane'); var tab = el('calDiaryTab');
+    if (!pane || !tab) return;
+    skeleton();
+    tab.addEventListener('click', show);
+    document.querySelectorAll('#calendarModal [data-cal-view]').forEach(function (b) {
+      b.addEventListener('click', function () { if (active) { hide(); if (window.ScheduleCalendar) ScheduleCalendar.render(); } }, true);
+    });
+    window.addEventListener('resize', function () { if (active) paint(); });
+  }
+  window.TongDiary = {
+    refresh: function () { if (!active || !pane) return; hideOthers(); if (!busy && !(document.activeElement && pane.contains(document.activeElement) && document.activeElement.matches('textarea,input'))) paint(); },
+    show: function (view, dateKey) { if (view) state.view = view; if (dateKey) state.date = dateKey; show(); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
