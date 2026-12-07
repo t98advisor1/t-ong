@@ -45,7 +45,7 @@
   perspective: 2600px;
   border-radius: 14px;
   background: #ece5d6;
-  padding: 10px;
+  padding: 8px;
   box-shadow: 0 18px 40px rgba(31, 41, 64, .22), inset 0 0 0 1px #d6ccb8;
 }
 .tdy-spine {
@@ -443,3 +443,23 @@ html .cal-editor-overlay .cal-form input, html .cal-editor-overlay .cal-form sel
   .tdy-tab:hover { transform: translateX(2px); }
   .tdy-tab.active { transform: translateX(0); box-shadow: -3px 3px 10px rgba(0,0,0,.2); }
 }
+
+/* 메모 탭 밑 펜 · 지우개 · 도구 */
+.tdy-quick { display: flex; flex-direction: column; gap: 5px; margin-top: 14px; padding-top: 10px; border-top: 1px dashed #d6cdb8; }
+.tdy-quick button {
+  width: 46px; border: 1px solid #d9dfeb; background: #fff; color: #33405c; border-radius: 10px;
+  padding: 6px 0 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+  font-family: inherit; box-shadow: 0 2px 6px rgba(31, 41, 64, .08);
+}
+.tdy-quick button b { font-size: 1.1rem; line-height: 1.1; min-height: 1.2rem; display: flex; align-items: center; }
+.tdy-quick button small { font-size: .6rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.tdy-quick button.on { background: #1b2e5a; border-color: #1b2e5a; color: #fff; }
+.tdy-qdot { display: block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #c9cfdc; background: #1b2e5a; }
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  .tdy-quick { flex-direction: row; margin: 0 0 0 4px; padding: 0 0 0 6px; border-top: 0; border-left: 1px dashed #d6cdb8; align-items: flex-end; }
+  .tdy-quick button { width: auto; padding: 4px 8px; flex-direction: row; gap: 4px; }
+}
+/* 다이어리를 조금 더 크게: 위 막대와 여백을 줄입니다 */
+.tdy-bar { margin-bottom: 4px; gap: 6px 8px; }
+.tdy-nav button { padding: 6px 12px; }
+#calendarModal .cal-railed .calendar-body:has(.tdy-pane:not([hidden])) { padding: 4px 8px 4px 6px !important; }

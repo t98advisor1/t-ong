@@ -226,7 +226,7 @@
   }
 
   // ---------- 화면 틀 ----------
-  var PAGE_W = 600, PAGE_H = 780, PAD = 10;
+  var PAGE_W = 600, PAGE_H = 780, PAD = 8;
   var view, sizer, curScale = 1, curSingle = false;
   var zoom = 1;
   var ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
@@ -252,7 +252,7 @@
           '<div class="tdy-pen-group sws">' + PEN_COLORS.map(function (c) { return '<button type="button" class="sw" data-pen-color="' + c[0] + '" title="' + c[1] + ' (' + COLOR_KEYS[c[0]] + ')" style="--c:' + c[0] + '"></button>'; }).join('') + '</div>' +
           '<div class="tdy-pen-group">' + PEN_SIZES.map(function (z) { return '<button type="button" class="sz" data-pen-size="' + z[0] + '" title="' + z[1] + '"><i style="width:' + (z[0] * 2 + 2) + 'px;height:' + (z[0] * 2 + 2) + 'px"></i></button>'; }).join('') + '</div>' +
           '<div class="tdy-pen-group"><button type="button" data-pen-act="undo" data-k="Z" title="되돌리기 (Z · Ctrl+Z)"><b>↶</b><small>되돌리기</small></button><button type="button" data-pen-act="redo" data-k="X" title="다시 실행 (X)"><b>↷</b><small>다시</small></button><button type="button" data-pen-act="clear" data-k="⇧E" title="지금 보이는 쪽의 손글씨를 지웁니다 (Shift+E)"><b>🗑</b><small>쪽 지우기</small></button></div>' +
-          '<div class="tdy-pen-group"><button type="button" data-pen-act="penonly" id="tdyPenOnlyBtn" title="켜면 손가락·손바닥으로는 글씨가 생기지 않고 넘기기·이동만 합니다"><b>✋</b><small>손가락은<br>넘기기만</small></button></div>' +
+          '<div class="tdy-pen-group"><button type="button" data-pen-act="auto" id="tdyAutoBtn" data-k="A" title="꾹 눌러 반듯해진 밑줄·원 왼쪽 위에 번호 스탬프를 자동으로 찍습니다 (A)"><b><u>①</u></b><small>밑줄 자동<br>번호</small></button><button type="button" data-pen-act="penonly" id="tdyPenOnlyBtn" title="켜면 손가락·손바닥으로는 글씨가 생기지 않고 넘기기·이동만 합니다"><b>✋</b><small>손가락은<br>넘기기만</small></button></div>' +
         '</div>' +
         '<div class="tdy-stamps" id="tdyStamps" hidden><p>스탬프를 고른 뒤 쪽을 누르세요</p><div>' + STAMPS.map(function (x) {
           return '<button type="button" data-stamp="' + x + '" class="' + (x.length > 2 ? 'seal' : '') + '">' + x + '</button>';
@@ -263,7 +263,14 @@
         '</div></div>' +
         '<nav class="tdy-tabs" aria-label="다이어리 목차">' + TABS.map(function (t) {
           return '<button type="button" class="tdy-tab t-' + t.id + '" data-tab="' + t.id + '">' + t.label + '</button>';
-        }).join('') + '</nav>' +
+        }).join('') +
+          // 메모 탭 밑: 펜 · 지우개는 늘 꺼내 두고, 나머지 도구는 🎨 도구로 펼칩니다.
+          '<div class="tdy-quick">' +
+            '<button type="button" data-q="pen" title="펜 (P) · 한 번 더 누르면 펜 끄기"><b>✒️</b><small>펜</small></button>' +
+            '<button type="button" data-q="erase" title="지우개 (E)"><b>🧽</b><small>지우개</small></button>' +
+            '<button type="button" data-q="more" title="색 · 굵기 · 형광펜 · 스탬프 · 도형 등 도구 펼치기"><b><i class="tdy-qdot"></i></b><small>도구</small></button>' +
+          '</div>' +
+        '</nav>' +
       '</div>';
     book = el('tdyBook'); pageL = el('tdyPageL'); pageR = el('tdyPageR'); titleEl = el('tdyTitle');
     view = el('tdyView'); sizer = el('tdySizer');
@@ -271,6 +278,14 @@
     el('tdyStartPref').addEventListener('change', function () { prefs.startDiary = this.checked; writeJson(PREF_KEY, prefs); flash(this.checked ? 'TONG을 켜면 다이어리가 먼저 나옵니다.' : 'TONG을 켜면 홈 화면이 먼저 나옵니다.'); });
     el('tdyPenBtn').addEventListener('click', function () { setPenOn(!pen.on); });
     el('tdyPenBar').addEventListener('click', onPenBar);
+    pane.querySelector('.tdy-quick').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-q]'); if (!b) return;
+      e.stopPropagation();
+      var q = b.dataset.q;
+      if (q === 'more') { prefs.toolsOpen = !prefs.toolsOpen; writeJson(PREF_KEY, prefs); if (!pen.on) setPenOn(true); else showPenBar(); return; }
+      if (q === 'pen' && pen.on && pen.tool === 'pen') { setPenOn(false); return; }
+      selectTool(q, true);
+    });
     el('tdyStamps').addEventListener('click', function (e) {
       var b = e.target.closest('[data-stamp]'); if (!b) return;
       e.stopPropagation();
@@ -306,7 +321,7 @@
     if (!vw || !vh) return false;
     var single = curSingle;
     var bw = single ? PAGE_W + PAD * 2 : PAGE_W * 2 + PAD * 2, bh = PAGE_H + PAD * 2;
-    var fit = Math.min((vw - 6) / bw, (vh - 6) / bh);
+    var fit = Math.min((vw - 2) / bw, (vh - 2) / bh);
     var sc = Math.max(0.2, fit * zoom);
     book.style.width = bw + 'px'; book.style.height = bh + 'px';
     book.style.transform = 'scale(' + sc + ')';
@@ -540,6 +555,37 @@
     var ser = ink['#ser:' + key] || 0, used = {};
     (ink[key] || []).forEach(function (o) { if (o.t === 'num' && (o.ser || 0) === ser) used[o.n] = true; });
     var n = 1; while (used[n]) n++; return n;
+  }
+  function autoNumFor(p, c, key) {
+    var n = p.length / 2, W = c.width, H = c.height, asp = W / H, i;
+    var f = r4(0.022 * sizeMul(pen.size)), gap = 0.006;
+    var xs = [], ys = [];
+    for (i = 0; i < p.length; i += 2) { xs.push(p[i]); ys.push(p[i + 1]); }
+    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+    var x, y;
+    if (n === 2) {
+      var dx = (p[2] - p[0]) * W, dy = (p[3] - p[1]) * H;
+      if (Math.hypot(dx, dy) < 30) return null;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        var lf = p[0] <= p[2], lx = lf ? p[0] : p[2], ly = lf ? p[1] : p[3];
+        x = lx - f - gap; y = ly - (f + gap * 0.6) * asp;
+        if (x < f + 0.01) { x = lx + f * 0.4; y = ly - (f + gap * 2) * asp; }
+      } else {
+        var tf = p[1] <= p[3], tx = tf ? p[0] : p[2], ty = tf ? p[1] : p[3];
+        x = tx - f - gap; y = ty;
+      }
+    } else {
+      var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, rx = (maxX - minX) / 2, ry = (maxY - minY) / 2;
+      if (Math.max(rx * W, ry * H) < 12) return null;
+      x = cx - rx * 0.78 - f * 0.45; y = cy - ry * 0.78 - f * 0.45 * asp;
+    }
+    x = Math.max(f + 0.004, Math.min(1 - f - 0.004, x)); y = Math.max(f * asp + 0.004, Math.min(1 - f * asp - 0.004, y));
+    var col = pen.color === '#facc15' ? '#ea580c' : sealColor();
+    return { t: 'num', sh: prefs.numShape === 's' ? 's' : 'c', n: nextNum(key), ser: ink['#ser:' + key] || 0, x: r4(x), y: r4(y), f: f, c: col };
+  }
+  function toggleAutoStamp() {
+    prefs.autoStamp = prefs.autoStamp === false; writeJson(PREF_KEY, prefs); syncPenBar();
+    flash(prefs.autoStamp ? '꾹 눌러 반듯해진 밑줄·원에 번호 스탬프를 함께 찍습니다. (A)' : '밑줄·원 자동 번호 스탬프를 껐습니다. (A)');
   }
   function resetNums() {
     var keys = curSingle ? [inkKey(state.side)] : [inkKey('L'), inkKey('R')], any = false;
@@ -775,6 +821,7 @@
         suppressClick = Date.now() + 400;
         if (tool === 'num' || tool === 'sq') {
           var key0 = c.dataset.key, ser = ink['#ser:' + key0] || 0;
+          prefs.numShape = tool === 'sq' ? 's' : 'c'; writeJson(PREF_KEY, prefs);
           addItem(c, { t: 'num', sh: tool === 'sq' ? 's' : 'c', n: nextNum(key0), ser: ser, x: r4(nx0), y: r4(ny0), f: r4(0.026 * sizeMul(pen.size)), c: sealColor() });
           return;
         }
@@ -853,7 +900,13 @@
         }
         var key = d.c.dataset.key;
         if (d.tool === 'erase') { if (d.removed.length) { pushUndo({ key: key, type: 'erase', removed: d.removed }); saveInk(); } }
-        else if (d.s.p.length >= 2) { (ink[key] = ink[key] || []).push(d.s); pushUndo({ key: key, type: 'add' }); saveInk(); }
+        else if (d.s.p.length >= 2) {
+          (ink[key] = ink[key] || []).push(d.s);
+          // 꾹 눌러 반듯해진 밑줄·원에는 왼쪽 위에 번호 스탬프를 함께 찍습니다 (스마트 판서와 같음, A 로 켜고 끄기).
+          var auto = d.snapped && prefs.autoStamp !== false && (d.snapped.type === 'line' || d.snapped.type === 'circle') ? autoNumFor(d.s.p, d.c, key) : null;
+          if (auto) ink[key].push(auto);
+          pushUndo({ key: key, type: 'add', n: auto ? 2 : 1 }); saveInk();
+        }
         if (inkUndo.length > 200) inkUndo.shift();
         drawInk(d.c);
       }
@@ -911,7 +964,7 @@
   function undoInk() {
     var u = inkUndo.pop(); if (!u) { flash('되돌릴 손글씨가 없습니다.'); return; }
     var list = ink[u.key] = ink[u.key] || [];
-    if (u.type === 'add') { u.s = list.pop(); }
+    if (u.type === 'add') { u.items = list.splice(Math.max(0, list.length - (u.n || 1))); }
     else u.removed.slice().reverse().forEach(function (r) { list.splice(Math.min(r.i, list.length), 0, r.s); });
     inkRedo.push(u);
     saveInk(); redrawVisible();
@@ -919,7 +972,7 @@
   function redoInk() {
     var u = inkRedo.pop(); if (!u) { flash('다시 실행할 것이 없습니다.'); return; }
     var list = ink[u.key] = ink[u.key] || [];
-    if (u.type === 'add') { if (u.s) list.push(u.s); }
+    if (u.type === 'add') { (u.items || []).forEach(function (x) { list.push(x); }); }
     else u.removed.forEach(function (r) { var i = list.indexOf(r.s); if (i >= 0) list.splice(i, 1); });
     inkUndo.push(u);
     saveInk(); redrawVisible();
@@ -930,8 +983,12 @@
     if (on && pen.tool === 'erase') { pen.tool = 'pen'; syncPenBar(); }
     pane.classList.toggle('tdy-pen-on', on);
     el('tdyPenBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
-    el('tdyPenBar').hidden = !on;
-    if (active) relayout();
+    showPenBar();
+  }
+  function showPenBar() {
+    var bar = el('tdyPenBar'), want = !(pen.on && prefs.toolsOpen);
+    if (bar.hidden !== want) { bar.hidden = want; if (active) relayout(); }
+    syncPenBar();
   }
   function syncPenBar() {
     var bar = el('tdyPenBar'); if (!bar) return;
@@ -944,6 +1001,17 @@
     var sb = bar.querySelector('[data-pen-tool="stamp"] b'); if (sb) sb.textContent = pen.stamp.length > 2 ? '🔖' : pen.stamp;
     var ss = el('tdyStamps'); if (ss) ss.querySelectorAll('[data-stamp]').forEach(function (b) { b.classList.toggle('on', b.dataset.stamp === pen.stamp); });
     var po = el('tdyPenOnlyBtn'); if (po) po.classList.toggle('on', !!prefs.penOnly);
+    var ab = el('tdyAutoBtn'); if (ab) ab.classList.toggle('on', prefs.autoStamp !== false);
+    var qk = pane.querySelector('.tdy-quick');
+    if (qk) {
+      qk.querySelector('[data-q="pen"]').classList.toggle('on', pen.on && pen.tool !== 'erase');
+      qk.querySelector('[data-q="erase"]').classList.toggle('on', pen.on && pen.tool === 'erase');
+      qk.querySelector('[data-q="more"]').classList.toggle('on', pen.on && !!prefs.toolsOpen);
+      var dot = qk.querySelector('.tdy-qdot'); if (dot) dot.style.background = pen.color;
+      var pb = qk.querySelector('[data-q="pen"] b'), cur = PEN_TOOLS.filter(function (t) { return t[0] === pen.tool; })[0];
+      if (pb) pb.textContent = pen.on && cur && pen.tool !== 'erase' ? (pen.tool === 'stamp' ? (pen.stamp.length > 2 ? '🔖' : pen.stamp) : cur[1]) : '✒️';
+      var ps = qk.querySelector('[data-q="pen"] small'); if (ps) ps.textContent = pen.on && cur && pen.tool !== 'erase' ? cur[2].replace('사각번호', '사각') : '펜';
+    }
   }
   function selectTool(t, fromBar) {
     if (!pen.on) setPenOn(true);
@@ -964,6 +1032,7 @@
     if (b.dataset.penSize) pen.size = Number(b.dataset.penSize);
     if (b.dataset.penAct === 'undo') undoInk();
     if (b.dataset.penAct === 'redo') redoInk();
+    if (b.dataset.penAct === 'auto') toggleAutoStamp();
     if (b.dataset.penAct === 'penonly') { prefs.penOnly = !prefs.penOnly; flash(prefs.penOnly ? '손가락으로는 넘기기·이동만 합니다. 글씨는 펜으로 쓰세요.' : '손가락으로도 글씨를 씁니다.'); }
     if (b.dataset.penAct === 'clear') {
       var keys = (curSingle ? [inkKey(state.side)] : [inkKey('L'), inkKey('R')]).filter(function (k) { return ink[k] && ink[k].length; });
@@ -1169,7 +1238,7 @@
   // ---------- 단축키 (스마트 판서 보드와 같은 글자) ----------
   var KEYS = [
     ['쓰기', [['P', '펜'], ['H', '형광펜'], ['T', '텍스트'], ['1~6', '색 (빨 · 초 · 파 · 노 · 남 · 검)'], ['R · C · L', '사각형 · 원 · 직선'], ['꾹 멈춤', '손으로 그린 도형을 반듯하게'], ['Esc', '펜 끄기']]],
-    ['스탬프', [['S · Q', '원형 · 사각 번호 스탬프'], ['SS · 0', '번호 1번부터 다시'], ['I', '스탬프 모음 (⭐ · 참 잘했어요 …)']]],
+    ['스탬프', [['S · Q', '원형 · 사각 번호 스탬프'], ['SS · 0', '번호 1번부터 다시'], ['A', '밑줄·원 자동 번호 켜기/끄기'], ['I', '스탬프 모음 (⭐ · 참 잘했어요 …)']]],
     ['고치기', [['Z · Ctrl+Z', '되돌리기'], ['X · Ctrl+Y', '다시 실행'], ['E', '지우개'], ['Shift+E', '이 쪽 손글씨 모두 지우기']]],
     ['넘기기', [['Space · →', '다음 쪽'], ['←', '이전 쪽'], ['Home', '오늘'], ['Y · M · W · D · N', '연간 · 월간 · 주간 · 하루 · 메모']]],
     ['화면', [['Ctrl+1', '확대 (한 번 더 → 전체 보기)'], ['+ / -', '크게 / 작게'], ['O', '한 쪽 크게'], ['F', '창 크기'], ['?', '단축키 보기']]]
@@ -1213,6 +1282,7 @@
       if (Date.now() - (keyS || 0) < 450) { keyS = 0; resetNums(); return; }
       keyS = Date.now(); selectTool('num'); return;
     }
+    if (low === 'a' && !e.shiftKey) { stop(); toggleAutoStamp(); return; }
     var tools = { p: 'pen', h: 'hl', t: 'text', q: 'sq', i: 'stamp', e: 'erase', l: 'line', r: 'rect', c: 'ellipse' };
     if (tools[low] && !e.shiftKey) { stop(); selectTool(tools[low]); return; }
     if (low === 'z') { stop(); undoInk(); return; }
