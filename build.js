@@ -149,6 +149,8 @@ const rootStaticFiles = [
   'youtube-guide.html',
   'qr-lib.js',
   'geo-services.js',
+  'calendar-diary.js',
+  'calendar-diary.css',
   'board.html',
   'memo-board-guide.html',
   'score-planner-guide.html',
