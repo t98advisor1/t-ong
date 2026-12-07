@@ -240,6 +240,7 @@
         '</div>' +
         '<button type="button" class="tdy-pen-btn" id="tdyPenBtn" aria-pressed="false" title="펜으로 쓰기 (P · 태블릿 펜은 켜지 않아도 바로 써집니다)">✏️ 펜</button>' +
         '<label class="tdy-flip-pref"><input type="checkbox" id="tdyFlipPref"' + (prefs.flip ? ' checked' : '') + '> 넘김 효과</label>' +
+        '<label class="tdy-flip-pref" title="TONG을 켜면 다이어리부터 보여 줍니다"><input type="checkbox" id="tdyStartPref"' + (prefs.startDiary !== false ? ' checked' : '') + '> 첫 화면</label>' +
         '<button type="button" class="tdy-key-btn" id="tdyKeyBtn" title="단축키 (?)">⌨️ 단축키</button>' +
       '</div>' +
       '<div class="tdy-stage">' +
@@ -264,6 +265,7 @@
     book = el('tdyBook'); pageL = el('tdyPageL'); pageR = el('tdyPageR'); titleEl = el('tdyTitle');
     view = el('tdyView'); sizer = el('tdySizer');
     el('tdyFlipPref').addEventListener('change', function () { prefs.flip = this.checked; writeJson(PREF_KEY, prefs); });
+    el('tdyStartPref').addEventListener('change', function () { prefs.startDiary = this.checked; writeJson(PREF_KEY, prefs); flash(this.checked ? 'TONG을 켜면 다이어리가 먼저 나옵니다.' : 'TONG을 켜면 홈 화면이 먼저 나옵니다.'); });
     el('tdyPenBtn').addEventListener('click', function () { setPenOn(!pen.on); });
     el('tdyPenBar').addEventListener('click', onPenBar);
     el('tdyStamps').addEventListener('click', function (e) {
@@ -1065,6 +1067,15 @@
       b.addEventListener('click', function () { if (active) { hide(); if (window.ScheduleCalendar) ScheduleCalendar.render(); } }, true);
     });
     window.addEventListener('resize', function () { if (active) paint(); });
+    // TONG을 켜면 다이어리를 첫 화면으로 엽니다. (다른 창이 떠 있거나, 바로가기 주소로 들어왔으면 열지 않습니다)
+    if (prefs.startDiary !== false && !location.hash && !/[?&](open|tool|page|mode|guide)=/.test(location.search)) {
+      var tries = 0;
+      (function tryOpen() {
+        if (document.querySelector('.modal.show')) return;
+        if (!window.ScheduleCalendar || !ScheduleCalendar.open) { if (++tries < 20) setTimeout(tryOpen, 150); return; }
+        ScheduleCalendar.open();
+      })();
+    }
   }
   window.TongDiary = {
     refresh: function () { if (!active || !pane) return; hideOthers(); if (!busy && !inkDown && !(document.activeElement && pane.contains(document.activeElement) && document.activeElement.matches('textarea,input'))) paint(); },
@@ -1092,6 +1103,7 @@
     { sep: '일정' },
     { icon: '＋', label: '일정 추가', sel: '#calAddBtn', cls: 'primary' },
     { icon: '🏫', label: 'NEIS 학사', sel: '#calNeisSyncBtn' },
+    { icon: '↶', label: 'NEIS 되돌리기', fn: 'TongNeisUndo', neisUndo: true },
     { icon: 'G', label: '구글 동기화', sel: '#calGoogleBtn', cls: 'g', panel: 'calGooglePanel' },
     { icon: '⇄', label: '가져오기 내보내기', sel: '#calTransferBtn', panel: 'calTransferPanel' },
     { sep: '' },
@@ -1120,8 +1132,14 @@
         // 다른 서랍은 닫고, 이 서랍을 오른쪽에 엽니다.
         ['calGooglePanel', 'calTransferPanel'].forEach(function (id) { var p = document.getElementById(id); if (p && id !== it.panel) p.open = false; });
       }
+      if (it.fn) {
+        if (it.neisUndo && !confirm('마지막 NEIS 학사일정 가져오기를 되돌릴까요?\n(그때 새로 넣은 일정은 지우고, 그때 지운 일정은 되살립니다)')) return;
+        if (typeof window[it.fn] === 'function') window[it.fn]();
+        setTimeout(sync, 0); return;
+      }
       var target = it.view ? q('#calendarModal [data-cal-view="' + it.view + '"]') : q(it.sel);
       if (target) target.click();
+      if (it.sel === '#calNeisSyncBtn') setTimeout(sync, 2500);
       setTimeout(sync, 0);
     });
     var tabs = q('#calendarModal .cal-view-tabs');
@@ -1140,9 +1158,11 @@
     if (!rail) return;
     rail.querySelectorAll('[data-rail]').forEach(function (b) {
       var it = ITEMS[Number(b.dataset.rail)], on = false;
-      if (it.view) { var t = q('#calendarModal [data-cal-view="' + it.view + '"]'); on = !!(t && t.classList.contains('active')); }
+      var dOn = !!(q('#calDiaryTab') && q('#calDiaryTab').classList.contains('active'));
+      if (it.view) { var t = q('#calendarModal [data-cal-view="' + it.view + '"]'); on = !dOn && !!(t && t.classList.contains('active')); }
       else if (it.diary) { var d = q('#calDiaryTab'); on = !!(d && d.classList.contains('active')); }
       else if (it.panel) { var p = document.getElementById(it.panel); on = !!(p && p.open); }
+      if (it.neisUndo) { var has = false; try { has = !!localStorage.getItem('tongNeisLastSync_v1'); } catch (e) {} b.hidden = !has; }
       b.classList.toggle('on', on);
     });
   }

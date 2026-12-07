@@ -10910,6 +10910,26 @@ var TeacherSchedule = (function () {
   //  - 인증키가 있으면 이번 학년도(3월~다음 해 2월) 전체를 한 번에 받습니다.
   //  - 인증키가 없으면 요청당 5건만 오므로 이번 달·다음 달을 8일 단위로 나눠 받습니다(일부 누락 가능).
   //  - 일정 날짜는 NEIS 가 준 날짜(AA_YMD)를 그대로 씁니다.
+  // 마지막 NEIS 가져오기를 되돌립니다: 새로 넣은 일정은 지우고, 지웠던 일정은 다시 넣습니다.
+  var NEIS_UNDO_KEY = 'tongNeisLastSync_v1';
+  function undoNeisSync() {
+    var last = readJson(NEIS_UNDO_KEY, null);
+    if (!last || typeof ScheduleCalendar === 'undefined') { if (typeof showToast === 'function') showToast('되돌릴 NEIS 가져오기가 없습니다.', 'info'); return; }
+    var addedSet = {}; (last.added || []).forEach(function (id) { addedSet[id] = true; });
+    var list = ScheduleCalendar.getData();
+    var gone = list.filter(function (ev) { return addedSet[ev.id]; });
+    if (typeof GoogleCalendarSync !== 'undefined' && GoogleCalendarSync.noteLocalDelete) gone.forEach(function (ev) { GoogleCalendarSync.noteLocalDelete(ev); });
+    list = list.filter(function (ev) { return !addedSet[ev.id]; });
+    var have = {}; list.forEach(function (ev) { have[ev.id] = true; });
+    (last.removed || []).forEach(function (ev) { if (!have[ev.id]) list.push(Object.assign({}, ev, { updatedAt: Date.now() })); });
+    ScheduleCalendar.setData(list);
+    localStorage.removeItem(NEIS_UNDO_KEY);
+    if (window.TongCalRail) window.TongCalRail.sync();
+    if (typeof GoogleCalendarSync !== 'undefined' && GoogleCalendarSync.onLocalChanged) GoogleCalendarSync.onLocalChanged();
+    if (typeof showToast === 'function') showToast('NEIS 가져오기를 되돌렸습니다. (지운 ' + gone.length + '건 · 되살린 ' + (last.removed || []).length + '건)', 'success');
+  }
+  window.TongNeisUndo = undoNeisSync;
+
   async function syncAcademicScheduleToCalendar(silent, force) {
     ensureDefaultSchool();
     if (!selectedSchool) return [];
@@ -11001,17 +11021,29 @@ var TeacherSchedule = (function () {
         ScheduleCalendar.setProperties(props);
       }
       var existing = ScheduleCalendar.getData();
+      // 학교를 바꿔 다시 가져오면, 전에 다른 학교에서 가져온 NEIS 일정은 지우고 지금 학교 것으로 바꿉니다. (되돌리기 가능)
+      var myPrefix = selectedSchool.schoolName + ' NEIS';
+      var removedEvents = existing.filter(function (ev) {
+        if (!/^neis-/.test(String(ev.id || ''))) return false;
+        if (ev.neisSchool) return ev.neisSchool !== schoolId;
+        return String(ev.memo || '').indexOf(myPrefix) !== 0;
+      });
+      if (removedEvents.length) {
+        if (typeof GoogleCalendarSync !== 'undefined' && GoogleCalendarSync.noteLocalDelete) removedEvents.forEach(function (ev) { GoogleCalendarSync.noteLocalDelete(ev); });
+        existing = existing.filter(function (ev) { return removedEvents.indexOf(ev) < 0; });
+      }
       var existingMap = {};
       existing.forEach(function (ev) {
         existingMap[ev.start + '|' + ev.title] = true;
       });
-      var addedCount = 0;
+      var addedCount = 0, addedIds = [];
       fetchedEvents.forEach(function (ev) {
         var key = ev.start + '|' + ev.title;
         if (!existingMap[key]) {
           existingMap[key] = true;
           existing.push({
             id: 'neis-' + ev.start.replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7),
+            neisSchool: schoolId,
             title: ev.title,
             start: ev.start,
             end: ev.end,
@@ -11026,17 +11058,23 @@ var TeacherSchedule = (function () {
             createdAt: Date.now(),
             updatedAt: Date.now()
           });
+          addedIds.push(existing[existing.length - 1].id);
           addedCount++;
         }
       });
-      if (addedCount > 0) {
+      if (addedCount > 0 || removedEvents.length) {
         ScheduleCalendar.setData(existing);
+        writeJson(NEIS_UNDO_KEY, { at: Date.now(), school: selectedSchool.schoolName, added: addedIds, removed: removedEvents });
+        if (typeof GoogleCalendarSync !== 'undefined' && GoogleCalendarSync.onLocalChanged) GoogleCalendarSync.onLocalChanged();
       } else {
         ScheduleCalendar.render();
       }
-      if (!silent && typeof showToast === 'function') {
-        showToast(selectedSchool.schoolName + ' NEIS 학사일정 ' + (addedCount > 0 ? addedCount + '건을 달력에 새로 입력했습니다.' : '이 이미 최신 상태로 반영되어 있습니다.') +
-          (complete ? '' : ' (NEIS 인증키가 없어 이번 달·다음 달 일부만 가져왔습니다)'));
+      if ((!silent || removedEvents.length) && typeof showToast === 'function') {
+        var msg = selectedSchool.schoolName + ' NEIS 학사일정 ' + (addedCount > 0 ? addedCount + '건을 달력에 새로 입력했습니다.' : '이 이미 최신 상태로 반영되어 있습니다.') +
+          (removedEvents.length ? ' 다른 학교에서 가져온 학사일정 ' + removedEvents.length + '건은 지웠습니다.' : '') +
+          (complete ? '' : ' (NEIS 인증키가 없어 이번 달·다음 달 일부만 가져왔습니다)');
+        if (addedCount > 0 || removedEvents.length) showToast(msg, 'success', '되돌리기', undoNeisSync, 9000);
+        else showToast(msg);
       }
     }
     if (typeof TodayBriefing !== 'undefined' && TodayBriefing.refreshAll) {
