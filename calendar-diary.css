@@ -428,3 +428,18 @@ html .cal-editor-overlay .cal-form-actions .cal-delete-event-btn { background: #
 html .cal-editor-overlay .cal-form-actions .btn.primary { background: #1b2e5a !important; background-image: none !important; border-color: #1b2e5a !important; color: #fff !important; }
 html .cal-editor-overlay .cal-form input, html .cal-editor-overlay .cal-form select { scroll-margin: 70px 0 90px; }
 .tdy-pen-group.tools button small { white-space: nowrap; }
+
+/* ===== 오른손으로 펜을 쓸 때 걸리지 않게: 메뉴와 인덱스를 왼쪽으로 ===== */
+@media (min-width: 601px) {
+  #calendarModal .calendar-content.cal-railed { padding-right: 0; padding-left: 78px; }
+  .cal-rail { right: auto; left: 0; border-radius: 16px 0 0 16px; }
+  #calendarModal .cal-railed #calGooglePanel[open], #calendarModal .cal-railed #calTransferPanel[open] { right: auto; left: 86px; }
+}
+@media (min-width: 1001px), (min-width: 761px) and (orientation: landscape) {
+  .tdy-stage > .tdy-penbar { order: 0; }
+  .tdy-stage > .tdy-tabs { order: 1; }
+  .tdy-stage > .tdy-view { order: 2; }
+  .tdy-tab { border-left: 1px solid rgba(0,0,0,.08); border-right: 0; border-radius: 10px 0 0 10px; padding: 14px 6px 14px 0; transform: translateX(6px); box-shadow: -2px 2px 6px rgba(0,0,0,.08); }
+  .tdy-tab:hover { transform: translateX(2px); }
+  .tdy-tab.active { transform: translateX(0); box-shadow: -3px 3px 10px rgba(0,0,0,.2); }
+}
