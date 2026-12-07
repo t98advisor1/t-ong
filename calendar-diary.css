@@ -225,3 +225,34 @@
   .tdy-head strong { font-size: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .tdy-leaf, .tdy-book { transition: none !important; } }
+
+/* 펜 (손글씨) */
+.tdy-ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
+.tdy-pen-on .tdy-book > .tdy-page { cursor: crosshair; }
+.tdy-pen-on.tdy-erasing .tdy-book > .tdy-page { cursor: cell; }
+.tdy-pen-btn {
+  border: 1px solid #c9cfdc; background: #fff; color: var(--tdy-navy);
+  border-radius: 999px; padding: 7px 14px; font-weight: 800; font-size: .82rem; font-family: inherit; cursor: pointer;
+}
+.tdy-pen-btn[aria-pressed="true"] { background: var(--tdy-navy); color: #fff; border-color: var(--tdy-navy); box-shadow: 0 3px 9px rgba(27, 46, 90, .28); }
+.tdy-bar strong.warn { color: #b91c1c; font-size: .95rem; }
+.tdy-penbar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+  margin: -2px 52px 10px 2px; padding: 7px 12px;
+  background: #fff; border: 1px solid #d9dfeb; border-radius: 12px; box-shadow: 0 4px 12px rgba(31, 41, 64, .08);
+}
+.tdy-penbar[hidden] { display: none; }
+.tdy-pen-group { display: flex; align-items: center; gap: 4px; padding-right: 12px; border-right: 1px solid #e5e9f1; }
+.tdy-pen-group:last-of-type { border-right: 0; }
+.tdy-pen-group button {
+  border: 1px solid transparent; background: #f3f5f9; color: #33405c; border-radius: 8px;
+  padding: 6px 10px; font-weight: 800; font-size: .78rem; font-family: inherit; cursor: pointer;
+}
+.tdy-pen-group button.on { background: #1b2e5a; color: #fff; }
+.tdy-pen-group button.sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px #c9cfdc; }
+.tdy-pen-group button.sw.on { box-shadow: 0 0 0 2.5px #1b2e5a; }
+.tdy-pen-group button.sz { width: 32px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.tdy-pen-group button.sz i { display: block; border-radius: 50%; background: currentColor; }
+.tdy-pen-only { display: flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 700; color: #5b6478; cursor: pointer; }
+@media (max-width: 760px) { .tdy-penbar { margin-right: 0; } .tdy-pen-group { padding-right: 6px; } }
+.tdy-pen-on .tdy-book { height: max(520px, calc(100vh - 310px)); }

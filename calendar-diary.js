@@ -15,6 +15,9 @@
     { id: 'day', label: '하루' },
     { id: 'memo', label: '메모' }
   ];
+  var PEN_TOOLS = [['pen', '✒️ 펜'], ['hl', '🖍 형광펜'], ['erase', '🧽 지우개']];
+  var PEN_COLORS = [['#1b2e5a', '남색'], ['#111827', '검정'], ['#dc2626', '빨강'], ['#2563eb', '파랑'], ['#16a34a', '초록'], ['#facc15', '노랑']];
+  var PEN_SIZES = [[1.4, '가늘게'], [2.4, '보통'], [4, '굵게']];
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -222,7 +225,15 @@
       '<div class="tdy-bar">' +
         '<strong id="tdyTitle"></strong>' +
         '<div class="tdy-nav"><button type="button" data-nav="-1">◀ 이전</button><button type="button" data-nav="0">오늘</button><button type="button" data-nav="1">다음 ▶</button></div>' +
+        '<button type="button" class="tdy-pen-btn" id="tdyPenBtn" aria-pressed="false" title="펜으로 쓰기 (태블릿 펜은 켜지 않아도 바로 써집니다)">✏️ 펜</button>' +
         '<label class="tdy-flip-pref"><input type="checkbox" id="tdyFlipPref"' + (prefs.flip ? ' checked' : '') + '> 넘김 효과</label>' +
+      '</div>' +
+      '<div class="tdy-penbar" id="tdyPenBar" hidden>' +
+        '<div class="tdy-pen-group">' + PEN_TOOLS.map(function (t) { return '<button type="button" data-pen-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="tdy-pen-group">' + PEN_COLORS.map(function (c) { return '<button type="button" class="sw" data-pen-color="' + c[0] + '" title="' + c[1] + '" style="--c:' + c[0] + '"></button>'; }).join('') + '</div>' +
+        '<div class="tdy-pen-group">' + PEN_SIZES.map(function (z) { return '<button type="button" class="sz" data-pen-size="' + z[0] + '" title="' + z[1] + '"><i style="width:' + (z[0] * 2 + 2) + 'px;height:' + (z[0] * 2 + 2) + 'px"></i></button>'; }).join('') + '</div>' +
+        '<div class="tdy-pen-group"><button type="button" data-pen-act="undo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button><button type="button" data-pen-act="clear" title="지금 펼친 두 쪽의 손글씨를 지웁니다">🗑 이 쪽 지우기</button></div>' +
+        '<label class="tdy-pen-only"><input type="checkbox" id="tdyPenOnly"' + (prefs.penOnly ? ' checked' : '') + '> 손가락은 넘기기만 (펜으로만 쓰기)</label>' +
       '</div>' +
       '<div class="tdy-stage">' +
         '<div class="tdy-book" id="tdyBook"><section class="tdy-page L" id="tdyPageL"></section><div class="tdy-spine"></div><section class="tdy-page R" id="tdyPageR"></section></div>' +
@@ -232,6 +243,11 @@
       '</div>';
     book = el('tdyBook'); pageL = el('tdyPageL'); pageR = el('tdyPageR'); titleEl = el('tdyTitle');
     el('tdyFlipPref').addEventListener('change', function () { prefs.flip = this.checked; writeJson(PREF_KEY, prefs); });
+    el('tdyPenOnly').addEventListener('change', function () { prefs.penOnly = this.checked; writeJson(PREF_KEY, prefs); });
+    el('tdyPenBtn').addEventListener('click', function () { setPenOn(!pen.on); });
+    el('tdyPenBar').addEventListener('click', onPenBar);
+    initInk();
+    syncPenBar();
     pane.addEventListener('click', onClick);
     pane.addEventListener('dblclick', onDbl);
     pane.addEventListener('change', onChange);
@@ -239,9 +255,9 @@
     pane.addEventListener('keydown', onKeyInPane);
     pane.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
     var sx = null;
-    book.addEventListener('pointerdown', function (e) { if (e.target.closest('input,textarea,button')) { sx = null; return; } sx = { x: e.clientX, y: e.clientY }; });
+    book.addEventListener('pointerdown', function (e) { if (inkDown || e.target.closest('input,textarea,button')) { sx = null; return; } sx = { x: e.clientX, y: e.clientY }; });
     book.addEventListener('pointerup', function (e) {
-      if (!sx) return; var dx = e.clientX - sx.x, dy = e.clientY - sx.y; sx = null;
+      if (!sx || inkDown) { sx = null; return; } var dx = e.clientX - sx.x, dy = e.clientY - sx.y; sx = null;
       if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { suppressClick = Date.now() + 300; nav(dx < 0 ? 1 : -1); }
     });
   }
@@ -255,6 +271,197 @@
     book.classList.toggle('show-R', narrow() && state.side === 'R');
     pane.querySelectorAll('.tdy-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === state.view); });
     book.className = book.className.replace(/\bv-\w+/g, '').trim() + ' v-' + state.view;
+    attachInk(pageL, 'L'); attachInk(pageR, 'R');
+  }
+
+  // ---------- 펜 (손글씨) ----------
+  // 태블릿 펜(pointerType 'pen')은 언제나 바로 써지고, ✏️ 펜을 켜면 마우스·손가락으로도 씁니다.
+  // 획은 쪽 크기에 대한 비율(0~1)로 저장해서 창 크기가 바뀌어도 같은 자리에 남습니다.
+  var INK_KEY = 'tongDiaryInk_v1';
+  var ink = readJson(INK_KEY, {});
+  var pen = { on: false, tool: prefs.penTool || 'pen', color: prefs.penColor || '#1b2e5a', size: prefs.penSize || 2.4 };
+  var inkUndo = [];
+  var inkDown = null;
+  function inkKey(side) {
+    var v = state.view;
+    if (v === 'memo') return 'n:' + (state.memoPage * 2 - (side === 'L' ? 1 : 0));
+    if (v === 'year') return 'y:' + dateOf(state.date).getFullYear() + ':' + side;
+    if (v === 'month') return 'm:' + monthKey(state.date) + ':' + side;
+    if (v === 'week') return 'w:' + mondayOf(state.date) + ':' + side;
+    return 'd:' + state.date + ':' + side;
+  }
+  function saveInk() {
+    try { localStorage.setItem(INK_KEY, JSON.stringify(ink)); }
+    catch (e) { flash('저장 공간이 가득 찼습니다. 오래된 손글씨를 지우거나 백업해 주세요.'); }
+  }
+  function flash(msg) {
+    var t = el('tdyTitle'); if (!t) return;
+    var old = t.textContent; t.textContent = msg; t.classList.add('warn');
+    setTimeout(function () { t.textContent = old; t.classList.remove('warn'); }, 2600);
+  }
+  function attachInk(page, side) {
+    var c = document.createElement('canvas');
+    c.className = 'tdy-ink'; c.dataset.key = inkKey(side);
+    page.appendChild(c);
+    sizeInk(c, page);
+  }
+  function sizeInk(c, page) {
+    var w = page.clientWidth, h = page.clientHeight;
+    if (!w || !h) return;
+    var dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    c.style.width = w + 'px'; c.style.height = h + 'px';
+    drawInk(c);
+  }
+  function drawStroke(ctx, s, W, H) {
+    var p = s.p; if (!p || p.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = s.c;
+    ctx.globalAlpha = s.t === 'hl' ? 0.32 : 1;
+    if (s.t === 'hl') ctx.globalCompositeOperation = 'multiply';
+    var base = s.w * W;
+    if (p.length === 2) {
+      ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(p[0] * W, p[1] * H, base / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return;
+    }
+    if (s.t === 'hl' || p.length < 9) {
+      ctx.lineWidth = base;
+      ctx.beginPath(); ctx.moveTo(p[0] * W, p[1] * H);
+      for (var i = 2; i < p.length; i += 2) ctx.lineTo(p[i] * W, p[i + 1] * H);
+      ctx.stroke(); ctx.restore(); return;
+    }
+    for (var j = 2; j < p.length; j += 2) {
+      var pr = s.r && s.r[j / 2] != null ? s.r[j / 2] : 0.5;
+      ctx.lineWidth = Math.max(0.6, base * (0.55 + pr * 0.9));
+      ctx.beginPath(); ctx.moveTo(p[j - 2] * W, p[j - 1] * H); ctx.lineTo(p[j] * W, p[j + 1] * H); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawInk(c) {
+    var ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+    (ink[c.dataset.key] || []).forEach(function (s) { drawStroke(ctx, s, c.width, c.height); });
+  }
+  function cloneWithInk(page) {
+    var copy = page.cloneNode(true);
+    var src = page.querySelector('canvas.tdy-ink'), dst = copy.querySelector('canvas.tdy-ink');
+    if (src && dst && src.width) { dst.width = src.width; dst.height = src.height; dst.getContext('2d').drawImage(src, 0, 0); }
+    return copy;
+  }
+  function eraseAt(c, x, y) {
+    var list = ink[c.dataset.key]; if (!list || !list.length) return;
+    var W = c.width, H = c.height, r = 12 * (window.devicePixelRatio || 1), hit = false;
+    for (var i = list.length - 1; i >= 0; i--) {
+      var p = list[i].p;
+      for (var j = 0; j < p.length; j += 2) {
+        var dx = p[j] * W - x, dy = p[j + 1] * H - y;
+        if (dx * dx + dy * dy < r * r) { inkDown.removed.push({ i: i, s: list[i] }); list.splice(i, 1); hit = true; break; }
+      }
+    }
+    if (hit) drawInk(c);
+  }
+  function initInk() {
+    // 사파리에서 애플펜슬 획이 화면 스크롤로 바뀌지 않게 막습니다.
+    function stylusGuard(e) {
+      if (!e.touches) return;
+      for (var i = 0; i < e.touches.length; i++) if (e.touches[i].touchType === 'stylus') { e.preventDefault(); return; }
+      if (pen.on && !prefs.penOnly && e.target.closest && e.target.closest('.tdy-page')) e.preventDefault();
+    }
+    book.addEventListener('touchstart', stylusGuard, { passive: false });
+    book.addEventListener('touchmove', stylusGuard, { passive: false });
+    book.addEventListener('pointerdown', function (e) {
+      if (busy || inkDown) return;
+      var page = e.target.closest('.tdy-page');
+      if (!page || page.parentNode !== book) return;
+      var isPen = e.pointerType === 'pen';
+      if (!isPen && !pen.on) return;
+      if (!isPen && e.pointerType === 'touch' && prefs.penOnly) return;
+      if (!isPen && e.button !== 0) return;
+      if (e.target.closest('.tdy-check li.add input') && !isPen) return;
+      var c = page.querySelector('canvas.tdy-ink'); if (!c) return;
+      e.preventDefault(); e.stopPropagation();
+      if (document.activeElement && document.activeElement.blur && page.contains(document.activeElement)) document.activeElement.blur();
+      var rect = c.getBoundingClientRect(), sxr = c.width / rect.width, syr = c.height / rect.height;
+      var tool = e.button === 5 || (e.buttons & 32) ? 'erase' : pen.tool;
+      inkDown = { id: e.pointerId, c: c, rect: rect, tool: tool, removed: [],
+        s: { t: tool === 'hl' ? 'hl' : 'pen', c: tool === 'hl' ? (pen.color === '#1b2e5a' || pen.color === '#111827' ? '#facc15' : pen.color) : pen.color,
+          w: (tool === 'hl' ? 7 + pen.size * 3 : pen.size) / rect.width, p: [], r: [] } };
+      try { book.setPointerCapture(e.pointerId); } catch (x) {}
+      add(e);
+      function add(ev) {
+        var x = (ev.clientX - rect.left) * sxr, y = (ev.clientY - rect.top) * syr;
+        if (inkDown.tool === 'erase') { eraseAt(c, x, y); return; }
+        var s = inkDown.s, n = s.p.length;
+        var nx = Math.round(x / c.width * 10000) / 10000, ny = Math.round(y / c.height * 10000) / 10000;
+        if (n && Math.abs(s.p[n - 2] - nx) < 0.0008 && Math.abs(s.p[n - 1] - ny) < 0.0008) return;
+        s.p.push(nx, ny); s.r.push(ev.pressure && ev.pointerType === 'pen' ? Math.round(ev.pressure * 100) / 100 : 0.5);
+        var ctx = c.getContext('2d'), L = s.p.length;
+        if (s.t === 'hl') { drawInk(c); drawStroke(ctx, s, c.width, c.height); return; }
+        if (L < 4) { drawStroke(ctx, { t: 'pen', c: s.c, w: s.w, p: [nx, ny] }, c.width, c.height); return; }
+        var pr = s.r[s.r.length - 1];
+        ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = s.c;
+        ctx.lineWidth = Math.max(0.6, s.w * c.width * (0.55 + pr * 0.9));
+        ctx.beginPath(); ctx.moveTo(s.p[L - 4] * c.width, s.p[L - 3] * c.height); ctx.lineTo(nx * c.width, ny * c.height); ctx.stroke();
+        ctx.restore();
+      }
+      function move(ev) {
+        if (ev.pointerId !== inkDown.id) return;
+        ev.preventDefault();
+        var list = ev.getCoalescedEvents ? ev.getCoalescedEvents() : null;
+        if (list && list.length) list.forEach(add); else add(ev);
+      }
+      function up(ev) {
+        if (ev.pointerId !== inkDown.id) return;
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        var d = inkDown; inkDown = null;
+        suppressClick = Date.now() + 350;
+        var key = d.c.dataset.key;
+        if (d.tool === 'erase') { if (d.removed.length) { inkUndo.push({ key: key, type: 'erase', removed: d.removed }); saveInk(); } }
+        else if (d.s.p.length >= 2) { (ink[key] = ink[key] || []).push(d.s); inkUndo.push({ key: key, type: 'add' }); saveInk(); }
+        if (inkUndo.length > 200) inkUndo.shift();
+        drawInk(d.c);
+      }
+      window.addEventListener('pointermove', move, { passive: false });
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    }, true);
+  }
+  function redrawVisible() { pane.querySelectorAll('.tdy-book > .tdy-page canvas.tdy-ink').forEach(drawInk); }
+  function undoInk() {
+    var u = inkUndo.pop(); if (!u) { flash('되돌릴 손글씨가 없습니다.'); return; }
+    var list = ink[u.key] = ink[u.key] || [];
+    if (u.type === 'add') list.pop();
+    else u.removed.slice().reverse().forEach(function (r) { list.splice(Math.min(r.i, list.length), 0, r.s); });
+    saveInk(); redrawVisible();
+  }
+  function setPenOn(on) {
+    pen.on = on;
+    pane.classList.toggle('tdy-pen-on', on);
+    el('tdyPenBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    el('tdyPenBar').hidden = !on;
+  }
+  function syncPenBar() {
+    var bar = el('tdyPenBar'); if (!bar) return;
+    bar.querySelectorAll('[data-pen-tool]').forEach(function (b) { b.classList.toggle('on', b.dataset.penTool === pen.tool); });
+    bar.querySelectorAll('[data-pen-color]').forEach(function (b) { b.classList.toggle('on', b.dataset.penColor === pen.color); });
+    bar.querySelectorAll('[data-pen-size]').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.penSize) === pen.size); });
+    pane.classList.toggle('tdy-erasing', pen.tool === 'erase');
+  }
+  function onPenBar(e) {
+    var b = e.target.closest('button'); if (!b) return;
+    e.stopPropagation();
+    if (b.dataset.penTool) pen.tool = b.dataset.penTool;
+    if (b.dataset.penColor) { pen.color = b.dataset.penColor; if (pen.tool === 'erase') pen.tool = 'pen'; }
+    if (b.dataset.penSize) pen.size = Number(b.dataset.penSize);
+    if (b.dataset.penAct === 'undo') undoInk();
+    if (b.dataset.penAct === 'clear') {
+      var keys = [inkKey('L'), inkKey('R')].filter(function (k) { return ink[k] && ink[k].length; });
+      if (!keys.length) { flash('이 쪽에는 손글씨가 없습니다.'); return; }
+      if (!confirm('지금 펼친 쪽의 손글씨를 모두 지울까요?')) return;
+      keys.forEach(function (k) { inkUndo.push({ key: k, type: 'erase', removed: ink[k].map(function (s, i) { return { i: i, s: s }; }) }); ink[k] = []; });
+      saveInk(); redrawVisible();
+    }
+    prefs.penTool = pen.tool; prefs.penColor = pen.color; prefs.penSize = pen.size; writeJson(PREF_KEY, prefs);
+    syncPenBar();
   }
 
   // ---------- 쪽 넘김 ----------
@@ -264,9 +471,9 @@
     if (!animate) { change(); paint(); return; }
     if (narrow()) { return slide(change, dir); }
     var rect = book.getBoundingClientRect();
-    var oldL = pageL.cloneNode(true), oldR = pageR.cloneNode(true);
+    var oldL = cloneWithInk(pageL), oldR = cloneWithInk(pageR);
     change(); paint();
-    var newL = pageL.cloneNode(true), newR = pageR.cloneNode(true);
+    var newL = cloneWithInk(pageL), newR = cloneWithInk(pageR);
     busy = true;
     var hold = document.createElement('div'); hold.className = 'tdy-hold ' + (dir > 0 ? 'L' : 'R');
     hold.appendChild(dir > 0 ? oldL : oldR);
@@ -373,6 +580,7 @@
     if (!active || pane.hidden) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
     var overlay = el('calEditorOverlay'); if (overlay && !overlay.hidden) return;
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undoInk(); return; }
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nav(1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); nav(-1); }
   });
@@ -409,7 +617,7 @@
     window.addEventListener('resize', function () { if (active) paint(); });
   }
   window.TongDiary = {
-    refresh: function () { if (!active || !pane) return; hideOthers(); if (!busy && !(document.activeElement && pane.contains(document.activeElement) && document.activeElement.matches('textarea,input'))) paint(); },
+    refresh: function () { if (!active || !pane) return; hideOthers(); if (!busy && !inkDown && !(document.activeElement && pane.contains(document.activeElement) && document.activeElement.matches('textarea,input'))) paint(); },
     show: function (view, dateKey) { if (view) state.view = view; if (dateKey) state.date = dateKey; show(); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
