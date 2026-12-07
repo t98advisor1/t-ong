@@ -4477,7 +4477,8 @@ function exportData() {
     currentClassIndex: currentClassIndex,
     customFavorites: CustomFavorites.getData(),
     calendarEvents: ScheduleCalendar.getData(),
-    calendarProperties: ScheduleCalendar.getProperties()
+    calendarProperties: ScheduleCalendar.getProperties(),
+    diary: window.TongDiary && window.TongDiary.data ? window.TongDiary.data() : null
   };
   document.getElementById('exportCode').value = 'SEAT_V7_' + btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
   showToast('코드 생성 완료');
@@ -4516,6 +4517,13 @@ function importData() {
       CustomFavorites.setData(obj.customFavorites || []);
       ScheduleCalendar.setData(obj.calendarEvents || []);
       ScheduleCalendar.setProperties(obj.calendarProperties || []);
+      if (obj.diary && typeof obj.diary === 'object') {
+        try {
+          if (obj.diary.store) localStorage.setItem('tongDiary_v1', JSON.stringify(obj.diary.store));
+          if (obj.diary.ink) localStorage.setItem('tongDiaryInk_v1', JSON.stringify(obj.diary.ink));
+          if (window.TongDiary && window.TongDiary.reload) window.TongDiary.reload();
+        } catch (e) { showToast('다이어리 손글씨가 너무 커서 일부를 복원하지 못했습니다.', 'error'); }
+      }
       initAllClassData();
       loadCurrentClassData();
       saveToLocalStorage();
@@ -6680,7 +6688,7 @@ var ScheduleCalendar = (function () {
     function fallback(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('상담 기록을 복사했습니다');}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){showToast('상담 기록을 복사했습니다');}).catch(fallback);else fallback();
   }
-  function open(){load();if(!selectedDate)selectedDate=todayKey();var d=dateFromKey(selectedDate);monthCursor=new Date(d.getFullYear(),d.getMonth(),1);hideEditor();resetForm();render();openModal('calendarModal');}
+  function open(){load();if(!selectedDate)selectedDate=todayKey();var d=dateFromKey(selectedDate);monthCursor=new Date(d.getFullYear(),d.getMonth(),1);hideEditor();resetForm();render();openModal('calendarModal');if(window.TongDiary&&window.TongDiary.show)window.TongDiary.show();}
   function init(){
     load();selectedDate=todayKey();monthCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
     var form=el('calForm');if(form)form.addEventListener('submit',submit);
