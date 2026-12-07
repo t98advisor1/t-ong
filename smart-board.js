@@ -1286,6 +1286,7 @@
     return cv;
   }
 
+  var PIN_ZOOM_DEFAULT = 2.5;
   function createPinFromBoardRect(rx, ry, rw, rh) {
     if (rw < 18 || rh < 18) return;
     // A cross-origin web frame is not part of either canvas. Never create a
@@ -1324,11 +1325,23 @@
 
     var pin = document.createElement('div');
     pin.className = 'sb-pin-item';
-    var dispW = Math.min(440, Math.max(120, Math.round(sw * state.baseScale * state.zoomScale)));
-    var dispH = Math.round(dispW * (sh / sw));
+    // Snip pins are for showing a piece large; start at 2.5x the on-screen size
+    // (fit inside the viewport) and let the teacher shrink it later.
     var fr = boardFrame.getBoundingClientRect();
-    var left = Math.max(12, Math.min(window.innerWidth - dispW - 20, fr.left + (sx / comp.width) * fr.width));
-    var top = Math.max(12, Math.min(window.innerHeight - dispH - 40, fr.top + (sy / comp.height) * fr.height));
+    var baseW = Math.max(40, sw * (fr.width / comp.width));
+    var aspect = sh / sw;
+    function maxPinW() {
+      return Math.max(120, Math.min(window.innerWidth * 0.9, (window.innerHeight * 0.78) / aspect));
+    }
+    function clampPinW(w) { return Math.max(90, Math.min(maxPinW(), w)); }
+    var dispW = Math.round(clampPinW(Math.max(160, baseW * PIN_ZOOM_DEFAULT)));
+    var dispH = Math.round(dispW * aspect);
+    var srcCx = fr.left + ((sx + sw / 2) / comp.width) * fr.width;
+    var srcCy = fr.top + ((sy + sh / 2) / comp.height) * fr.height;
+    var left = Math.max(12, Math.min(window.innerWidth - dispW - 20, srcCx - dispW / 2));
+    var pal = document.getElementById('sbPalette');
+    var minTop = pal ? Math.round(pal.getBoundingClientRect().bottom) + 10 : 40;
+    var top = Math.max(minTop, Math.min(window.innerHeight - dispH - 48, srcCy - dispH / 2));
     pin.style.left = left + 'px';
     pin.style.top = top + 'px';
     pin.style.width = dispW + 'px';
@@ -1346,9 +1359,51 @@
     var resHandle = document.createElement('div');
     resHandle.className = 'sb-pin-resize';
 
+    function setPinW(w, keepCenter) {
+      var oldW = parseFloat(pin.style.width), oldH = parseFloat(pin.style.height);
+      var nw = Math.round(clampPinW(w)), nh = Math.round(nw * aspect);
+      pin.style.width = nw + 'px';
+      pin.style.height = nh + 'px';
+      if (keepCenter) {
+        var cx = parseFloat(pin.style.left) + oldW / 2, cy = parseFloat(pin.style.top) + oldH / 2;
+        pin.style.left = Math.max(0, Math.min(window.innerWidth - Math.min(nw, 80), cx - nw / 2)) + 'px';
+        pin.style.top = Math.max(36, Math.min(window.innerHeight - 40, cy - nh / 2)) + 'px';
+      }
+      updateZoomLabel();
+    }
+    var zoomBar = document.createElement('div');
+    zoomBar.className = 'sb-pin-zoom';
+    zoomBar.innerHTML = '<button type="button" data-pz="-" title="작게">－</button>' +
+      '<button type="button" data-pz="1" title="원래 크기">1×</button>' +
+      '<button type="button" data-pz="2" title="2배">2×</button>' +
+      '<button type="button" data-pz="3" title="3배">3×</button>' +
+      '<button type="button" data-pz="+" title="크게">＋</button>' +
+      '<span class="sb-pin-zoom-val"></span>';
+    var zoomVal = zoomBar.querySelector('.sb-pin-zoom-val');
+    function updateZoomLabel() {
+      var r = parseFloat(pin.style.width) / baseW;
+      zoomVal.textContent = (Math.round(r * 10) / 10) + '배';
+      Array.prototype.forEach.call(zoomBar.querySelectorAll('[data-pz]'), function (b) {
+        var n = parseFloat(b.getAttribute('data-pz'));
+        b.classList.toggle('is-on', n > 0 && Math.abs(r - n) < 0.05);
+      });
+    }
+    zoomBar.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    zoomBar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pz]');
+      if (!b) return;
+      e.stopPropagation();
+      var v = b.getAttribute('data-pz'), cur = parseFloat(pin.style.width);
+      if (v === '-') setPinW(cur * 0.8, true);
+      else if (v === '+') setPinW(cur * 1.25, true);
+      else setPinW(baseW * parseFloat(v), true);
+    });
+
     pin.appendChild(img);
     pin.appendChild(closeBtn);
     pin.appendChild(resHandle);
+    pin.appendChild(zoomBar);
+    updateZoomLabel();
     pinLayer.appendChild(pin);
 
     pin.addEventListener('contextmenu', function (e) {
@@ -1360,14 +1415,11 @@
     pin.addEventListener('wheel', function (e) {
       e.preventDefault();
       var ratio = e.deltaY < 0 ? 1.09 : 0.91;
-      var curW = parseFloat(pin.style.width);
-      var newW = Math.max(90, Math.min(window.innerWidth * 0.85, curW * ratio));
-      pin.style.width = Math.round(newW) + 'px';
-      pin.style.height = Math.round(newW * (sh / sw)) + 'px';
+      setPinW(parseFloat(pin.style.width) * ratio, false);
     }, { passive: false });
 
     pin.addEventListener('pointerdown', function (e) {
-      if (e.target === closeBtn || e.target === resHandle) return;
+      if (e.target === closeBtn || e.target === resHandle || zoomBar.contains(e.target)) return;
       e.stopPropagation();
       pin.setPointerCapture(e.pointerId);
       var ox = e.clientX - parseFloat(pin.style.left);
@@ -1390,9 +1442,7 @@
       var startX = e.clientX;
       var startW = parseFloat(pin.style.width);
       function onMove(mv) {
-        var nw = Math.max(90, Math.min(window.innerWidth * 0.85, startW + (mv.clientX - startX)));
-        pin.style.width = Math.round(nw) + 'px';
-        pin.style.height = Math.round(nw * (sh / sw)) + 'px';
+        setPinW(startW + (mv.clientX - startX), false);
       }
       function onUp() {
         resHandle.removeEventListener('pointermove', onMove);
