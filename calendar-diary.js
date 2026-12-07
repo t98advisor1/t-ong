@@ -16,7 +16,10 @@
     { id: 'memo', label: '메모' }
   ];
   // [도구, 아이콘, 이름, 단축키]  — 스마트 판서 보드와 같은 글자를 씁니다.
-  var PEN_TOOLS = [['pen', '✒️', '펜', 'P'], ['hl', '🖍', '형광펜', 'H'], ['text', '🅣', '텍스트', 'T'], ['stamp', '⭐', '스탬프', 'S'], ['erase', '🧽', '지우개', 'E']];
+  var PEN_TOOLS = [['pen', '✒️', '펜', 'P'], ['hl', '🖍', '형광펜', 'H'], ['text', '🅣', '텍스트', 'T'], ['erase', '🧽', '지우개', 'E'],
+    ['num', '①', '번호', 'S'], ['sq', '🔢', '사각번호', 'Q'], ['stamp', '⭐', '스탬프', 'I'],
+    ['line', '╱', '직선', 'L'], ['rect', '▭', '사각형', 'R'], ['ellipse', '◯', '원', 'C']];
+  var SHAPE_TOOLS = { line: 1, rect: 1, ellipse: 1 };
   var STAMPS = ['⭐', '✅', '❗', '❤️', '👍', '🎉', '📌', '🔥', '참 잘했어요', '중요', '완료', '마감', '시험', '회의', '출장', '확인'];
   var PEN_COLORS = [['#1b2e5a', '남색'], ['#111827', '검정'], ['#dc2626', '빨강'], ['#2563eb', '파랑'], ['#16a34a', '초록'], ['#facc15', '노랑']];
   var PEN_SIZES = [[1.4, '가늘게'], [2.4, '보통'], [4, '굵게']];
@@ -234,7 +237,7 @@
         '<div class="tdy-nav"><button type="button" data-nav="-1">◀ 이전</button><button type="button" data-nav="0">오늘</button><button type="button" data-nav="1">다음 ▶</button></div>' +
         '<div class="tdy-zoom" role="group" aria-label="확대">' +
           '<button type="button" data-zoom="-" title="작게 (-)">－</button>' +
-          '<button type="button" data-zoom="1" id="tdyZoomVal" title="원래 크기로 (0)">100%</button>' +
+          '<button type="button" data-zoom="1" id="tdyZoomVal" title="원래 크기로 (Ctrl+1)">100%</button>' +
           '<button type="button" data-zoom="+" title="크게 (+ · 두 손가락으로 벌려도 됩니다)">＋</button>' +
           '<button type="button" data-zoom="one" id="tdyOneBtn" title="한 쪽만 크게 보기 (O)">📄 한 쪽</button>' +
         '</div>' +
@@ -245,7 +248,7 @@
       '</div>' +
       '<div class="tdy-stage">' +
         '<div class="tdy-penbar" id="tdyPenBar" hidden>' +
-          '<div class="tdy-pen-group">' + PEN_TOOLS.map(function (t) { return '<button type="button" data-pen-tool="' + t[0] + '" data-k="' + t[3] + '" title="' + t[2] + ' (' + t[3] + ')"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>'; }).join('') + '</div>' +
+          '<div class="tdy-pen-group tools">' + PEN_TOOLS.map(function (t) { return '<button type="button" data-pen-tool="' + t[0] + '" data-k="' + t[3] + '" title="' + t[2] + ' (' + t[3] + ')"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>'; }).join('') + '</div>' +
           '<div class="tdy-pen-group sws">' + PEN_COLORS.map(function (c) { return '<button type="button" class="sw" data-pen-color="' + c[0] + '" title="' + c[1] + ' (' + COLOR_KEYS[c[0]] + ')" style="--c:' + c[0] + '"></button>'; }).join('') + '</div>' +
           '<div class="tdy-pen-group">' + PEN_SIZES.map(function (z) { return '<button type="button" class="sz" data-pen-size="' + z[0] + '" title="' + z[1] + '"><i style="width:' + (z[0] * 2 + 2) + 'px;height:' + (z[0] * 2 + 2) + 'px"></i></button>'; }).join('') + '</div>' +
           '<div class="tdy-pen-group"><button type="button" data-pen-act="undo" data-k="Z" title="되돌리기 (Z · Ctrl+Z)"><b>↶</b><small>되돌리기</small></button><button type="button" data-pen-act="redo" data-k="X" title="다시 실행 (X)"><b>↷</b><small>다시</small></button><button type="button" data-pen-act="clear" data-k="⇧E" title="지금 보이는 쪽의 손글씨를 지웁니다 (Shift+E)"><b>🗑</b><small>쪽 지우기</small></button></div>' +
@@ -254,7 +257,7 @@
         '<div class="tdy-stamps" id="tdyStamps" hidden><p>스탬프를 고른 뒤 쪽을 누르세요</p><div>' + STAMPS.map(function (x) {
           return '<button type="button" data-stamp="' + x + '" class="' + (x.length > 2 ? 'seal' : '') + '">' + x + '</button>';
         }).join('') + '</div></div>' +
-        '<button type="button" class="tdy-fitbtn" id="tdyFitBtn" title="전체 보기 (0)">↩ 전체 보기</button>' +
+        '<button type="button" class="tdy-fitbtn" id="tdyFitBtn" title="전체 보기 (Ctrl+1)">↩ 전체 보기</button>' +
         '<div class="tdy-view" id="tdyView"><div class="tdy-sizer" id="tdySizer">' +
           '<div class="tdy-book" id="tdyBook"><section class="tdy-page L" id="tdyPageL"></section><div class="tdy-spine"></div><section class="tdy-page R" id="tdyPageR"></section></div>' +
         '</div></div>' +
@@ -357,7 +360,7 @@
       if (view.scrollTo) view.scrollTo({ left: tl, top: tt, behavior: 'smooth' }); else { view.scrollLeft = tl; view.scrollTop = tt; }
     });
     if (!pen.on) setPenOn(true);
-    flash('크게 펼쳤습니다 · 펜으로 쓰세요 (↩ 전체 보기: 0)');
+    flash('크게 펼쳤습니다 · 펜으로 쓰세요 (↩ 전체 보기)');
   }
   function onZoomBtn(e) {
     var b = e.target.closest('[data-zoom]'); if (!b) return;
@@ -406,13 +409,12 @@
         if (!ch) { g.noDrag = true; return; }
         closeTextEditor(true);
         if (!canAnimate()) { g.noDrag = true; return; }
-        if (narrow()) g.drag = { single: true, n: n, ch: ch };
-        else g.drag = { leaf: startLeaf(ch, n), n: n };
+        g.drag = { leaf: startLeaf(ch, n), n: n, single: narrow() };
         g.x0 = e.clientX;
       }
       if (g.drag) {
         var w = book.getBoundingClientRect().width;
-        if (g.drag.single) { sizer.style.transition = 'none'; sizer.style.transform = 'translateX(' + dx * 0.9 + 'px) rotate(' + (dx / w * 3) + 'deg)'; sizer.style.opacity = String(1 - Math.min(0.6, Math.abs(dx) / w)); }
+        if (g.drag.single) g.drag.leaf.set((g.drag.n > 0 ? -(e.clientX - g.x0) : (e.clientX - g.x0)) / (w * 0.9));
         else g.drag.leaf.set((g.drag.n > 0 ? -(e.clientX - g.x0) : (e.clientX - g.x0)) / (w * 0.5));
       }
     }, { passive: true });
@@ -427,12 +429,6 @@
         var h = was.hist, v = 0;
         if (h.length > 1) { var a = h[0], b = h[h.length - 1]; v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]); }
         var toward = was.drag.n > 0 ? -v : v;   // 넘기는 방향 속도(px/ms)
-        if (was.drag.single) {
-          var commitS = e.type !== 'pointercancel' && (Math.abs(dx) > 70 || toward > 0.45);
-          sizer.style.transition = ''; sizer.style.transform = ''; sizer.style.opacity = '';
-          if (commitS) slide(was.drag.ch, was.drag.n, true);
-          return;
-        }
         var lf = was.drag.leaf, commit = e.type !== 'pointercancel' && (lf.get() > 0.33 || toward > 0.45) && toward > -0.3;
         lf.finish(commit, toward * 1.6);
         return;
@@ -539,6 +535,144 @@
     }
     ctx.restore();
   }
+  // 번호 스탬프: 이 쪽에서 아직 안 쓴 가장 작은 번호 (0 · SS 로 1번부터 다시)
+  function nextNum(key) {
+    var ser = ink['#ser:' + key] || 0, used = {};
+    (ink[key] || []).forEach(function (o) { if (o.t === 'num' && (o.ser || 0) === ser) used[o.n] = true; });
+    var n = 1; while (used[n]) n++; return n;
+  }
+  function resetNums() {
+    var keys = curSingle ? [inkKey(state.side)] : [inkKey('L'), inkKey('R')], any = false;
+    keys.forEach(function (k) {
+      var ser = ink['#ser:' + k] || 0;
+      if ((ink[k] || []).some(function (o) { return o.t === 'num' && (o.ser || 0) === ser; })) { ink['#ser:' + k] = ser + 1; any = true; }
+    });
+    if (any) saveInk();
+    flash('다음 번호 스탬프는 1번부터 찍힙니다.');
+  }
+  function drawNum(ctx, s, W, H) {
+    var R = s.f * W, x = s.x * W, y = s.y * H;
+    s.b = [r4((x - R) / W), r4((y - R) / H), r4((x + R) / W), r4((y + R) / H)];
+    ctx.save();
+    ctx.fillStyle = s.c; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, R * 0.12);
+    ctx.beginPath();
+    if (s.sh === 's') { var k = R * 0.25; ctx.moveTo(x - R + k, y - R); ctx.arcTo(x + R, y - R, x + R, y + R, k); ctx.arcTo(x + R, y + R, x - R, y + R, k); ctx.arcTo(x - R, y + R, x - R, y - R, k); ctx.arcTo(x - R, y - R, x + R, y - R, k); ctx.closePath(); }
+    else ctx.arc(x, y, R, 0, Math.PI * 2);
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = R * 0.3; ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 ' + Math.round(R * (s.n > 9 ? 1.0 : 1.25)) + 'px ' + FONT;
+    ctx.fillText(String(s.n), x, y + R * 0.06);
+    ctx.restore();
+  }
+  // 도형을 점 목록(쪽 크기 비율)으로 만듭니다. 손글씨 획과 같은 방식으로 저장되어 지우개·되돌리기가 그대로 됩니다.
+  function shapePoints(sh, W, H) {
+    var pts = [], i;
+    if (sh.type === 'line') pts = [[sh.x1, sh.y1], [sh.x2, sh.y2]];
+    else if (sh.type === 'poly') pts = sh.pts;
+    else {
+      var x0 = sh.x1 != null ? Math.min(sh.x1, sh.x2) : sh.x, y0 = sh.y1 != null ? Math.min(sh.y1, sh.y2) : sh.y;
+      var w = sh.x1 != null ? Math.abs(sh.x2 - sh.x1) : sh.w, h = sh.y1 != null ? Math.abs(sh.y2 - sh.y1) : sh.h;
+      if (sh.type === 'rect') pts = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h], [x0, y0]];
+      else for (i = 0; i <= 72; i++) { var a = i / 72 * Math.PI * 2; pts.push([x0 + w / 2 + Math.cos(a) * w / 2, y0 + h / 2 + Math.sin(a) * h / 2]); }
+    }
+    var out = [];
+    // 사각형·삼각형 변은 점을 촘촘히 넣어 굵기가 고르게 보이게 합니다.
+    for (i = 0; i < pts.length; i++) {
+      if (i && sh.type !== 'line' && sh.type !== 'circle') {
+        var p0 = pts[i - 1], p1 = pts[i];
+        for (var t = 0.1; t < 1; t += 0.1) out.push(r4((p0[0] + (p1[0] - p0[0]) * t) / W), r4((p0[1] + (p1[1] - p0[1]) * t) / H));
+      }
+      out.push(r4(pts[i][0] / W), r4(pts[i][1] / H));
+    }
+    return out;
+  }
+  // 손으로 그린 선 → 직선·삼각형·사각형·원·별 (스마트 판서 보드와 같은 규칙)
+  function rdp(points, eps) {
+    if (points.length < 3) return points.slice();
+    var a = points[0], b = points[points.length - 1], maxD = -1, idx = 0;
+    var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    for (var i = 1; i < points.length - 1; i++) {
+      var d = Math.abs(dy * points[i].x - dx * points[i].y + b.x * a.y - b.y * a.x) / len;
+      if (d > maxD) { maxD = d; idx = i; }
+    }
+    if (maxD <= eps) return [a, b];
+    return rdp(points.slice(0, idx + 1), eps).slice(0, -1).concat(rdp(points.slice(idx), eps));
+  }
+  function resamplePath(pts, n, pathLen) {
+    var step = pathLen / n, out = [{ x: pts[0].x, y: pts[0].y }], acc = 0;
+    for (var i = 1; i < pts.length && out.length < n; i++) {
+      var a = pts[i - 1], b = pts[i], d = Math.hypot(b.x - a.x, b.y - a.y);
+      while (acc + d >= step && out.length < n) {
+        var t = (step - acc) / d;
+        a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+        out.push(a); d = Math.hypot(b.x - a.x, b.y - a.y); acc = 0;
+      }
+      acc += d;
+    }
+    return out;
+  }
+  function detectStar(pts, pathLen, k) {
+    var N = 160, rs = resamplePath(pts, N, pathLen);
+    if (rs.length < N * 0.8) return null;
+    var cx = 0, cy = 0;
+    rs.forEach(function (p) { cx += p.x; cy += p.y; });
+    cx /= rs.length; cy /= rs.length;
+    var raw = rs.map(function (p) { return Math.hypot(p.x - cx, p.y - cy); });
+    var L = raw.length, r = raw.map(function (_, i) { return (raw[(i - 2 + L) % L] + raw[(i - 1 + L) % L] + raw[i] + raw[(i + 1) % L] + raw[(i + 2) % L]) / 5; });
+    var maxR = Math.max.apply(null, r);
+    if (maxR < 20 * k) return null;
+    var minIdx = 0;
+    r.forEach(function (v, i) { if (v < r[minIdx]) minIdx = i; });
+    if (r[minIdx] > 0.6 * maxR) return null;
+    var peaks = [], high = false, best = -1;
+    for (var q = 0; q <= L; q++) {
+      var i = (minIdx + q) % L;
+      if (!high && r[i] > 0.75 * maxR) { high = true; best = i; }
+      else if (high && r[i] > r[best]) best = i;
+      if (high && (r[i] < 0.6 * maxR || q === L)) { high = false; peaks.push(best); }
+    }
+    if (peaks.length !== 5) return null;
+    var R = 0;
+    peaks.forEach(function (pi) { R += Math.hypot(rs[pi].x - cx, rs[pi].y - cy); });
+    R /= 5;
+    var top = peaks.reduce(function (a, b) { return rs[b].y < rs[a].y ? b : a; });
+    var rot = Math.atan2(rs[top].y - cy, rs[top].x - cx), verts = [];
+    for (var v = 0; v <= 10; v++) { var rr = v % 2 ? R * 0.4 : R, ang = rot + v * Math.PI / 5; verts.push([cx + rr * Math.cos(ang), cy + rr * Math.sin(ang)]); }
+    return { type: 'poly', pts: verts };
+  }
+  function recognizeShape(pts, k) {
+    // k: 화면 1px 이 캔버스에서 몇 px 인지 (확대해도 같은 손놀림으로 인식되게)
+    if (!pts || pts.length < 6) return null;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, pathLen = 0;
+    pts.forEach(function (p, i) {
+      minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+      if (i) pathLen += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+    });
+    var w = maxX - minX, h = maxY - minY, diag = Math.hypot(w, h);
+    if (diag < 24 * k) return null;
+    var s0 = pts[0], s1 = pts[pts.length - 1], chord = Math.hypot(s1.x - s0.x, s1.y - s0.y);
+    if (chord > 0.9 * pathLen) {
+      var x2 = s1.x, y2 = s1.y, ang = Math.abs(Math.atan2(s1.y - s0.y, s1.x - s0.x) * 180 / Math.PI);
+      if (ang < 7 || ang > 173) y2 = s0.y; else if (Math.abs(ang - 90) < 7) x2 = s0.x;
+      return { type: 'line', x1: s0.x, y1: s0.y, x2: x2, y2: y2 };
+    }
+    if (chord > Math.max(40 * k, 0.3 * diag)) return null;
+    var star = detectStar(pts, pathLen, k);
+    if (star) return star;
+    var far = 0, farD = -1;
+    pts.forEach(function (p, i) { var dd = Math.hypot(p.x - s0.x, p.y - s0.y); if (dd > farD) { farD = dd; far = i; } });
+    var eps = 0.07 * diag;
+    var poly = rdp(pts.slice(0, far + 1), eps).slice(0, -1).concat(rdp(pts.slice(far).concat([s0]), eps));
+    var corners = [];
+    poly.slice(0, -1).forEach(function (p) {
+      if (!corners.some(function (c) { return Math.hypot(c.x - p.x, c.y - p.y) < 0.15 * diag; })) corners.push(p);
+    });
+    if (corners.length === 3) return { type: 'poly', pts: corners.concat([corners[0]]).map(function (p) { return [p.x, p.y]; }) };
+    if (corners.length === 4) return { type: 'rect', x: minX, y: minY, w: w, h: h };
+    var ratio = w / Math.max(1, h);
+    if (ratio > 0.82 && ratio < 1.22) { var rr = (w + h) / 2, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2; return { type: 'circle', x: cx - rr / 2, y: cy - rr / 2, w: rr, h: rr }; }
+    return { type: 'circle', x: minX, y: minY, w: w, h: h };
+  }
   function hitItem(list, nx, ny, pad) {
     for (var i = list.length - 1; i >= 0; i--) {
       var b = list[i].b; if (!b || list[i].p) continue;
@@ -547,6 +681,7 @@
     return -1;
   }
   function drawStroke(ctx, s, W, H) {
+    if (s.t === 'num') return drawNum(ctx, s, W, H);
     if (s.t === 'stamp' || s.t === 'text') return drawItem(ctx, s, W, H);
     var p = s.p; if (!p || p.length < 2) return;
     ctx.save();
@@ -635,14 +770,19 @@
       var rect = c.getBoundingClientRect(), sxr = c.width / rect.width, syr = c.height / rect.height;
       // 펜 지우개 끝(버튼 5)·S펜 옆 버튼(버튼 2)을 누른 채 쓰면 지우개가 됩니다.
       var tool = e.button === 5 || (e.buttons & 32) || (isPen && e.button === 2) ? 'erase' : pen.tool;
-      if (tool === 'stamp' || tool === 'text') {
+      if (tool === 'stamp' || tool === 'text' || tool === 'num' || tool === 'sq') {
         var nx0 = (e.clientX - rect.left) / rect.width, ny0 = (e.clientY - rect.top) / rect.height;
         suppressClick = Date.now() + 400;
+        if (tool === 'num' || tool === 'sq') {
+          var key0 = c.dataset.key, ser = ink['#ser:' + key0] || 0;
+          addItem(c, { t: 'num', sh: tool === 'sq' ? 's' : 'c', n: nextNum(key0), ser: ser, x: r4(nx0), y: r4(ny0), f: r4(0.026 * sizeMul(pen.size)), c: sealColor() });
+          return;
+        }
         if (tool === 'stamp') { addItem(c, { t: 'stamp', s: pen.stamp, x: r4(nx0), y: r4(ny0), f: r4(0.075 * sizeMul(pen.size) * (pen.stamp.length > 2 ? 0.5 : 1)), c: sealColor() }); return; }
         openTextEditor(page, c, nx0, ny0);
         return;
       }
-      inkDown = { id: e.pointerId, c: c, rect: rect, tool: tool, removed: [],
+      inkDown = { id: e.pointerId, c: c, rect: rect, tool: tool, removed: [], shape: SHAPE_TOOLS[tool] ? tool : null,
         s: { t: tool === 'hl' ? 'hl' : 'pen', c: tool === 'hl' ? (pen.color === '#1b2e5a' || pen.color === '#111827' ? '#facc15' : pen.color) : pen.color,
           w: (tool === 'hl' ? 7 + pen.size * 3 : pen.size) / rect.width, p: [], r: [] } };
       inkDown.abort = function () {
@@ -655,6 +795,22 @@
         var x = (ev.clientX - rect.left) * sxr, y = (ev.clientY - rect.top) * syr;
         if (inkDown.tool === 'erase') { eraseAt(c, x, y); return; }
         var s = inkDown.s, n = s.p.length;
+        // 도형 도구(직선·사각형·원): 누른 곳에서 지금 손끝까지 반듯한 도형을 그립니다.
+        if (inkDown.shape || inkDown.snapped) {
+          if (!inkDown.from) { inkDown.from = [x, y]; }
+          var sh = inkDown.shape ? { type: inkDown.shape === 'ellipse' ? 'circle' : inkDown.shape, x1: inkDown.from[0], y1: inkDown.from[1], x2: x, y2: y } : inkDown.snapped;
+          if (!inkDown.shape) { if (sh.type !== 'line') return; sh.x2 = x; sh.y2 = y; }
+          s.p = shapePoints(sh, c.width, c.height); s.r = [];
+          drawInk(c); drawStroke(c.getContext('2d'), s, c.width, c.height);
+          return;
+        }
+        // 그리다 멈추고 꾹(0.55초) 누르고 있으면 반듯한 도형으로 바꿉니다.
+        var a = inkDown.anchor;
+        if (!a || Math.hypot(x - a[0], y - a[1]) > 6 * sxr) {
+          inkDown.anchor = [x, y];
+          clearTimeout(inkDown.hold);
+          inkDown.hold = setTimeout(snapHeld, 550);
+        }
         var nx = Math.round(x / c.width * 10000) / 10000, ny = Math.round(y / c.height * 10000) / 10000;
         if (n && Math.abs(s.p[n - 2] - nx) < 0.0008 && Math.abs(s.p[n - 1] - ny) < 0.0008) return;
         s.p.push(nx, ny); s.r.push(ev.pressure && ev.pointerType === 'pen' ? Math.round(ev.pressure * 100) / 100 : 0.5);
@@ -667,6 +823,18 @@
         ctx.beginPath(); ctx.moveTo(s.p[L - 4] * c.width, s.p[L - 3] * c.height); ctx.lineTo(nx * c.width, ny * c.height); ctx.stroke();
         ctx.restore();
       }
+      function snapHeld() {
+        if (!inkDown || inkDown.snapped || inkDown.shape || inkDown.tool === 'erase') return;
+        var s = inkDown.s, pts = [];
+        for (var i = 0; i < s.p.length; i += 2) pts.push({ x: s.p[i] * c.width, y: s.p[i + 1] * c.height });
+        var sh = recognizeShape(pts, sxr);
+        if (!sh) return;
+        if (sh.type === 'line') { sh.x1 = pts[0].x; sh.y1 = pts[0].y; }
+        inkDown.snapped = sh;
+        s.p = shapePoints(sh, c.width, c.height); s.r = [];
+        drawInk(c); drawStroke(c.getContext('2d'), s, c.width, c.height);
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {}
+      }
       function move(ev) {
         if (ev.pointerId !== inkDown.id) return;
         ev.preventDefault();
@@ -677,7 +845,12 @@
         if (ev.pointerId !== inkDown.id) return;
         window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
         var d = inkDown; inkDown = null;
+        clearTimeout(d.hold);
         suppressClick = Date.now() + 350;
+        if (d.shape && d.s.p.length >= 4) {
+          var bw = 0; for (var q = 2; q < d.s.p.length; q += 2) bw = Math.max(bw, Math.abs(d.s.p[q] - d.s.p[0]) * d.c.width + Math.abs(d.s.p[q + 1] - d.s.p[1]) * d.c.height);
+          if (bw < 6 * sxr) d.s.p = [];
+        }
         var key = d.c.dataset.key;
         if (d.tool === 'erase') { if (d.removed.length) { pushUndo({ key: key, type: 'erase', removed: d.removed }); saveInk(); } }
         else if (d.s.p.length >= 2) { (ink[key] = ink[key] || []).push(d.s); pushUndo({ key: key, type: 'add' }); saveInk(); }
@@ -808,67 +981,84 @@
   function go(change, dir) {
     if (busy) return;
     if (!dir || !canAnimate()) { change(); paint(); return; }
-    if (narrow()) { return slide(change, dir); }
-    var lf = startLeaf(change, dir);
-    lf.finish(true, 0);
+    startLeaf(change, dir).finish(true, 0);
   }
-  // 종이 넘김: 한 장을 세로 띠 여러 개로 잘라 경첩처럼 이어 붙입니다.
-  // 바깥 끝이 먼저 들리고 안쪽이 따라오면서, 종이가 둥글게 휘어(말리며) 넘어갑니다.
-  var STRIPS = 16;
+  // 종이 넘김: 한 장을 가는 세로 띠로 잘라 경첩처럼 이어 붙이고, 띠마다 조금씩 꺾어
+  // 둥근 원통처럼 말리게 합니다. 말린 부분(접힌 곳)이 바깥에서 안쪽으로 굴러 가며 넘어가고,
+  // 접힌 곳 바로 앞 아래 쪽에는 그림자가 지고, 말린 면은 빛을 받는 각도에 따라 밝기가 바뀝니다.
+  var STRIPS = 24, CURL = 0.36;
+  function blankPage() { var d = document.createElement('section'); d.className = 'tdy-page tdy-blank'; return d; }
   function startLeaf(change, dir) {
+    var single = curSingle;
     var snap = JSON.stringify(state), oldTitle = lastTitle;
-    var oldL = cloneWithInk(pageL), oldR = cloneWithInk(pageR);
+    var vis = single ? (state.side === 'R' ? pageR : pageL) : null;
+    var oldL = cloneWithInk(pageL), oldR = cloneWithInk(pageR), oldVis = single ? cloneWithInk(vis) : null;
     change(); paint();
     if (!titleEl.classList.contains('warn')) titleEl.textContent = oldTitle;   // 다 넘어간 뒤에 제목을 바꿉니다
-    var newL = cloneWithInk(pageL), newR = cloneWithInk(pageR);
+    var newVis = single ? cloneWithInk(state.side === 'R' ? pageR : pageL) : null;
+    var newL = single ? null : cloneWithInk(pageL), newR = single ? null : cloneWithInk(pageR);
     busy = true;
-    var W = pageL.offsetWidth, H = pageL.offsetHeight, sw = W / STRIPS;
-    var hold = document.createElement('div'); hold.className = 'tdy-hold ' + (dir > 0 ? 'L' : 'R');
-    hold.appendChild(dir > 0 ? oldL : oldR);
-    var under = document.createElement('div'); under.className = 'tdy-under ' + (dir > 0 ? 'R' : 'L');
-    var leaf = document.createElement('div'); leaf.className = 'tdy-curl ' + (dir > 0 ? 'fwd' : 'back');
-    var frontSrc = dir > 0 ? oldR : oldL, backSrc = dir > 0 ? newL : newR;
+    // 한 쪽 보기: 앞으로는 지금 쪽이 왼쪽으로 말려 넘어가고, 뒤로는 앞 쪽이 왼쪽에서 말려 돌아옵니다.
+    var reverse = single && dir < 0;
+    var hinge = single || dir > 0 ? 'fwd' : 'back';
+    var W = (single ? (state.side === 'R' ? pageR : pageL) : pageL).offsetWidth;
+    var H = pageL.offsetHeight || pageR.offsetHeight, sw = W / STRIPS;
+    var extra = [];
+    if (!single) {
+      var hold = document.createElement('div'); hold.className = 'tdy-hold ' + (dir > 0 ? 'L' : 'R');
+      hold.appendChild(dir > 0 ? oldL : oldR); extra.push(hold);
+    } else if (reverse) {
+      var hold1 = document.createElement('div'); hold1.className = 'tdy-hold one';
+      hold1.appendChild(oldVis); extra.push(hold1);
+    }
+    var under = document.createElement('div'); under.className = 'tdy-under ' + (single ? 'one' : (dir > 0 ? 'R' : 'L'));
+    var leaf = document.createElement('div'); leaf.className = 'tdy-curl ' + hinge + (single ? ' one' : '');
+    var frontSrc = single ? (reverse ? newVis : oldVis) : (dir > 0 ? oldR : oldL);
+    var backSrc = single ? blankPage() : (dir > 0 ? newL : newR);
     function piece(src, off, cls) {
       var f = document.createElement('div'); f.className = 'tdy-cface ' + cls;
       var win = document.createElement('div'); win.className = 'tdy-cwin';
-      var pg = cloneWithInk(src);
+      var pg = src.classList.contains('tdy-blank') ? blankPage() : cloneWithInk(src);
       pg.style.width = W + 'px'; pg.style.height = H + 'px'; pg.style.left = (-off) + 'px';
       win.appendChild(pg); f.appendChild(win);
       var sh = document.createElement('i'); sh.className = 'tdy-shade'; f.appendChild(sh);
       return { face: f, shade: sh };
     }
-    var parent = leaf, strips = [];
+    var parent = leaf, strips = [], fwdHinge = hinge === 'fwd';
     for (var i = 0; i < STRIPS; i++) {
       var st = document.createElement('div'); st.className = 'tdy-strip';
-      st.style.width = (sw + 0.6) + 'px';
-      if (i === 0) { if (dir > 0) st.style.left = '0px'; else st.style.right = '0px'; }
-      else { if (dir > 0) st.style.left = sw + 'px'; else st.style.right = sw + 'px'; }
-      var fOff = dir > 0 ? i * sw : (STRIPS - 1 - i) * sw;
-      var bOff = dir > 0 ? (STRIPS - 1 - i) * sw : i * sw;
+      st.style.width = (sw + 0.8) + 'px';
+      var pos = i === 0 ? '0px' : sw + 'px';
+      if (fwdHinge) st.style.left = pos; else st.style.right = pos;
+      var fOff = fwdHinge ? i * sw : (STRIPS - 1 - i) * sw;
+      var bOff = fwdHinge ? (STRIPS - 1 - i) * sw : i * sw;
       var fp = piece(frontSrc, fOff, 'front'), bp = piece(backSrc, bOff, 'back');
       st.appendChild(fp.face); st.appendChild(bp.face);
       parent.appendChild(st); parent = st;
       strips.push({ el: st, fs: fp.shade, bs: bp.shade });
     }
-    book.appendChild(hold); book.appendChild(under); book.appendChild(leaf);
-    var prog = 0, raf = 0, LEAD = 0.55;
-    function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-    function set(p) {
-      prog = Math.max(0, Math.min(1, p));
-      var prev = 0, sign = dir > 0 ? -1 : 1;
+    extra.forEach(function (x) { book.appendChild(x); });
+    book.appendChild(under); book.appendChild(leaf);
+    var prog = 0, raf = 0, sign = fwdHinge ? -1 : 1, r = CURL * W / Math.PI;
+    function setRaw(q) {
+      // q: 0(펼침) ~ 1(다 넘어감). 접힌 곳 f 가 바깥 끝(1)에서 경첩(−CURL)까지 움직입니다.
+      var f = 1 - q * (1 + CURL), prev = 0;
       for (var i = 0; i < STRIPS; i++) {
-        var u = (i + 1) / STRIPS;
-        // 바깥(u=1)일수록 먼저 들립니다.
-        var f = Math.max(0, Math.min(1, prog * (1 + LEAD) - LEAD * (1 - u)));
-        var th = 180 * ease(f), d = th - prev; prev = th;
+        var u = (i + 0.5) / STRIPS;
+        var t = Math.max(0, Math.min(1, (u - f) / CURL));
+        var th = 180 * t, d = th - prev; prev = th;
         strips[i].el.style.transform = 'rotateY(' + (sign * d).toFixed(2) + 'deg)';
-        var r = th * Math.PI / 180;
-        // 빛을 받는 각도에 따라 띠마다 밝기를 바꿔 둥근 면처럼 보이게 합니다.
-        strips[i].fs.style.opacity = (Math.pow(Math.sin(r / 2), 1.6) * 0.38).toFixed(3);
-        strips[i].bs.style.opacity = (Math.pow(Math.cos(r / 2), 1.6) * 0.3).toFixed(3);
+        var rad = th * Math.PI / 180, lit = Math.sin(rad);
+        // 말린 곳 바깥쪽은 어둡게, 꼭대기는 살짝 밝게
+        strips[i].fs.style.opacity = (t > 0 && t < 1 ? 0.06 + Math.pow(lit, 0.8) * 0.34 * (th < 90 ? 1 : 1.25) : 0).toFixed(3);
+        strips[i].bs.style.opacity = (t > 0 ? (t < 1 ? 0.08 + lit * 0.3 : 0.1) : 0).toFixed(3);
       }
-      under.style.opacity = String(Math.sin(prog * Math.PI) * 0.9);
+      // 접힌 곳 바로 앞(새로 드러나는 쪽)에 지는 그림자
+      var x0 = Math.max(0, Math.min(1, f + r / W)) * 100, side = fwdHinge ? '90deg' : '270deg';
+      var depth = Math.sin(Math.min(1, q * 1.15) * Math.PI) * 0.34;
+      under.style.background = 'linear-gradient(' + side + ', rgba(0,0,0,0) ' + Math.max(0, x0 - 1).toFixed(1) + '%, rgba(40,26,6,' + depth.toFixed(3) + ') ' + x0.toFixed(1) + '%, rgba(40,26,6,0) ' + Math.min(100, x0 + 14).toFixed(1) + '%)';
     }
+    function set(p) { prog = Math.max(0, Math.min(1, p)); setRaw(reverse ? 1 - prog : prog); }
     set(0);
     return {
       dir: dir, set: set,
@@ -876,13 +1066,15 @@
       finish: function (commit, velocity) {
         cancelAnimationFrame(raf);
         var from = prog, to = commit ? 1 : 0, dist = Math.abs(to - from);
-        var dur = Math.max(200, Math.min(900, dist * 900 / Math.max(1, Math.abs(velocity || 0) * 2.2)));
+        var dur = Math.max(220, Math.min(950, dist * 950 / Math.max(1, Math.abs(velocity || 0) * 2.2)));
         var t0 = performance.now();
         function frame(now) {
-          var t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 2.4);
+          var t = Math.min(1, (now - t0) / dur);
+          // 처음엔 천천히 들리고, 가운데서 빨라졌다가, 내려앉을 때 부드럽게 멈춥니다.
+          var e = from === 0 && commit ? (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) : 1 - Math.pow(1 - t, 3);
           set(from + (to - from) * e);
           if (t < 1) { raf = requestAnimationFrame(frame); return; }
-          hold.remove(); under.remove(); leaf.remove();
+          extra.forEach(function (x) { x.remove(); }); under.remove(); leaf.remove();
           busy = false;
           if (!commit) { var st = JSON.parse(snap); Object.keys(st).forEach(function (k) { state[k] = st[k]; }); paint(); }
           else if (!titleEl.classList.contains('warn')) titleEl.textContent = lastTitle;
@@ -890,18 +1082,6 @@
         raf = requestAnimationFrame(frame);
       }
     };
-  }
-  function slide(change, dir, fromDrag) {
-    busy = true;
-    if (!fromDrag) sizer.classList.add(dir > 0 ? 'slide-out-l' : 'slide-out-r');
-    setTimeout(function () {
-      change(); paint();
-      sizer.classList.remove('slide-out-l', 'slide-out-r');
-      sizer.classList.add(dir > 0 ? 'slide-in-r' : 'slide-in-l');
-      void sizer.offsetWidth;
-      sizer.classList.remove('slide-in-r', 'slide-in-l');
-      setTimeout(function () { busy = false; }, 220);
-    }, fromDrag ? 0 : 180);
   }
   var ORDER = { year: 0, month: 1, week: 2, day: 3, memo: 4 };
   function step(k, n) {
@@ -988,10 +1168,11 @@
   }
   // ---------- 단축키 (스마트 판서 보드와 같은 글자) ----------
   var KEYS = [
-    ['쓰기', [['P', '펜'], ['H', '형광펜'], ['T', '텍스트'], ['S', '스탬프 (한 번 더: 고르기)'], ['1~6', '색: 빨강 · 초록 · 파랑 · 노랑 · 남색 · 검정'], ['Esc', '펜 끄기']]],
+    ['쓰기', [['P', '펜'], ['H', '형광펜'], ['T', '텍스트'], ['1~6', '색 (빨 · 초 · 파 · 노 · 남 · 검)'], ['R · C · L', '사각형 · 원 · 직선'], ['꾹 멈춤', '손으로 그린 도형을 반듯하게'], ['Esc', '펜 끄기']]],
+    ['스탬프', [['S · Q', '원형 · 사각 번호 스탬프'], ['SS · 0', '번호 1번부터 다시'], ['I', '스탬프 모음 (⭐ · 참 잘했어요 …)']]],
     ['고치기', [['Z · Ctrl+Z', '되돌리기'], ['X · Ctrl+Y', '다시 실행'], ['E', '지우개'], ['Shift+E', '이 쪽 손글씨 모두 지우기']]],
     ['넘기기', [['Space · →', '다음 쪽'], ['←', '이전 쪽'], ['Home', '오늘'], ['Y · M · W · D · N', '연간 · 월간 · 주간 · 하루 · 메모']]],
-    ['화면', [['Ctrl+1', '확대 (한 번 더 → 원래대로)'], ['+ / -', '크게 / 작게'], ['0', '전체 보기'], ['O', '한 쪽 크게'], ['F', '창 크기'], ['?', '단축키 보기']]]
+    ['화면', [['Ctrl+1', '확대 (한 번 더 → 전체 보기)'], ['+ / -', '크게 / 작게'], ['O', '한 쪽 크게'], ['F', '창 크기'], ['?', '단축키 보기']]]
   ];
   function toggleKeys() {
     var box = el('tdyKeys');
@@ -1004,6 +1185,7 @@
     box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('h3 button')) box.remove(); });
     pane.appendChild(box);
   }
+  var keyS = 0;
   var COLOR_BY_KEY = { '1': '#dc2626', '2': '#16a34a', '3': '#2563eb', '4': '#facc15', '5': '#1b2e5a', '6': '#111827' };
   document.addEventListener('keydown', function (e) {
     if (!active || pane.hidden) return;
@@ -1022,13 +1204,19 @@
     if (k === '?' || k === 'F1') { stop(); toggleKeys(); return; }
     if (COLOR_BY_KEY[k]) { stop(); if (!pen.on) setPenOn(true); pen.color = COLOR_BY_KEY[k]; if (pen.tool === 'erase') pen.tool = 'pen'; prefs.penColor = pen.color; writeJson(PREF_KEY, prefs); syncPenBar(); return; }
     if (e.shiftKey && low === 'e') { stop(); if (!pen.on) setPenOn(true); var cb = pane.querySelector('[data-pen-act="clear"]'); if (cb) cb.click(); return; }
-    var tools = { p: 'pen', h: 'hl', t: 'text', s: 'stamp', e: 'erase' };
-    if (tools[low]) { stop(); selectTool(tools[low]); return; }
+    if (low === 's' && !e.shiftKey) {
+      stop();
+      // S 를 빠르게 두 번 → 번호를 1번부터 다시 (스마트 판서 보드와 같음)
+      if (Date.now() - (keyS || 0) < 450) { keyS = 0; resetNums(); return; }
+      keyS = Date.now(); selectTool('num'); return;
+    }
+    var tools = { p: 'pen', h: 'hl', t: 'text', q: 'sq', i: 'stamp', e: 'erase', l: 'line', r: 'rect', c: 'ellipse' };
+    if (tools[low] && !e.shiftKey) { stop(); selectTool(tools[low]); return; }
     if (low === 'z') { stop(); undoInk(); return; }
     if (low === 'x') { stop(); redoInk(); return; }
     if (k === '+' || k === '=') { stop(); pane.querySelector('[data-zoom="+"]').click(); return; }
     if (k === '-' || k === '_') { stop(); pane.querySelector('[data-zoom="-"]').click(); return; }
-    if (k === '0') { stop(); animateZoom(1); return; }
+    if (k === '0') { stop(); resetNums(); return; }
     if (low === 'o') { stop(); pane.querySelector('[data-zoom="one"]').click(); return; }
     if (low === 'f') { var fb = el('calFullscreenToggleBtn'); if (fb) { stop(); fb.click(); } return; }
     var views = { y: 'year', m: 'month', w: 'week', d: 'day', n: 'memo' };

@@ -198,9 +198,9 @@
 .tdy-hold.L, .tdy-curl.back, .tdy-under.L { left: 10px; }
 .tdy-hold.R, .tdy-curl.fwd, .tdy-under.R { left: 50%; }
 .tdy-hold > .tdy-page { height: 100%; box-sizing: border-box; pointer-events: none; }
-.tdy-under { z-index: 4; pointer-events: none; opacity: 0; }
-.tdy-under.R { background: linear-gradient(90deg, rgba(40,28,10,.28), rgba(40,28,10,0) 55%); }
-.tdy-under.L { background: linear-gradient(270deg, rgba(40,28,10,.28), rgba(40,28,10,0) 55%); }
+.tdy-under { z-index: 4; pointer-events: none; }
+.tdy-hold.one, .tdy-curl.one, .tdy-under.one { left: 10px; width: calc(100% - 20px); }
+.tdy-blank { background: var(--tdy-paper); background-image: linear-gradient(90deg, rgba(60,45,20,.05), rgba(60,45,20,0) 30%); }
 .tdy-curl { z-index: 5; transform-style: preserve-3d; pointer-events: none; }
 .tdy-strip { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; will-change: transform; }
 .tdy-curl.fwd .tdy-strip { transform-origin: left center; }
@@ -371,4 +371,17 @@
 .tdy-keys-foot { margin: 10px 0 0; font-size: .74rem; color: #6b7280; }
 @media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
   .tdy-stamps { left: 8px; top: 96px; }
+}
+/* 넘기는 동안 복제한 쪽은 한 쪽 보기 규칙(왼쪽/오른쪽 숨김)과 관계없이 보여 줍니다 */
+.tdy-book .tdy-curl .tdy-page, .tdy-book .tdy-hold .tdy-page { display: flex !important; }
+/* 도구가 늘어 2칸으로 */
+.tdy-penbar { width: 86px; }
+.tdy-pen-group.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.tdy-pen-group.tools button { padding: 4px 1px; }
+.tdy-pen-group.tools button small { font-size: .56rem; letter-spacing: -.02em; }
+.tdy-stamps { left: 96px; }
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  .tdy-penbar { width: auto; }
+  .tdy-pen-group.tools { display: flex; }
+  .tdy-stamps { left: 8px; }
 }
