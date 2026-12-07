@@ -44,6 +44,7 @@
   <script src="./libs/pdf-lib.min.js"></script>
   <script src="./libs/pdf.min.js"></script>
   <link rel="stylesheet" href="/style.css?v=5.17.0-preview.90">
+  <link rel="stylesheet" href="./calendar-diary.css?v=0.1.0">
 </head>
 <body>
 
@@ -1568,6 +1569,7 @@
             <button type="button" class="cal-view-tab active" data-cal-view="month" role="tab" aria-selected="true">월간일정</button>
             <button type="button" class="cal-view-tab" data-cal-view="week" role="tab" aria-selected="false">주간일정</button>
             <button type="button" class="cal-view-tab" data-cal-view="day" role="tab" aria-selected="false">오늘일정</button>
+            <button type="button" class="cal-view-tab cal-diary-tab" id="calDiaryTab" role="tab" aria-selected="false">📖 다이어리</button>
           </div>
           <small class="cal-gesture-hint">휠·좌우 스와이프 이동 · 일정은 드래그(모바일 길게 누르기)</small>
         </div>
@@ -1588,6 +1590,7 @@
         <section id="calWeekPane" class="cal-week-pane" hidden>
           <div id="calWeekGrid" class="cal-week-grid"></div>
         </section>
+        <section id="calDiaryPane" class="tdy-pane" hidden></section>
         <section id="calTodayPane" class="cal-today-pane" hidden>
           <div class="cal-today-head"><strong id="calTodayLabel"></strong><button type="button" id="calTodayAddBtn" class="btn primary">＋ 오늘 일정 추가</button></div>
           <div id="calTodayList" class="cal-today-list"></div>
@@ -3533,6 +3536,7 @@
 
   <script src="./qr-lib.js"></script>
   <script src="/app.js?v=5.17.0-preview.90"></script>
+  <script src="./calendar-diary.js?v=0.1.0"></script>
   <script>
     // 스크린샷 사용설명서 모달(수업 메모보드, 문항 배점 설계기, 문서·PDF 올인원 변환기) 2단 분할 제거 & 전체화면 좌우 슬라이드 초기화
     (function initGuideSlideDecks() {

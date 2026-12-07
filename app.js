@@ -6561,7 +6561,7 @@ var ScheduleCalendar = (function () {
     document.body.classList.remove('calendar-editor-open');hidePropertyAdder();
   }
   function openNewEditor(){resetForm();showEditor();}
-  function render(){syncView();renderGrid();renderList();renderWeek();renderTodayView();}
+  function render(){syncView();renderGrid();renderList();renderWeek();renderTodayView();if(window.TongDiary)window.TongDiary.refresh();}
   function resetForm(){
     el('calEditId').value='';el('calTitleInput').value='';el('calStartInput').value=selectedDate||todayKey();el('calEndInput').value='';
     renderPropertyOptions('없음');el('calTargetInput').value='전체';el('calMemoInput').value='';
@@ -6687,7 +6687,8 @@ var ScheduleCalendar = (function () {
   function getData(){return events.slice();}function setData(value){events=Array.isArray(value)?value:[];save();render();}
   function getProperties(){return properties.slice();}
   function setProperties(value){var incoming=Array.isArray(value)?value:[];properties=unique((incoming.indexOf('없음')>=0?REQUIRED_PROPERTIES:DEFAULT_PROPERTIES).concat(incoming));saveProperties();renderPropertyOptions(properties[0]);}
-  return{init:init,open:open,render:render,getData:getData,setData:setData,getProperties:getProperties,setProperties:setProperties};
+  function addOn(key){selectedDate=key||todayKey();resetForm();showEditor();}
+  return{init:init,open:open,render:render,getData:getData,setData:setData,getProperties:getProperties,setProperties:setProperties,editEvent:editEvent,addOn:addOn,propertyClass:function(e){return propertyClass(eventProperty(e));}};
 })();
 
 // ===================================================================
@@ -12779,6 +12780,7 @@ window.AvatarManager = AvatarManager;
 window.SheetMemoPad = SheetMemoPad;
 window.TeacherSchedule = TeacherSchedule;
 window.StudentTimetable = StudentTimetable;
+window.ScheduleCalendar = ScheduleCalendar;
 window.TodayBriefing = TodayBriefing;
 
 })();
