@@ -1066,7 +1066,7 @@
       finish: function (commit, velocity) {
         cancelAnimationFrame(raf);
         var from = prog, to = commit ? 1 : 0, dist = Math.abs(to - from);
-        var dur = Math.max(480, Math.min(1400, dist * 1400 / Math.max(1, Math.abs(velocity || 0) * 1.2)));
+        var dur = Math.max(400, Math.min(1100, dist * 1100 / Math.max(1, Math.abs(velocity || 0) * 1.3)));
         var t0 = performance.now();
         function frame(now) {
           var t = Math.min(1, (now - t0) / dur);
