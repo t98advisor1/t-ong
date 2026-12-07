@@ -117,7 +117,7 @@
       L: head(String(y), 'YEAR') +
         '<label class="tdy-goal">올해 목표 <input data-store="yearGoal" data-key="' + y + '" value="' + esc(goal) + '" placeholder="예: 우리 반 모두 1년 무사히!"></label>' +
         yearPage(y, 0, list) + foot(y + ' · 1월–6월'),
-      R: head('', '') + '<div class="tdy-goal-sp"></div>' + yearPage(y, 6, list) + foot('7월–12월 · 달을 누르면 월간으로', true)
+      R: head('', '') + '<div class="tdy-goal-sp"></div>' + yearPage(y, 6, list) + foot('7월–12월 · 칸을 누르면 크게 · 달 이름을 누르면 월간으로', true)
     };
   }
 
@@ -1208,7 +1208,14 @@
       arr.splice(Number(b.dataset.del), 1); bucket(ul.dataset.list)[ul.dataset.key] = arr; saveStore(); paint(); return;
     }
     if (t.closest('input,textarea,label')) return;
-    if ((b = t.closest('[data-goto-month]'))) return openView('month', b.dataset.gotoMonth + '-01');
+    if ((b = t.closest('[data-goto-month]'))) {
+      // 연간: 달 이름(머리)을 누르면 월간으로, 칸의 나머지를 누르면 그 달 칸을 크게 펼칩니다.
+      var mk = b.dataset.gotoMonth, toMonth = t.closest('.tdy-ycell-h');
+      clearTimeout(dayTimer);
+      if (!toMonth && zoom > 1.01) return;
+      dayTimer = setTimeout(function () { if (toMonth) openView('month', mk + '-01'); else zoomToEl(b); }, 230);
+      return;
+    }
     if ((b = t.closest('[data-goto-day]'))) {
       var k = b.dataset.gotoDay;
       clearTimeout(dayTimer);

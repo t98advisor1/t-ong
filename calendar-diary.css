@@ -501,3 +501,7 @@ html .cal-editor-overlay .cal-form input, html .cal-editor-overlay .cal-form sel
 body.tdy-widget-float .floating-today-btn { right: 34px; bottom: 26px; touch-action: none; cursor: grab; }
 body.tdy-widget-float .floating-today-btn .ft-avatar-ring { transform: scale(.86); }
 body.tdy-widget-float .floating-today-btn.dragging { cursor: grabbing; transform: scale(1.06); transition: none; filter: drop-shadow(0 14px 24px rgba(15, 23, 42, .38)); }
+
+/* 연간: 칸을 누르면 크게, 달 이름을 누르면 월간으로 */
+.tdy-ycell-h b { cursor: pointer; text-decoration: underline dotted rgba(30,41,90,.35); text-underline-offset: 3px; }
+.tdy-ycell-h b::after { content: ' ›'; font-weight: 700; opacity: .5; }
