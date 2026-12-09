@@ -516,3 +516,16 @@ body.tdy-hide-widget .floating-today-btn { display: none !important; }
 @media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
   .tdy-stage > .tdy-view > .tdy-sizer { margin-top: 0; }
 }
+
+/* ===== 선택(↖): 고른 것 옮기기 · 크기 바꾸기 ===== */
+.tdy-pen-on.tdy-selecting .tdy-book > .tdy-page { cursor: default; }
+.tdy-selbar {
+  position: absolute; z-index: 7; display: flex; gap: 0; overflow: hidden;
+  background: #fff; border: 1px solid #c9cfdc; border-radius: 999px; box-shadow: 0 6px 18px rgba(15, 23, 42, .18);
+  font-family: 'Noto Sans KR', Pretendard, 'Malgun Gothic', sans-serif;
+}
+.tdy-selbar button { border: 0; background: transparent; color: #1b2e5a; font: inherit; font-weight: 800; font-size: .8rem; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+.tdy-selbar button + button { border-left: 1px solid #e1e5ee; }
+.tdy-selbar button:hover { background: #eef1f7; }
+.tdy-selbar button[data-sa="del"] { color: #b4232d; }
+.tdy-pen-group.tools [data-pen-tool="sel"] { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 6px; }

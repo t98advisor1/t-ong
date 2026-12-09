@@ -16,7 +16,7 @@
     { id: 'memo', label: '메모' }
   ];
   // [도구, 아이콘, 이름, 단축키]  — 스마트 판서 보드와 같은 글자를 씁니다.
-  var PEN_TOOLS = [['pen', '✒️', '펜', 'P'], ['hl', '🖍', '형광펜', 'H'], ['text', '🅣', '텍스트', 'T'], ['erase', '🧽', '지우개', 'E'],
+  var PEN_TOOLS = [['sel', '↖', '선택', 'V'], ['pen', '✒️', '펜', 'P'], ['hl', '🖍', '형광펜', 'H'], ['text', '🅣', '텍스트', 'T'], ['erase', '🧽', '지우개', 'E'],
     ['num', '①', '번호', 'S'], ['sq', '🔢', '사각번호', 'Q'], ['stamp', '⭐', '스탬프', 'I'],
     ['line', '╱', '직선', 'L'], ['rect', '▭', '사각형', 'R'], ['ellipse', '◯', '원', 'C']];
   var SHAPE_TOOLS = { line: 1, rect: 1, ellipse: 1 };
@@ -485,6 +485,7 @@
   var lastTitle = '';
   function paint() {
     closeTextEditor(true);
+    if (sel) { sel = null; var sb0 = el('tdySelBar'); if (sb0) sb0.remove(); }
     var r = build();
     lastTitle = r.title;
     if (!titleEl.classList.contains('warn')) titleEl.textContent = r.title;
@@ -581,7 +582,7 @@
   }
   function autoNumFor(p, c, key) {
     var n = p.length / 2, W = c.width, H = c.height, asp = W / H, i;
-    var f = r4(0.022 * sizeMul(pen.size)), gap = 0.006;
+    var f = r4(0.017 * sizeMul(pen.size)), gap = 0.006;
     var xs = [], ys = [];
     for (i = 0; i < p.length; i += 2) { xs.push(p[i]); ys.push(p[i + 1]); }
     var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
@@ -778,6 +779,7 @@
   function drawInk(c) {
     var ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
     (ink[c.dataset.key] || []).forEach(function (s) { drawStroke(ctx, s, c.width, c.height); });
+    drawSel(c);
   }
   function cloneWithInk(page) {
     var copy = page.cloneNode(true);
@@ -825,12 +827,13 @@
       if (busy || inkDown) return;
       var page = e.target.closest('.tdy-page');
       if (!page || page.parentNode !== book) return;
+      if (e.target.closest('.tdy-selbar, .tdy-textin')) return;
       var isPen = e.pointerType === 'pen';
       if (isPen) notePen(e);
       // 펜으로 쓰는 동안 닿은 손바닥은 무시합니다.
       if (e.pointerType === 'touch' && Date.now() - lastPen < 1200) { e.preventDefault(); e.stopPropagation(); suppressClick = Date.now() + 500; return; }
       if (!isPen && !pen.on) return;
-      if (!isPen && e.pointerType === 'touch' && prefs.penOnly) return;
+      if (!isPen && e.pointerType === 'touch' && prefs.penOnly && pen.tool !== 'sel') return;
       if (!isPen && e.button !== 0) return;
       if (e.target.closest('.tdy-check li.add input') && !isPen) return;
       var c = page.querySelector('canvas.tdy-ink'); if (!c) return;
@@ -839,16 +842,18 @@
       var rect = c.getBoundingClientRect(), sxr = c.width / rect.width, syr = c.height / rect.height;
       // 펜 지우개 끝(버튼 5)·S펜 옆 버튼(버튼 2)을 누른 채 쓰면 지우개가 됩니다.
       var tool = e.button === 5 || (e.buttons & 32) || (isPen && e.button === 2) ? 'erase' : pen.tool;
+      if (tool === 'sel') { selDown(e, c, rect); return; }
+      if (sel) clearSel();
       if (tool === 'stamp' || tool === 'text' || tool === 'num' || tool === 'sq') {
         var nx0 = (e.clientX - rect.left) / rect.width, ny0 = (e.clientY - rect.top) / rect.height;
         suppressClick = Date.now() + 400;
         if (tool === 'num' || tool === 'sq') {
           var key0 = c.dataset.key, ser = ink['#ser:' + key0] || 0;
           prefs.numShape = tool === 'sq' ? 's' : 'c'; writeJson(PREF_KEY, prefs);
-          addItem(c, { t: 'num', sh: tool === 'sq' ? 's' : 'c', n: nextNum(key0), ser: ser, x: r4(nx0), y: r4(ny0), f: r4(0.026 * sizeMul(pen.size)), c: sealColor() });
+          addItem(c, { t: 'num', sh: tool === 'sq' ? 's' : 'c', n: nextNum(key0), ser: ser, x: r4(nx0), y: r4(ny0), f: r4(0.019 * sizeMul(pen.size)), c: sealColor() });
           return;
         }
-        if (tool === 'stamp') { addItem(c, { t: 'stamp', s: pen.stamp, x: r4(nx0), y: r4(ny0), f: r4(0.075 * sizeMul(pen.size) * (pen.stamp.length > 2 ? 0.5 : 1)), c: sealColor() }); return; }
+        if (tool === 'stamp') { addItem(c, { t: 'stamp', s: pen.stamp, x: r4(nx0), y: r4(ny0), f: r4(0.05 * sizeMul(pen.size) * (pen.stamp.length > 2 ? 0.55 : 1)), c: sealColor() }); return; }
         openTextEditor(page, c, nx0, ny0);
         return;
       }
@@ -938,6 +943,169 @@
       window.addEventListener('pointercancel', up);
     }, true);
   }
+  // ---------- 선택 (↖ V): 눌러 고르거나 끌어서 여러 개를 감싼 뒤 옮기기 · 모서리로 크기 바꾸기 ----------
+  var sel = null; // { c, key, items }
+  function cloneItem(s) { var o = JSON.parse(JSON.stringify(s)); delete o.b; return o; }
+  function setItem(dst, src) { Object.keys(dst).forEach(function (k) { delete dst[k]; }); var o = cloneItem(src); Object.keys(o).forEach(function (k) { dst[k] = o[k]; }); }
+  function itemBox(s, W, H) {
+    if (!s.p) return s.b ? s.b.slice() : null;
+    var p = s.p, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (var i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); }
+    var px = (s.w || 0) / 2, py = px * W / H;
+    return [x0 - px, y0 - py, x1 + px, y1 + py];
+  }
+  function selBox() {
+    if (!sel || !sel.items.length) return null;
+    var W = sel.c.width, H = sel.c.height, b = null;
+    sel.items.forEach(function (s) { var q = itemBox(s, W, H); if (!q) return; b = b ? [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])] : q; });
+    return b;
+  }
+  function cssK(c) { var r = c.getBoundingClientRect(); return r.width ? c.width / r.width : 1; }
+  function drawSel(c) {
+    if (!sel || sel.c !== c) return;
+    var b = selBox(); if (!b) return;
+    var W = c.width, H = c.height, k = cssK(c), pd = 5 * k, hs = 6 * k;
+    var x0 = b[0] * W - pd, y0 = b[1] * H - pd, x1 = b[2] * W + pd, y1 = b[3] * H + pd;
+    var ctx = c.getContext('2d');
+    ctx.save();
+    ctx.fillStyle = 'rgba(37, 99, 235, .06)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.setLineDash([6 * k, 4 * k]); ctx.lineWidth = 1.5 * k; ctx.strokeStyle = '#2563eb'; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.lineWidth = 2 * k;
+    [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].forEach(function (q) { ctx.fillRect(q[0] - hs, q[1] - hs, hs * 2, hs * 2); ctx.strokeRect(q[0] - hs, q[1] - hs, hs * 2, hs * 2); });
+    ctx.restore();
+    placeSelBar();
+  }
+  function placeSelBar() {
+    var bar = el('tdySelBar');
+    var b = sel && selBox();
+    if (!b) { if (bar) bar.remove(); return; }
+    var page = sel.c.parentNode;
+    if (!bar || bar.parentNode !== page) {
+      if (bar) bar.remove();
+      bar = document.createElement('div'); bar.id = 'tdySelBar'; bar.className = 'tdy-selbar';
+      bar.innerHTML = '<button type="button" data-sa="0.8" title="작게">－ 작게</button><button type="button" data-sa="1.25" title="크게">＋ 크게</button><button type="button" data-sa="del" title="지우기 (Delete)">🗑</button>';
+      bar.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+      bar.addEventListener('click', function (ev) {
+        ev.stopPropagation(); suppressClick = Date.now() + 300;
+        var t = ev.target.closest('[data-sa]'); if (!t) return;
+        if (t.dataset.sa === 'del') deleteSel(); else scaleSel(Number(t.dataset.sa));
+      });
+      page.appendChild(bar);
+    }
+    var W = page.clientWidth, H = page.clientHeight, bw = bar.offsetWidth || 170, bh = bar.offsetHeight || 34;
+    var left = Math.max(4, Math.min(W - bw - 4, b[0] * W)), top = b[1] * H - bh - 12;
+    if (top < 4) top = Math.min(H - bh - 4, b[3] * H + 12);
+    bar.style.left = left + 'px'; bar.style.top = top + 'px';
+  }
+  function clearSel() { if (!sel) return; var c = sel.c; sel = null; var bar = el('tdySelBar'); if (bar) bar.remove(); if (c.isConnected) drawInk(c); }
+  function xformItem(dst, o, k, ax, ay, dx, dy) {
+    setItem(dst, o);
+    function mx(x) { return r4(ax + (x - ax) * k + dx); }
+    function my(y) { return r4(ay + (y - ay) * k + dy); }
+    if (o.p) { dst.p = o.p.map(function (v, i) { return i % 2 ? my(v) : mx(v); }); }
+    else { dst.x = mx(o.x); dst.y = my(o.y); if (o.f) dst.f = r4(Math.max(0.006, o.f * k)); }
+  }
+  function commitEdit(before) {
+    var after = sel.items.map(cloneItem);
+    if (JSON.stringify(after) === JSON.stringify(before)) return;
+    pushUndo({ key: sel.key, type: 'edit', items: sel.items.slice(), before: before, after: after }); saveInk();
+  }
+  function scaleSel(k) {
+    var b = selBox(); if (!b) return;
+    var before = sel.items.map(cloneItem), ax = (b[0] + b[2]) / 2, ay = (b[1] + b[3]) / 2;
+    sel.items.forEach(function (s, i) { xformItem(s, before[i], k, ax, ay, 0, 0); });
+    commitEdit(before); drawInk(sel.c);
+  }
+  function deleteSel() {
+    if (!sel) return;
+    var list = ink[sel.key] || [], removed = [];
+    sel.items.forEach(function (s) { var i = list.indexOf(s); if (i >= 0) removed.push({ i: i, s: s }); });
+    removed.sort(function (a, b) { return a.i - b.i; });
+    removed.slice().reverse().forEach(function (r) { list.splice(r.i, 1); });
+    if (removed.length) { pushUndo({ key: sel.key, type: 'erase', removed: removed }); saveInk(); }
+    clearSel();
+  }
+  function pickAt(list, nx, ny, rect, W, H) {
+    var tol = 14, i, best = null, bestA = 1e9;
+    for (i = list.length - 1; i >= 0; i--) {
+      var s = list[i];
+      if (!s.p) { var b = s.b; if (b && nx >= b[0] - 0.004 && nx <= b[2] + 0.004 && ny >= b[1] - 0.004 && ny <= b[3] + 0.004) return s; continue; }
+      for (var j = 0; j < s.p.length; j += 2) if (Math.hypot((s.p[j] - nx) * rect.width, (s.p[j + 1] - ny) * rect.height) < tol) return s;
+    }
+    // 선이 아닌 안쪽을 눌렀으면 그 둘레를 가진 가장 작은 그림(사각형·원 등)을 고릅니다.
+    for (i = list.length - 1; i >= 0; i--) {
+      if (!list[i].p) continue;
+      var q = itemBox(list[i], W, H), a = (q[2] - q[0]) * (q[3] - q[1]);
+      if (nx >= q[0] && nx <= q[2] && ny >= q[1] && ny <= q[3] && a < bestA) { best = list[i]; bestA = a; }
+    }
+    return best;
+  }
+  function selDown(e, c, rect) {
+    var key = c.dataset.key, list = ink[key] = ink[key] || [], W = c.width, H = c.height;
+    var nx0 = (e.clientX - rect.left) / rect.width, ny0 = (e.clientY - rect.top) / rect.height;
+    var mode = null, ax = 0, ay = 0, sx = 0, sy = 0;
+    suppressClick = Date.now() + 400;
+    if (sel && sel.c === c) {
+      var b = selBox(), px = 5 / rect.width, py = 5 / rect.height;
+      if (b) {
+        var bx0 = b[0] - px, by0 = b[1] - py, bx1 = b[2] + px, by1 = b[3] + py;
+        [[bx0, by0, bx1, by1], [bx1, by0, bx0, by1], [bx0, by1, bx1, by0], [bx1, by1, bx0, by0]].forEach(function (q) {
+          if (!mode && Math.hypot((q[0] - nx0) * rect.width, (q[1] - ny0) * rect.height) < 20) { mode = 'resize'; sx = q[0]; sy = q[1]; ax = q[2]; ay = q[3]; }
+        });
+        if (!mode && nx0 >= bx0 && nx0 <= bx1 && ny0 >= by0 && ny0 <= by1) mode = 'move';
+      }
+    }
+    if (!mode) {
+      var hit = pickAt(list, nx0, ny0, rect, W, H);
+      if (sel) clearSel();
+      if (hit) { sel = { c: c, key: key, items: [hit] }; mode = 'move'; drawInk(c); }
+      else mode = 'box';
+    }
+    var before = sel ? sel.items.map(cloneItem) : null, moved = false, cur = [nx0, ny0];
+    inkDown = { id: e.pointerId, c: c, abort: function () { done(); } };
+    try { book.setPointerCapture(e.pointerId); } catch (x) {}
+    function mv(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      ev.preventDefault();
+      var nx = (ev.clientX - rect.left) / rect.width, ny = (ev.clientY - rect.top) / rect.height;
+      cur = [nx, ny];
+      if (!moved && Math.hypot((nx - nx0) * rect.width, (ny - ny0) * rect.height) < 3) return;
+      moved = true;
+      if (mode === 'move') sel.items.forEach(function (s, i) { xformItem(s, before[i], 1, 0, 0, nx - nx0, ny - ny0); });
+      else if (mode === 'resize') {
+        var vx = (sx - ax) * rect.width, vy = (sy - ay) * rect.height, wx = (nx - ax) * rect.width, wy = (ny - ay) * rect.height;
+        var k = Math.max(0.1, Math.min(8, (vx * wx + vy * wy) / Math.max(1, vx * vx + vy * vy)));
+        sel.items.forEach(function (s, i) { xformItem(s, before[i], k, ax, ay, 0, 0); });
+      }
+      drawInk(c);
+      if (mode === 'box') {
+        var ctx = c.getContext('2d'), kk = cssK(c);
+        ctx.save(); ctx.setLineDash([6 * kk, 4 * kk]); ctx.lineWidth = 1.5 * kk; ctx.strokeStyle = '#2563eb'; ctx.fillStyle = 'rgba(37, 99, 235, .08)';
+        var rx = Math.min(nx0, nx) * W, ry = Math.min(ny0, ny) * H, rw = Math.abs(nx - nx0) * W, rh = Math.abs(ny - ny0) * H;
+        ctx.fillRect(rx, ry, rw, rh); ctx.strokeRect(rx, ry, rw, rh); ctx.restore();
+      }
+    }
+    function done() {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      inkDown = null;
+    }
+    function up(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      done(); suppressClick = Date.now() + 350;
+      if (mode === 'box') {
+        var x0 = Math.min(nx0, cur[0]), x1 = Math.max(nx0, cur[0]), y0 = Math.min(ny0, cur[1]), y1 = Math.max(ny0, cur[1]);
+        var got = moved ? list.filter(function (s) { var q = itemBox(s, W, H); if (!q) return false; var cx = (q[0] + q[2]) / 2, cy = (q[1] + q[3]) / 2; return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1; }) : [];
+        sel = got.length ? { c: c, key: key, items: got } : null;
+        drawInk(c); if (!sel) placeSelBar();
+        return;
+      }
+      if (moved && before) commitEdit(before);
+      drawInk(c);
+    }
+    window.addEventListener('pointermove', mv, { passive: false });
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }
   function redrawVisible() { pane.querySelectorAll('.tdy-book > .tdy-page canvas.tdy-ink').forEach(drawInk); }
   function pushUndo(u) { inkUndo.push(u); inkRedo = []; if (inkUndo.length > 200) inkUndo.shift(); }
   function r4(v) { return Math.round(v * 10000) / 10000; }
@@ -959,7 +1127,7 @@
   function openTextEditor(page, c, nx, ny) {
     closeTextEditor(true);
     var key = c.dataset.key, list = ink[key] || [], hi = hitItem(list, nx, ny, 0.004), old = null;
-    var f = r4(0.03 * sizeMul(pen.size)), color = pen.color, x = r4(nx), y = r4(ny - f * 0.65);
+    var f = r4(0.025 * sizeMul(pen.size)), color = pen.color, x = r4(nx), y = r4(ny - f * 0.65);
     if (hi >= 0 && list[hi].t === 'text') {
       old = list[hi]; list.splice(hi, 1); pushUndo({ key: key, type: 'erase', removed: [{ i: hi, s: old }] }); saveInk(); drawInk(c);
       f = old.f; color = old.c; x = old.x; y = old.y;
@@ -987,7 +1155,9 @@
   function undoInk() {
     var u = inkUndo.pop(); if (!u) { flash('되돌릴 손글씨가 없습니다.'); return; }
     var list = ink[u.key] = ink[u.key] || [];
-    if (u.type === 'add') { u.items = list.splice(Math.max(0, list.length - (u.n || 1))); }
+    clearSel();
+    if (u.type === 'edit') u.items.forEach(function (s, i) { setItem(s, u.before[i]); });
+    else if (u.type === 'add') { u.items = list.splice(Math.max(0, list.length - (u.n || 1))); }
     else u.removed.slice().reverse().forEach(function (r) { list.splice(Math.min(r.i, list.length), 0, r.s); });
     inkRedo.push(u);
     saveInk(); redrawVisible();
@@ -995,14 +1165,16 @@
   function redoInk() {
     var u = inkRedo.pop(); if (!u) { flash('다시 실행할 것이 없습니다.'); return; }
     var list = ink[u.key] = ink[u.key] || [];
-    if (u.type === 'add') { (u.items || []).forEach(function (x) { list.push(x); }); }
+    clearSel();
+    if (u.type === 'edit') u.items.forEach(function (s, i) { setItem(s, u.after[i]); });
+    else if (u.type === 'add') { (u.items || []).forEach(function (x) { list.push(x); }); }
     else u.removed.forEach(function (r) { var i = list.indexOf(r.s); if (i >= 0) list.splice(i, 1); });
     inkUndo.push(u);
     saveInk(); redrawVisible();
   }
   function setPenOn(on) {
     pen.on = on;
-    if (!on) { closeTextEditor(true); el('tdyStamps').hidden = true; }
+    if (!on) { closeTextEditor(true); el('tdyStamps').hidden = true; clearSel(); }
     if (on && pen.tool === 'erase') { pen.tool = 'pen'; syncPenBar(); }
     pane.classList.toggle('tdy-pen-on', on);
     showPenBar();
@@ -1020,6 +1192,7 @@
     pane.classList.toggle('tdy-erasing', pen.tool === 'erase');
     pane.classList.toggle('tdy-texting', pen.tool === 'text');
     pane.classList.toggle('tdy-stamping', pen.tool === 'stamp');
+    pane.classList.toggle('tdy-selecting', pen.tool === 'sel');
     var sb = bar.querySelector('[data-pen-tool="stamp"] b'); if (sb) sb.textContent = pen.stamp.length > 2 ? '🔖' : pen.stamp;
     var ss = el('tdyStamps'); if (ss) ss.querySelectorAll('[data-stamp]').forEach(function (b) { b.classList.toggle('on', b.dataset.stamp === pen.stamp); });
     var po = el('tdyPenOnlyBtn'); if (po) po.classList.toggle('on', !!prefs.penOnly);
@@ -1038,6 +1211,7 @@
   function selectTool(t, fromBar) {
     if (!pen.on) setPenOn(true);
     if (t !== 'text') closeTextEditor(true);
+    if (t !== 'sel') clearSel();
     var again = pen.tool === t;
     pen.tool = t;
     var ss = el('tdyStamps');
@@ -1268,7 +1442,7 @@
   }
   // ---------- 단축키 (스마트 판서 보드와 같은 글자) ----------
   var KEYS = [
-    ['쓰기', [['P', '펜'], ['H', '형광펜'], ['T', '텍스트'], ['1~6', '색 (빨 · 초 · 파 · 노 · 남 · 검)'], ['R · C · L', '사각형 · 원 · 직선'], ['꾹 멈춤', '손으로 그린 도형을 반듯하게'], ['Esc', '펜 끄기']]],
+    ['쓰기', [['V', '선택 — 눌러 고르거나 끌어 감싸고, 옮기기 · 모서리로 크기'], ['Delete', '고른 것 지우기'], ['P', '펜'], ['H', '형광펜'], ['T', '텍스트'], ['1~6', '색 (빨 · 초 · 파 · 노 · 남 · 검)'], ['R · C · L', '사각형 · 원 · 직선'], ['꾹 멈춤', '손으로 그린 도형을 반듯하게'], ['Esc', '펜 끄기']]],
     ['스탬프', [['S · Q', '원형 · 사각 번호 스탬프'], ['SS · 0', '번호 1번부터 다시'], ['A', '밑줄·원 자동 번호 켜기/끄기'], ['I', '스탬프 모음 (⭐ · 참 잘했어요 …)']]],
     ['고치기', [['Z · Ctrl+Z', '되돌리기'], ['X · Ctrl+Y', '다시 실행'], ['E', '지우개'], ['Shift+E', '이 쪽 손글씨 모두 지우기']]],
     ['넘기기', [['Space · →', '다음 쪽'], ['←', '이전 쪽'], ['Home', '오늘'], ['Y · M · W · D · N', '연간 · 월간 · 주간 · 하루 · 메모']]],
@@ -1303,6 +1477,8 @@
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { stop(); nav(1); return; }
     if (k === 'ArrowLeft' || k === 'PageUp') { stop(); nav(-1); return; }
     if (k === 'Home') { stop(); nav(0); return; }
+    if (sel && (k === 'Delete' || k === 'Backspace')) { stop(); deleteSel(); return; }
+    if (k === 'Escape' && sel) { stop(); clearSel(); return; }
     if (k === 'Escape') { if (el('tdyKeys')) { stop(); el('tdyKeys').remove(); return; } if (pen.on) { stop(); setPenOn(false); } return; }
     if (k === '?' || k === 'F1') { stop(); toggleKeys(); return; }
     if (COLOR_BY_KEY[k]) { stop(); if (!pen.on) setPenOn(true); pen.color = COLOR_BY_KEY[k]; if (pen.tool === 'erase') pen.tool = 'pen'; prefs.penColor = pen.color; writeJson(PREF_KEY, prefs); syncPenBar(); return; }
@@ -1314,7 +1490,7 @@
       keyS = Date.now(); selectTool('num'); return;
     }
     if (low === 'a' && !e.shiftKey) { stop(); toggleAutoStamp(); return; }
-    var tools = { p: 'pen', h: 'hl', t: 'text', q: 'sq', i: 'stamp', e: 'erase', l: 'line', r: 'rect', c: 'ellipse' };
+    var tools = { v: 'sel', p: 'pen', h: 'hl', t: 'text', q: 'sq', i: 'stamp', e: 'erase', l: 'line', r: 'rect', c: 'ellipse' };
     if (tools[low] && !e.shiftKey) { stop(); selectTool(tools[low]); return; }
     if (low === 'z') { stop(); undoInk(); return; }
     if (low === 'x') { stop(); redoInk(); return; }
