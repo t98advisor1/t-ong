@@ -1652,6 +1652,10 @@
               <label><input type="checkbox" id="googleCalConsultInput"> 상담 일정도 Google에 보내기 <small>학생 관련 정보가 포함될 수 있어 기본 해제</small></label>
               <label><input type="checkbox" id="googleCalMemoInput"> 일정 메모도 Google에 보내기 <small>기본 해제</small></label>
             </div>
+            <div class="google-neis-groups">
+              <div class="google-neis-groups-head"><div><b>NEIS 학사일정 묶음</b><span>Google 캘린더에 올라간 NEIS 학사일정을 학교별로 묶어 보여 주고, 한 학교 일정을 한 번에 지웁니다.</span></div><button type="button" id="googleNeisScanBtn" class="btn" disabled>학교별 묶음 찾기</button></div>
+              <div id="googleNeisGroupList" class="google-neis-group-list" hidden></div>
+            </div>
             <p class="google-sync-privacy"><b>개인정보 보호</b> 접근 토큰은 현재 탭의 메모리에만 두며 T-ong 서버에 저장하지 않습니다. Google 기본 캘린더에서 가져온 일정은 현재 브라우저의 localStorage에만 저장됩니다. 상담 세부 항목(학생 번호·이름·상담 방식·후속 조치)은 전송하지 않습니다.</p>
             <details id="googleCalDeveloperSettings" class="google-dev-settings">
               <summary>앱 관리자 설정</summary>
