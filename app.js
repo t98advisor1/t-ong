@@ -1,7 +1,7 @@
 (function() {
 'use strict';
 
-var APP_VERSION = '5.17.0-preview.75';
+var APP_VERSION = '5.17.0-preview.77';
 var STORAGE_KEY = 'seatArrangement_v3';
 var MAX_CLASSES = 10;
 
@@ -7886,6 +7886,87 @@ var Attend = (function () {
     if (tBtn) tBtn.classList.toggle('is-today', !viewDate);
     renderInto(document.getElementById('attendList'), document.getElementById('attendSummary'));
     renderInto(document.getElementById('avList'), document.getElementById('avSummary'));
+    var digest = document.getElementById('avDigest');
+    if (digest && digest.open) renderDigest();
+  }
+
+  // ── 출결 모아보기 ──
+  // 구글 시트 [8_출결_칭찬_기록]에서 받아 온 기록과 이 기기에서 입력한 기록을 종류·사유 체크로 골라 봅니다.
+  // 출결은 Google 캘린더로 보내지 않습니다. (학생 이름이 캘린더에 올라가지 않도록)
+  var DIGEST_KEY = 'tongAttendDigest_v1';
+  function digestPrefs() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(DIGEST_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    return { states: saved.states || {}, reasons: saved.reasons || {} };
+  }
+  function saveDigestPrefs() {
+    var prefs = { states: {}, reasons: {} };
+    document.querySelectorAll('#avDigest [data-digest-state]').forEach(function (box) { prefs.states[box.dataset.digestState] = box.checked; });
+    document.querySelectorAll('#avDigest [data-digest-reason]').forEach(function (box) { prefs.reasons[box.dataset.digestReason] = box.checked; });
+    try { localStorage.setItem(DIGEST_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  function applyDigestPrefs() {
+    var prefs = digestPrefs();
+    document.querySelectorAll('#avDigest [data-digest-state]').forEach(function (box) { if (prefs.states[box.dataset.digestState] === false) box.checked = false; });
+    document.querySelectorAll('#avDigest [data-digest-reason]').forEach(function (box) { if (prefs.reasons[box.dataset.digestReason] === false) box.checked = false; });
+  }
+  function digestRows() {
+    var d = allClassData[currentClassIndex];
+    if (!d) return [];
+    var states = {}, reasons = {};
+    document.querySelectorAll('#avDigest [data-digest-state]').forEach(function (box) { states[box.dataset.digestState] = box.checked; });
+    document.querySelectorAll('#avDigest [data-digest-reason]').forEach(function (box) { reasons[box.dataset.digestReason] = box.checked; });
+    var names = {};
+    students.forEach(function (s) { names[String(s.id)] = s.name; });
+    var rows = [];
+    monthKeys().forEach(function (k) {
+      var day = (d.attendance || {})[k] || {};
+      Object.keys(day).forEach(function (sid) {
+        var st = day[sid];
+        if (!st || st === '출석' || !states[st]) return;
+        var rz = ((d.attendReasons || {})[k] || {})[sid] || '';
+        if (!reasons[ATT_REASONS.indexOf(rz) > 0 ? rz : '']) return;
+        rows.push({ date: k, id: sid, name: names[sid] || '', state: st, reason: rz, memo: ((d.attendMemos || {})[k] || {})[sid] || '' });
+      });
+    });
+    rows.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : String(a.id).localeCompare(String(b.id), 'ko', { numeric: true }); });
+    return rows;
+  }
+  function renderDigest() {
+    var box = document.getElementById('avDigestList');
+    if (!box) return;
+    var rows = digestRows();
+    var count = document.getElementById('avDigestCount');
+    if (count) count.textContent = periodLabel() + ' · ' + rows.length + '건';
+    if (!rows.length) { box.innerHTML = '<p class="hint">체크한 종류의 출결 기록이 없습니다.</p>'; return; }
+    box.innerHTML = rows.map(function (r) {
+      var p = r.date.split('-');
+      return '<button type="button" class="av-digest-row state-' + escapeHtml(r.state) + '" data-digest-date="' + escapeHtml(r.date) + '">' +
+        '<span class="dg-date">' + Number(p[1]) + '/' + Number(p[2]) + '</span>' +
+        '<span class="dg-who">' + escapeHtml(String(r.id)) + ' ' + escapeHtml(r.name) + '</span>' +
+        '<span class="dg-state">' + escapeHtml(r.state) + (r.reason ? '<small>' + escapeHtml(r.reason) + '</small>' : '') + '</span>' +
+        '<span class="dg-memo">' + escapeHtml(r.memo) + '</span></button>';
+    }).join('');
+  }
+  function initDigest() {
+    var root = document.getElementById('avDigest');
+    if (!root) return;
+    applyDigestPrefs();
+    root.addEventListener('change', function (e) {
+      if (e.target && e.target.matches('[data-digest-state],[data-digest-reason]')) { saveDigestPrefs(); renderDigest(); }
+    });
+    root.addEventListener('toggle', function () { if (root.open) renderDigest(); });
+    var list = document.getElementById('avDigestList');
+    if (list) list.addEventListener('click', function (e) {
+      var row = e.target.closest('[data-digest-date]');
+      if (row) setDate(row.dataset.digestDate);
+    });
+    var pull = document.getElementById('avDigestPullBtn');
+    if (pull) pull.addEventListener('click', async function () {
+      if (typeof CloudSheetSync === 'undefined' || !CloudSheetSync.pullFromSheet) return;
+      pull.disabled = true;
+      try { await CloudSheetSync.pullFromSheet(true); } finally { pull.disabled = false; render(); }
+    });
   }
 
   function renderInto(list, sum) {
@@ -8106,6 +8187,7 @@ var Attend = (function () {
     var nd = document.getElementById('avNextDay'); if (nd) nd.addEventListener('click', function () { shiftDate(1); });
     var td = document.getElementById('avToday'); if (td) td.addEventListener('click', function () { setDate(null); });
     var vpd = document.getElementById('avPeriod'); if (vpd) vpd.addEventListener('change', render);
+    initDigest();
   }
 
   function getNotionExportData() {
