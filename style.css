@@ -8584,3 +8584,29 @@ summary.lt-fold-sum { font-size: 0.98rem; color: #3b3423; }
 .lt-hub-body:not(.cols-2) .lt-hub-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 .lt-hub-body .lt-card-actions { flex-wrap: wrap; }
 .lt-hub-body .lt-open-main { min-width: 96px; white-space: nowrap; }
+
+/* 출결관리 · 출결 모아보기 (종류·사유 체크로 골라 보기) */
+.av-digest { margin: 0 0 10px; border: 1px solid var(--line, #e2e8f0); border-radius: 12px; background: var(--card, #fff); }
+.av-digest > summary { cursor: pointer; padding: 10px 14px; font-weight: 700; font-size: 0.92rem; list-style: none; }
+.av-digest > summary::-webkit-details-marker { display: none; }
+.av-digest > summary small { font-weight: 400; opacity: 0.7; margin-left: 6px; font-size: 0.78rem; }
+.av-digest-body { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.av-digest-filters { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 0.86rem; }
+.av-digest-filters label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.av-digest-label { font-weight: 700; min-width: 2.6em; opacity: 0.75; }
+.av-digest-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.av-digest-count { font-size: 0.84rem; font-weight: 700; }
+.av-digest-tools .btn { font-size: 0.8rem; padding: 7px 12px; }
+.av-digest-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+.av-digest-row { display: grid; grid-template-columns: 3.4em minmax(7em, 1.2fr) 6.5em 2fr; gap: 8px; align-items: center; text-align: left; width: 100%;
+  padding: 7px 10px; border: 1px solid var(--line, #e2e8f0); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 0.86rem; cursor: pointer; }
+.av-digest-row:hover { border-color: currentColor; }
+.av-digest-row .dg-date { font-weight: 700; opacity: 0.8; }
+.av-digest-row .dg-state { font-weight: 700; }
+.av-digest-row .dg-state small { font-weight: 400; margin-left: 4px; opacity: 0.75; }
+.av-digest-row .dg-memo { opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-digest-row.state-결석 .dg-state { color: #dc2626; }
+.av-digest-row.state-지각 .dg-state { color: #d97706; }
+.av-digest-row.state-조퇴 .dg-state { color: #7c3aed; }
+.av-digest-row.state-결과 .dg-state { color: #0284c7; }
+@media (max-width: 640px) { .av-digest-row { grid-template-columns: 3em 1fr 5.5em; } .av-digest-row .dg-memo { grid-column: 1 / -1; } }

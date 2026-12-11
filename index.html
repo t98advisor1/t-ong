@@ -1019,6 +1019,31 @@
       </div>
     </div>
     <p class="hint av-hint">학생 이름을 누르면 <b>좌석·칭찬·관찰·세특</b> 종합 기록이 열립니다. 출결 상태는 드롭다운에서 선택하세요.</p>
+    <details id="avDigest" class="av-digest">
+      <summary>🔎 출결 모아보기 <small>체크한 종류만 기간별로 모아 봅니다</small></summary>
+      <div class="av-digest-body">
+        <div class="av-digest-filters">
+          <span class="av-digest-label">종류</span>
+          <label><input type="checkbox" data-digest-state="결석" checked> 결석</label>
+          <label><input type="checkbox" data-digest-state="지각" checked> 지각</label>
+          <label><input type="checkbox" data-digest-state="조퇴" checked> 조퇴</label>
+          <label><input type="checkbox" data-digest-state="결과" checked> 결과</label>
+        </div>
+        <div class="av-digest-filters">
+          <span class="av-digest-label">사유</span>
+          <label><input type="checkbox" data-digest-reason="질병" checked> 질병</label>
+          <label><input type="checkbox" data-digest-reason="인정" checked> 인정</label>
+          <label><input type="checkbox" data-digest-reason="미인정" checked> 미인정</label>
+          <label><input type="checkbox" data-digest-reason="기타" checked> 기타</label>
+          <label><input type="checkbox" data-digest-reason="" checked> 사유 없음</label>
+        </div>
+        <div class="av-digest-tools">
+          <span id="avDigestCount" class="av-digest-count"></span>
+          <button type="button" id="avDigestPullBtn" class="btn">☁️ 구글 시트에서 최신 기록 불러오기</button>
+        </div>
+        <div id="avDigestList" class="av-digest-list"></div>
+      </div>
+    </details>
     <div id="avList" class="attend-list av-list"></div>
   </div>
 
