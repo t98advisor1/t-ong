@@ -1,7 +1,7 @@
 (function() {
 'use strict';
 
-var APP_VERSION = '5.17.0-preview.76';
+var APP_VERSION = '5.17.0-preview.77';
 var STORAGE_KEY = 'seatArrangement_v3';
 var MAX_CLASSES = 10;
 
@@ -5258,6 +5258,7 @@ var GUIDE_SLIDES = [
       '<li><strong>1번 메뉴와 통합 로그인</strong>[1 G인증]에서 통합 로그인을 하면 Google 기본 캘린더와 자동으로 양방향 동기화됩니다.<span class="gd-when">활용: 스마트폰 캘린더와 일정 공유</span></li>' +
       '<li><strong>캘린더 전용 계정 변경</strong>필요 시 교무수첩 계정은 유지한 채 캘린더만 다른 Google 계정으로 연결할 수도 있습니다.</li>' +
       '<li><strong>NEIS 학사일정 묶음 지우기</strong>[학교별 묶음 찾기]를 누르면 Google 캘린더에 올라간 NEIS 학사일정이 학교별로 모입니다. [이 학교 일정 지우기]로 한 학교 일정을 Google과 T-ong 달력에서 한 번에 지웁니다.<span class="gd-when">활용: 여러 학교를 불러와 일정이 섞였을 때</span></li>' +
+      '<li><strong>NEIS 학사일정 따로 켜고 끄기</strong>[NEIS 학사일정은 내 캘린더에 따로 넣기]를 켜면 Google 내 캘린더에 \'T-ong 나이스 학사일정\'이 생기고 학사일정이 그곳으로 옮겨집니다. 체크 하나로 보이거나 숨길 수 있고, 그 캘린더를 지우면 학사일정이 한꺼번에 지워집니다.<span class="gd-when">활용: 학사일정이 내 일정과 섞여 복잡할 때</span></li>' +
       '</ul>',
     callout: { type: 'warn', text: '브라우저를 새로고침하면 보안상 캘린더 토큰이 초기화되므로, 새로고침 후에는 오른쪽 메뉴 [구글 동기화]에서 연결/동기화 버튼을 한 번 눌러주세요.' }
   },
@@ -5900,7 +5901,7 @@ var HelpMenu = (function () {
         '<ul><li>방문 횟수 통계만 익명으로 집계되며, 명렬표·출결·좌석·상담 기록은 이 브라우저에만 저장됩니다.</li><li>Google 동기화를 직접 켠 경우 선택한 일정 항목만 본인 Google 계정에 직접 저장되며 T-ong 서버는 해당 일정을 수집하지 않습니다.</li><li>Google 동기화를 쓰지 않는 자료는 다른 기기에서 자동으로 보이지 않으므로 데이터 백업을 이용해 주세요.</li></ul>';
     } else if (kind === 'updates') {
       title.textContent = '✨ 업데이트 사항';
-      body.innerHTML = '<ul class="help-update-list"><li><b>v' + escapeHtml(APP_VERSION) + '</b><span>Google 캘린더에 올라간 NEIS 학사일정을 학교별로 묶어 한 번에 지우기 추가 · 모든 자리 형태에서 무작위·학번 가로순·학번 세로순 배치 방식 선택 기능 추가 · 홈 하위메뉴에 데이터 백업 바로가기 추가 · 칭찬 포인트를 알·부화 중·병아리·닭 성장 단계로 표시 · 자리배치 학생 팝업에서 오늘 출결 즉시 등록·출결관리 연동 · Google 일정 전체 다시 가져오기 버튼 추가 · Google 기본 캘린더 양방향 동기화 및 직접 생성 일정 가져오기 수정 · 월간 일정 카드에서 수정·삭제 접근 개선 · 월간·주간 일정 드래그 이동과 모바일 길게 누르기·실행 취소 추가 · 같은 성별끼리 우선 배치하는 추첨 옵션 추가 · 모바일 데이터 백업 화면 개선 · 저장한 자리배치 불러오기 버튼 추가 · 수업 중 교탁 시점 전환 추가 · 명렬표 이름 오름차순 정렬 · 게임 메뉴에 핸드 카트라이더 추가 · 즐겨찾기의 EBSi 링크를 EBSi 교사지원센터로 변경 · 컴시간알리미(교사용)를 교실운영 메뉴 최상단으로 이동 · 게임 메뉴에 SET(셋)·랜덤게임 룰렛·윷놀이 추가 · Google OAuth 클라이언트 ID 발급·연결 4단계 스크린샷 도움말 추가 · Google 캘린더 사용자별 양방향 동기화(앱 사용 중 변경 즉시·약 1분 간격)와 개인정보 보호 옵션 추가 · 자리배치에서 현재 학급 명렬표를 학번·이름·성별 엑셀 파일로 다시 다운로드하는 기능 추가 · 즐겨찾기 교무업무에 국가교육과정정보센터(NCIC) 추가 · 모바일에서 도움말 메뉴가 뒤쪽 레이아웃에 가려지지 않도록 전면 고정 표시 · 모둠형 학생용·교탁용 출력을 화면과 같은 격자·모둠 번호로 수정 · 초록 식물도감을 신규 기본 테마로 지정 · 이미지 테마 3종 추가 · 별빛 야간 하위 메뉴 가독성 개선 · 월간 달력 5주 높이 적용 · 데이터·기록 드롭다운 표시 수정 · 9가지 화면 테마와 브라우저별 선택 저장 · 사용 설명서 36장 최신 화면 개편 · 교실 게임 메뉴 추가 · 도움말의 오늘의 학교(NEIS 실험) 복원 · 일정관리 시트 복사 예시 · 속성 수정/삭제·학부모 상담 대상 · Qwen 즐겨찾기 · 출결 학생 종합 기록 연결·칭찬 +1/−1 · 자리배치/출결관리 독립 탭 전환 · 개발자 응원 설문 연결</span></li><li><b>컴시간알리미(교사용)</b><span>교실운영 맨 위에서 새 창으로 열고 학교 코드를 설정합니다.</span></li><li><b>학급 도구 정리</b><span>상단에서 학급과 명렬표를 바로 관리하고, 출결관리에서도 학급 선택과 명렬표 업로드 가능</span></li><li><b>로컬 저장 안내 강화</b><span>익명 방문 횟수 통계 외 모든 교무 자료는 현재 브라우저에만 저장</span></li>' +
+      body.innerHTML = '<ul class="help-update-list"><li><b>v' + escapeHtml(APP_VERSION) + '</b><span>NEIS 학사일정을 Google 내 캘린더의 「T-ong 나이스 학사일정」에 따로 넣어 체크 하나로 켜고 끄기 · Google 캘린더에 올라간 NEIS 학사일정을 학교별로 묶어 한 번에 지우기 추가 · 모든 자리 형태에서 무작위·학번 가로순·학번 세로순 배치 방식 선택 기능 추가 · 홈 하위메뉴에 데이터 백업 바로가기 추가 · 칭찬 포인트를 알·부화 중·병아리·닭 성장 단계로 표시 · 자리배치 학생 팝업에서 오늘 출결 즉시 등록·출결관리 연동 · Google 일정 전체 다시 가져오기 버튼 추가 · Google 기본 캘린더 양방향 동기화 및 직접 생성 일정 가져오기 수정 · 월간 일정 카드에서 수정·삭제 접근 개선 · 월간·주간 일정 드래그 이동과 모바일 길게 누르기·실행 취소 추가 · 같은 성별끼리 우선 배치하는 추첨 옵션 추가 · 모바일 데이터 백업 화면 개선 · 저장한 자리배치 불러오기 버튼 추가 · 수업 중 교탁 시점 전환 추가 · 명렬표 이름 오름차순 정렬 · 게임 메뉴에 핸드 카트라이더 추가 · 즐겨찾기의 EBSi 링크를 EBSi 교사지원센터로 변경 · 컴시간알리미(교사용)를 교실운영 메뉴 최상단으로 이동 · 게임 메뉴에 SET(셋)·랜덤게임 룰렛·윷놀이 추가 · Google OAuth 클라이언트 ID 발급·연결 4단계 스크린샷 도움말 추가 · Google 캘린더 사용자별 양방향 동기화(앱 사용 중 변경 즉시·약 1분 간격)와 개인정보 보호 옵션 추가 · 자리배치에서 현재 학급 명렬표를 학번·이름·성별 엑셀 파일로 다시 다운로드하는 기능 추가 · 즐겨찾기 교무업무에 국가교육과정정보센터(NCIC) 추가 · 모바일에서 도움말 메뉴가 뒤쪽 레이아웃에 가려지지 않도록 전면 고정 표시 · 모둠형 학생용·교탁용 출력을 화면과 같은 격자·모둠 번호로 수정 · 초록 식물도감을 신규 기본 테마로 지정 · 이미지 테마 3종 추가 · 별빛 야간 하위 메뉴 가독성 개선 · 월간 달력 5주 높이 적용 · 데이터·기록 드롭다운 표시 수정 · 9가지 화면 테마와 브라우저별 선택 저장 · 사용 설명서 36장 최신 화면 개편 · 교실 게임 메뉴 추가 · 도움말의 오늘의 학교(NEIS 실험) 복원 · 일정관리 시트 복사 예시 · 속성 수정/삭제·학부모 상담 대상 · Qwen 즐겨찾기 · 출결 학생 종합 기록 연결·칭찬 +1/−1 · 자리배치/출결관리 독립 탭 전환 · 개발자 응원 설문 연결</span></li><li><b>컴시간알리미(교사용)</b><span>교실운영 맨 위에서 새 창으로 열고 학교 코드를 설정합니다.</span></li><li><b>학급 도구 정리</b><span>상단에서 학급과 명렬표를 바로 관리하고, 출결관리에서도 학급 선택과 명렬표 업로드 가능</span></li><li><b>로컬 저장 안내 강화</b><span>익명 방문 횟수 통계 외 모든 교무 자료는 현재 브라우저에만 저장</span></li>' +
         '<li><b>즐겨찾기 묶음</b><span>수학관련 사이트·수업 및 클래스·교과서 사이트·생성형 AI·교무업무·진로진학·교사 도구함 순서로 정리하고 나만의 즐겨찾기는 맨 아래 고정</span></li>' +
         '<li><b>익명 방문 통계</b><span>오늘 방문자 수와 총 접속 횟수만 집계하며 명렬표·출결·상담 자료는 전송하지 않음</span></li>' +
         '<li><b>새 독립 주소</b><span>t-ong.vercel.app에서 T-ong 업그레이드판 운영</span></li></ul>';
@@ -6760,9 +6761,15 @@ var GoogleCalendarSync = (function () {
   //  NEIS_TAG_VERSION 을 올리면 이미 올라간 NEIS 일정도 다음 동기화 때 표시를 다시 붙입니다.
   var NEIS_TAG_VERSION=1,NEIS_HOLD_KEY='tongNeisAcademicHold_v1',NEIS_UNDO_KEY='tongNeisLastSync_v1',NEIS_SCHOOL_KEY='tongNeisSchool_v1';
   var neisGroups=[];
+  // NEIS 학사일정을 Google '내 캘린더'에 따로 만든 캘린더(T-ong 나이스 학사일정)에 넣는 기능입니다.
+  //  기본 캘린더 밖에 캘린더를 만들려면 calendar.app.created 권한이 더 필요해, 이 기능을 켠 사람에게만 요청합니다.
+  //  이 권한으로는 T-ong이 만든 캘린더만 다룰 수 있고, 선생님이 만든 다른 캘린더는 보거나 바꾸지 못합니다.
+  var NEIS_CAL_SCOPE='https://www.googleapis.com/auth/calendar.app.created',NEIS_CAL_NAME='T-ong 나이스 학사일정';
+  var NEIS_CAL_DESC='T-ong 디지털 교무수첩이 NEIS에서 불러온 학사일정입니다. 이 캘린더를 지우면 T-ong 달력의 학사일정도 함께 지워집니다.';
+  var tokenScopes='';
   var token='',expiresAt=0,tokenClient=null,loadingPromise=null,syncing=false,timer=null,debounceTimer=null;
   var chooseAccount=false,expiryNotified=false,calendarOnlyAuthMode=false; // calendarOnlyAuthMode=true 이면 캘린더만 다른 계정으로 변경
-  var config={clientId:'',activeAccountId:'',autoSync:true,includeConsult:false,includeMemo:false,customCalAccount:false};
+  var config={clientId:'',activeAccountId:'',autoSync:true,includeConsult:false,includeMemo:false,customCalAccount:false,neisSeparate:false};
   var accountStates={};
   function el(id){return document.getElementById(id);}
   function parse(value,fallback){try{var data=JSON.parse(value);return data&&typeof data==='object'?data:fallback;}catch(e){return fallback;}}
@@ -6771,7 +6778,7 @@ var GoogleCalendarSync = (function () {
     var stored={};try{stored=parse(localStorage.getItem(CONFIG_KEY)||'{}',{});accountStates=parse(localStorage.getItem(STATE_KEY)||'{}',{});}catch(e){}
     config.clientId=String(metaClientId()||stored.clientId||'').trim();config.activeAccountId=String(stored.activeAccountId||'');
     config.autoSync=stored.autoSync!==false;config.includeConsult=stored.includeConsult===true;config.includeMemo=stored.includeMemo===true;
-    config.customCalAccount=stored.customCalAccount===true;
+    config.customCalAccount=stored.customCalAccount===true;config.neisSeparate=stored.neisSeparate===true;
   }
   function saveConfig(){try{localStorage.setItem(CONFIG_KEY,JSON.stringify(config));}catch(e){}}
   function saveStates(){try{localStorage.setItem(STATE_KEY,JSON.stringify(accountStates));}catch(e){}}
@@ -6801,6 +6808,7 @@ var GoogleCalendarSync = (function () {
     if(connected&&state)setStatus('Google 캘린더와 연결되었습니다.','ok',(state.email||'Google 계정')+' ('+modeLabel+') · '+(state.calendarName||'Google 기본 캘린더'));
     else if(!config.clientId)setStatus('앱 관리자 설정이 필요합니다.','error','OAuth 클라이언트 ID를 입력한 뒤 계정을 연결해 주세요.');
     else setStatus('Google 계정을 연결해 주세요.','idle',state&&state.email?'대상 계정 · '+state.email+' ('+modeLabel+')':'Google 로그인 한 번으로 교무수첩과 캘린더가 함께 동기화됩니다.');
+    renderNeisSeparate();
     var last=el('googleCalLastSync');if(last)last.textContent='마지막 동기화: '+(state&&state.lastSyncAt?new Date(state.lastSyncAt).toLocaleString('ko-KR'):'없음');
     if(typeof CloudSheetSync!=='undefined'&&CloudSheetSync.updateUI)CloudSheetSync.updateUI();
   }
@@ -6808,7 +6816,7 @@ var GoogleCalendarSync = (function () {
     if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(loadingPromise)return loadingPromise;
     loadingPromise=new Promise(function(resolve,reject){var old=document.querySelector('script[data-tong-google-identity]');if(old){old.addEventListener('load',resolve,{once:true});old.addEventListener('error',function(){reject(new Error('Google 로그인 모듈을 불러오지 못했습니다.'));},{once:true});return;}var script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;script.dataset.tongGoogleIdentity='1';script.onload=resolve;script.onerror=function(){reject(new Error('Google 로그인 모듈을 불러오지 못했습니다.'));};document.head.appendChild(script);});return loadingPromise;
   }
-  function initTokenClient(){tokenClient=google.accounts.oauth2.initTokenClient({client_id:config.clientId,scope:SCOPES,callback:function(response){if(response&&response.error){calendarOnlyAuthMode=false;setStatus('Google 연결을 완료하지 못했습니다.','error',response.error_description||response.error);setBusy(false);return;}token=response.access_token||'';expiresAt=Date.now()+(Number(response.expires_in)||3600)*1000;chooseAccount=false;expiryNotified=false;finishConnection().catch(handleError);}});}
+  function initTokenClient(){tokenClient=google.accounts.oauth2.initTokenClient({client_id:config.clientId,scope:SCOPES+(config.neisSeparate?' '+NEIS_CAL_SCOPE:''),callback:function(response){if(response&&response.error){calendarOnlyAuthMode=false;setStatus('Google 연결을 완료하지 못했습니다.','error',response.error_description||response.error);setBusy(false);return;}token=response.access_token||'';tokenScopes=String(response.scope||'');expiresAt=Date.now()+(Number(response.expires_in)||3600)*1000;chooseAccount=false;expiryNotified=false;finishConnection().catch(handleError);}});}
   // 예전에 연결한 계정이 있으면 계정 선택·동의 화면 없이 한 번에 다시 연결합니다.
   function quickHint(){
     var state=activeState();
@@ -6941,6 +6949,12 @@ var GoogleCalendarSync = (function () {
   function propertyOf(item){return String(item.property||item.type||'없음').trim()||'없음';}
   function shouldSync(item){return config.includeConsult||propertyOf(item)!=='상담';}
   function isNeisItem(item){return /^neis-/.test(String(item&&item.id||''));}
+  function hasNeisScope(){return (' '+tokenScopes+' ').indexOf(' '+NEIS_CAL_SCOPE+' ')>=0;}
+  // 일정이 들어 있는 캘린더. 예전 연결 기록에는 cal 이 없고 모두 기본 캘린더에 있습니다.
+  function linkCal(state,link){return link&&link.cal||state.calendarId;}
+  function neisCalOn(state){return !!(config.neisSeparate&&hasNeisScope()&&state&&state.neisCalendarId);}
+  function calFor(state,item){return isNeisItem(item)&&neisCalOn(state)?state.neisCalendarId:state.calendarId;}
+  function calPath(cal){return '/calendars/'+encodeURIComponent(cal);}
   // 예전 NEIS 일정은 학교 코드 없이 메모(“○○고등학교 NEIS 학사일정 (…)”)에만 학교 이름이 있습니다.
   function neisSchoolNameOf(item){if(item&&item.neisSchoolName)return String(item.neisSchoolName);var m=/^(.+?) NEIS 학사일정/.exec(String(item&&item.memo||''));return m?m[1].trim():'';}
   function toGoogle(item){
@@ -6956,9 +6970,9 @@ var GoogleCalendarSync = (function () {
   function fromGoogle(g,existing){var allDay=!!(g.start&&g.start.date),start=allDay?g.start.date:String(g.start&&g.start.dateTime||'').slice(0,10),endRaw=allDay?g.end&&g.end.date:String(g.end&&g.end.dateTime||'').slice(0,10),end=allDay&&endRaw?addDays(endRaw,-1):(endRaw||start);if(!start)return null;if(end<start)end=start;var priv=g.extendedProperties&&g.extendedProperties.private||{},stamp=Date.parse(g.updated)||Date.now(),item=Object.assign({},existing||{});item.id=existing&&existing.id||priv.tongLocalId||('gcal-'+g.id);item.title=String(g.summary||'(제목 없는 일정)').slice(0,80);item.start=start;item.end=end;item.property=priv.tongProperty||item.property||'없음';item.target=priv.tongTarget||item.target||'전체';if(config.includeMemo)item.memo=String(g.description||'').slice(0,160);else if(!existing)item.memo='';item.studentId=item.studentId||'';item.studentName=item.studentName||'';item.consultMethod=item.consultMethod||'';item.status=item.status||'';item.followUp=item.followUp||'';item.createdAt=item.createdAt||stamp;item.updatedAt=stamp;if(priv.tongNeisSchool)item.neisSchool=priv.tongNeisSchool;if(priv.tongNeisSchoolName){item.neisSchoolName=priv.tongNeisSchoolName;if(!item.memo)item.memo=priv.tongNeisSchoolName+' NEIS 학사일정';}return item;}
   async function listChanges(state,forceFull){var items=[],pageToken='',nextSyncToken='',requestSyncToken=forceFull?'':state.syncToken;do{var query=['showDeleted=true','singleEvents=true','maxResults=2500'];if(requestSyncToken)query.push('syncToken='+encodeURIComponent(requestSyncToken));if(pageToken)query.push('pageToken='+encodeURIComponent(pageToken));var data;try{data=await api('/calendars/'+encodeURIComponent(state.calendarId)+'/events?'+query.join('&'));}catch(e){if(e.status===410&&requestSyncToken){state.syncToken=null;saveStates();return listChanges(state,true);}throw e;}items=items.concat(data.items||[]);pageToken=data.nextPageToken||'';nextSyncToken=data.nextSyncToken||nextSyncToken;}while(pageToken);return{items:items,nextSyncToken:nextSyncToken};}
   // 동기화 도중 창을 닫아도 이미 만든 Google 일정과의 연결을 잃지 않도록 만들 때마다 저장합니다. (잃으면 다음에 같은 일정을 또 만듭니다)
-  async function createRemote(state,item){var result=await api('/calendars/'+encodeURIComponent(state.calendarId)+'/events',{method:'POST',body:JSON.stringify(toGoogle(item))});state.links[item.id]={googleId:result.id,lastLocalUpdated:Number(item.updatedAt)||0,lastGoogleUpdated:result.updated||''};if(isNeisItem(item))state.links[item.id].neisTag=NEIS_TAG_VERSION;saveStates();return result;}
-  async function updateRemote(state,item,link){var result=await api('/calendars/'+encodeURIComponent(state.calendarId)+'/events/'+encodeURIComponent(link.googleId),{method:'PATCH',body:JSON.stringify(toGoogle(item))});link.lastLocalUpdated=Number(item.updatedAt)||0;link.lastGoogleUpdated=result.updated||link.lastGoogleUpdated||'';if(isNeisItem(item))link.neisTag=NEIS_TAG_VERSION;return result;}
-  async function deleteRemote(state,link){try{await api('/calendars/'+encodeURIComponent(state.calendarId)+'/events/'+encodeURIComponent(link.googleId),{method:'DELETE'});}catch(e){if(e.status!==404&&e.status!==410)throw e;}}
+  async function createRemote(state,item){var cal=calFor(state,item),result=await apiRetry(calPath(cal)+'/events',{method:'POST',body:JSON.stringify(toGoogle(item))});state.links[item.id]={googleId:result.id,lastLocalUpdated:Number(item.updatedAt)||0,lastGoogleUpdated:result.updated||''};if(cal!==state.calendarId)state.links[item.id].cal=cal;if(isNeisItem(item))state.links[item.id].neisTag=NEIS_TAG_VERSION;saveStates();return result;}
+  async function updateRemote(state,item,link){var result=await api(calPath(linkCal(state,link))+'/events/'+encodeURIComponent(link.googleId),{method:'PATCH',body:JSON.stringify(toGoogle(item))});link.lastLocalUpdated=Number(item.updatedAt)||0;link.lastGoogleUpdated=result.updated||link.lastGoogleUpdated||'';if(isNeisItem(item))link.neisTag=NEIS_TAG_VERSION;return result;}
+  async function deleteRemote(state,link){try{await api(calPath(linkCal(state,link))+'/events/'+encodeURIComponent(link.googleId),{method:'DELETE'});}catch(e){if(e.status!==404&&e.status!==410)throw e;}}
   async function syncNow(silent,options){
     var forceFull=!!(options&&options.forceFull);
     if(syncing)return;if(!validToken()){render();if(!silent)showToast('Google 계정을 다시 연결해 주세요','error');else promptReconnect();return;}var state=activeState();if(!state)return;
@@ -6966,6 +6980,7 @@ var GoogleCalendarSync = (function () {
     setBusy(true);setStatus(forceFull?'Google 기본 캘린더 전체를 확인하고 있습니다.':'양방향 일정을 확인하고 있습니다.','busy',(state.email||'Google 계정')+' · '+(state.calendarName||'Google 기본 캘린더'));
     try{
       var pulledCount=0,pushedCount=0;
+      await checkNeisCalendar(state);
       var local=ScheduleCalendar.getData().map(function(item){if(!item.updatedAt)item.updatedAt=0;return item;}),byId={};local.forEach(function(item){byId[item.id]=item;});
       for(var p=0;p<state.pendingDeletes.length;p++){var pending=state.pendingDeletes[p];if(pending.googleId){await deleteRemote(state,pending);pushedCount++;}delete state.links[pending.localId];}state.pendingDeletes=[];
       // T-ong 달력에서 사라진 NEIS 학사일정(백업 복원 등으로 삭제 기록 없이 빠진 것)은 Google에서도 지웁니다. 남겨 두면 지울 수 없는 일정이 쌓입니다.
@@ -6978,6 +6993,8 @@ var GoogleCalendarSync = (function () {
         if(!link){Object.keys(state.links).some(function(id){if(state.links[id].googleId===g.id){localId=id;link=state.links[id];return true;}return false;});}
         if(!localId&&byId['gcal-'+g.id])localId='gcal-'+g.id;
         var item=localId&&byId[localId];
+        // 따로 만든 NEIS 캘린더로 옮긴 일정은 기본 캘린더에 지운 흔적이 남습니다. 그 흔적으로 T-ong 일정을 지우면 안 됩니다.
+        if(link&&link.googleId!==g.id&&(g.status==='cancelled'||linkCal(state,link)!==state.calendarId))continue;
         if(g.status==='cancelled'){
           if(item&&link){var localWasChanged=Number(item.updatedAt||0)>Number(link.lastLocalUpdated||0);if(localWasChanged&&Number(item.updatedAt||0)>Date.parse(g.updated||0)){delete state.links[localId];await createRemote(state,item);pushedCount++;}else{local=local.filter(function(x){return x.id!==localId;});delete byId[localId];delete state.links[localId];localChanged=true;pulledCount++;}}continue;
         }
@@ -6987,18 +7004,60 @@ var GoogleCalendarSync = (function () {
         if(googleWasChanged&&(!localWasChanged||Date.parse(g.updated||0)>Number(item.updatedAt||0))){var pulled=fromGoogle(g,item);var pos=local.findIndex(function(x){return x.id===item.id;});local[pos]=pulled;byId[pulled.id]=pulled;link.lastLocalUpdated=Number(pulled.updatedAt)||0;link.lastGoogleUpdated=g.updated||'';localChanged=true;pulledCount++;}
         else if(localWasChanged){await updateRemote(state,item,link);pushedCount++;}else{link.lastGoogleUpdated=g.updated||link.lastGoogleUpdated||'';}
       }
+      // NEIS 학사일정을 따로 넣기로 했으면, 올릴 학사일정이 있을 때 'T-ong 나이스 학사일정' 캘린더를 준비합니다.
+      if(config.neisSeparate&&hasNeisScope()&&!state.neisCalendarId&&local.some(function(x){return isNeisItem(x)&&shouldSync(x);}))await ensureNeisCalendar(state);
+      var movedCount=0;
       for(var j=0;j<local.length;j++){
         var current=local[j],currentLink=state.links[current.id];
         if(!shouldSync(current)){if(currentLink){await deleteRemote(state,currentLink);delete state.links[current.id];pushedCount++;}continue;}
         if(!current.updatedAt){current.updatedAt=Date.now();localChanged=true;}
-        if(!currentLink){await createRemote(state,current);pushedCount++;}else if(Number(current.updatedAt||0)>Number(currentLink.lastLocalUpdated||0)){await updateRemote(state,current,currentLink);pushedCount++;}
+        if(currentLink&&isNeisItem(current)&&linkCal(state,currentLink)!==calFor(state,current)){
+          // 기본 캘린더 ↔ 'T-ong 나이스 학사일정' 사이로 옮깁니다. 옛 자리에서 지우고 새 자리에 다시 만듭니다.
+          try{await deleteGoogleEvent(state,currentLink.googleId,linkCal(state,currentLink));}catch(moveError){if(moveError.status===401)throw moveError;}
+          delete state.links[current.id];await createRemote(state,current);pushedCount++;movedCount++;continue;
+        }
+        if(!currentLink){await createRemote(state,current);pushedCount++;}else if(Number(current.updatedAt||0)>Number(currentLink.lastLocalUpdated||0)){try{await updateRemote(state,current,currentLink);}catch(updateError){
+          // 따로 만든 캘린더의 일정은 Google에서 지워도 T-ong이 바로 알지 못합니다. 고칠 일정이 없으면 새로 만듭니다.
+          if((updateError.status===404||updateError.status===410)&&linkCal(state,currentLink)!==state.calendarId){delete state.links[current.id];await createRemote(state,current);}else throw updateError;}pushedCount++;}
         else if(isNeisItem(current)&&currentLink.neisTag!==NEIS_TAG_VERSION){
           // 학교 표시 없이 올라간 예전 NEIS 일정에 표시를 붙입니다. Google에서 이미 지운 일정이면 연결만 끊고 다음 동기화 때 새로 올립니다.
           try{await updateRemote(state,current,currentLink);pushedCount++;}catch(tagError){if(tagError.status===404||tagError.status===410)delete state.links[current.id];else throw tagError;}
         }
       }
-      if(localChanged)ScheduleCalendar.setData(local);state.syncToken=changes.nextSyncToken||state.syncToken||null;state.lastSyncAt=Date.now();saveStates();setBusy(false);render();if(!silent)showToast((forceFull?'전체 다시 가져오기 완료':'양방향 동기화 완료')+' · Google에서 '+pulledCount+'개 · Google로 '+pushedCount+'개');
+      if(!config.neisSeparate)await removeEmptyNeisCalendar(state);
+      if(localChanged)ScheduleCalendar.setData(local);state.syncToken=changes.nextSyncToken||state.syncToken||null;state.lastSyncAt=Date.now();saveStates();setBusy(false);render();if(movedCount&&!silent)showToast('NEIS 학사일정 '+movedCount+'건을 '+(neisCalOn(state)?'내 캘린더의 \''+NEIS_CAL_NAME+'\'로':'Google 기본 캘린더로')+' 옮겼습니다.','success');if(!silent)showToast((forceFull?'전체 다시 가져오기 완료':'양방향 동기화 완료')+' · Google에서 '+pulledCount+'개 · Google로 '+pushedCount+'개');
     }catch(e){setBusy(false);handleError(e);}
+  }
+  // 같은 계정의 다른 기기에서 이미 만든 캘린더가 있으면 그것을 씁니다. (목록을 볼 수 없으면 새로 만듭니다)
+  async function ensureNeisCalendar(state){
+    var found='';
+    try{var list=await api('/users/me/calendarList?minAccessRole=owner&maxResults=250');(list&&list.items||[]).some(function(c){if(c&&c.summary===NEIS_CAL_NAME&&/^T-ong /.test(String(c.description||''))){found=c.id;return true;}return false;});}catch(e){if(e.status===401)throw e;}
+    if(!found){var tz='Asia/Seoul';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(e){}var made=await apiRetry('/calendars',{method:'POST',body:JSON.stringify({summary:NEIS_CAL_NAME,description:NEIS_CAL_DESC,timeZone:tz})});found=made&&made.id||'';}
+    state.neisCalendarId=found;saveStates();return found;
+  }
+  // 선생님이 Google에서 'T-ong 나이스 학사일정' 캘린더를 통째로 지우면, 학사일정을 모두 지운 것으로 보고 T-ong 달력에서도 지웁니다.
+  async function checkNeisCalendar(state){
+    if(!state.neisCalendarId||!hasNeisScope())return;
+    try{await api(calPath(state.neisCalendarId));return;}catch(e){if(e.status!==404&&e.status!==410)throw e;}
+    var gone=state.neisCalendarId,localIds={};
+    Object.keys(state.links).forEach(function(id){if(state.links[id].cal===gone){localIds[id]=true;delete state.links[id];}});
+    state.pendingDeletes=state.pendingDeletes.filter(function(p){return p.cal!==gone;});state.neisCalendarId='';saveStates();
+    var local=ScheduleCalendar.getData(),keep=local.filter(function(x){return !localIds[x.id];});
+    if(keep.length!==local.length){
+      ScheduleCalendar.setData(keep);var cur=currentNeisSchool();
+      // 앱을 열 때 같은 학교 학사일정을 저절로 다시 불러오지 않게 멈춥니다. [NEIS 학사] 버튼을 누르면 다시 들어옵니다.
+      if(cur)try{localStorage.setItem(NEIS_HOLD_KEY,JSON.stringify(cur.id));}catch(e){}
+      try{localStorage.removeItem(NEIS_UNDO_KEY);}catch(e){}if(window.TongCalRail&&window.TongCalRail.sync)window.TongCalRail.sync();
+      showToast('Google에서 \''+NEIS_CAL_NAME+'\' 캘린더를 지워서 T-ong 달력의 NEIS 학사일정 '+(local.length-keep.length)+'건도 지웠습니다. 다시 넣으려면 일정관리의 [NEIS 학사] 버튼을 누르세요.','info');
+    }
+  }
+  // 따로 넣기를 끄면 학사일정을 기본 캘린더로 옮긴 뒤, 비어 있는 'T-ong 나이스 학사일정' 캘린더를 지웁니다. 선생님이 직접 넣은 일정이 남아 있으면 지우지 않습니다.
+  async function removeEmptyNeisCalendar(state){
+    var cal=state.neisCalendarId;if(!cal||!hasNeisScope())return;
+    if(Object.keys(state.links).some(function(id){return state.links[id].cal===cal;}))return;
+    try{var left=await api(calPath(cal)+'/events?maxResults=1&singleEvents=true');if(left&&left.items&&left.items.length)return;await api(calPath(cal),{method:'DELETE'});}
+    catch(e){if(e.status===401)throw e;if(e.status!==404&&e.status!==410)return;}
+    state.neisCalendarId='';saveStates();
   }
   function fullSync(){
     if(syncing)return;if(!validToken()){render();showToast('Google 계정을 다시 연결해 주세요','error');return;}if(!activeState())return;
@@ -7006,16 +7065,19 @@ var GoogleCalendarSync = (function () {
     syncNow(false,{forceFull:true});
   }
   // -------------------------------------------------------------------
-  // NEIS 학사일정 묶음 — Google 기본 캘린더에 올라간 NEIS 학사일정을 학교별로 묶어 한 번에 지웁니다.
+  // NEIS 학사일정 묶음 — Google 캘린더(기본 캘린더와 'T-ong 나이스 학사일정')에 올라간 NEIS 학사일정을 학교별로 묶어 한 번에 지웁니다.
   //  학교를 여러 번 바꿔 불러온 경우처럼 Google에만 남은 일정도 찾아 지울 수 있습니다.
   // -------------------------------------------------------------------
   function currentNeisSchool(){var s=null;try{s=parse(localStorage.getItem(NEIS_SCHOOL_KEY)||'null',null);}catch(e){}return s&&s.atptCode&&s.schoolCode?{id:s.atptCode+':'+s.schoolCode,name:String(s.schoolName||'')}:null;}
   function privOf(g){return g&&g.extendedProperties&&g.extendedProperties.private||{};}
-  async function listByPrivate(state,filter){var items=[],pageToken='';do{var query=['singleEvents=true','maxResults=2500','privateExtendedProperty='+encodeURIComponent(filter)];if(pageToken)query.push('pageToken='+encodeURIComponent(pageToken));var data=await api('/calendars/'+encodeURIComponent(state.calendarId)+'/events?'+query.join('&'));items=items.concat(data.items||[]);pageToken=data.nextPageToken||'';}while(pageToken);return items;}
+  async function listByPrivate(state,filter,cal){cal=cal||state.calendarId;var items=[],pageToken='';do{var query=['singleEvents=true','maxResults=2500','privateExtendedProperty='+encodeURIComponent(filter)];if(pageToken)query.push('pageToken='+encodeURIComponent(pageToken));var data=await api(calPath(cal)+'/events?'+query.join('&'));(data.items||[]).forEach(function(g){g._tongCal=cal;});items=items.concat(data.items||[]);pageToken=data.nextPageToken||'';}while(pageToken);return items;}
   async function listNeisRemote(state){
     // 새 일정은 tongSource=neis, 학교 표시가 없던 예전 일정은 tongProperty=학사 로 찾습니다.
-    var lists=await Promise.all([listByPrivate(state,'tongSource=neis'),listByPrivate(state,'tongProperty=학사')]),seen={},out=[];
-    lists[0].concat(lists[1]).forEach(function(g){var p=privOf(g);if(!g||seen[g.id]||g.status==='cancelled')return;if(p.tongSource!=='neis'&&!/^neis-/.test(String(p.tongLocalId||'')))return;seen[g.id]=true;out.push(g);});
+    // 따로 만든 'T-ong 나이스 학사일정' 캘린더가 있으면 그곳도 함께 찾습니다.
+    var asks=[listByPrivate(state,'tongSource=neis'),listByPrivate(state,'tongProperty=학사')];
+    if(state.neisCalendarId&&hasNeisScope())asks.push(listByPrivate(state,'tongSource=neis',state.neisCalendarId).catch(function(e){if(e.status===404||e.status===410)return [];throw e;}));
+    var lists=await Promise.all(asks),seen={},out=[];
+    lists.reduce(function(a,b){return a.concat(b);},[]).forEach(function(g){var p=privOf(g);if(!g||seen[g.id]||g.status==='cancelled')return;if(p.tongSource!=='neis'&&!/^neis-/.test(String(p.tongLocalId||'')))return;seen[g.id]=true;out.push(g);});
     return out;
   }
   function groupNeisEvents(items){
@@ -7026,7 +7088,7 @@ var GoogleCalendarSync = (function () {
       var name=String(p.tongNeisSchoolName||(loc&&neisSchoolNameOf(loc))||(fromDesc&&fromDesc[1])||'').trim();
       var key=schoolId||(name?'name:'+name:'unknown'),start=g.start&&(g.start.date||String(g.start.dateTime||'').slice(0,10))||'';
       var grp=groups[key]||(groups[key]={key:key,schoolId:schoolId,name:name,events:[],start:'',end:'',inTong:0});
-      if(!grp.name&&name)grp.name=name;grp.events.push({googleId:g.id,localId:localId});if(loc)grp.inTong++;
+      if(!grp.name&&name)grp.name=name;grp.events.push({googleId:g.id,localId:localId,cal:g._tongCal||''});if(loc)grp.inTong++;
       if(start&&(!grp.start||start<grp.start))grp.start=start;if(start&&(!grp.end||start>grp.end))grp.end=start;
     });
     // 학교 코드가 없는 예전 일정은 이름이 같은 학교 묶음에 합칩니다.
@@ -7037,7 +7099,7 @@ var GoogleCalendarSync = (function () {
   function renderNeisGroups(message){
     var box=el('googleNeisGroupList');if(!box)return;box.hidden=false;
     if(message){box.innerHTML='<p class="google-neis-empty">'+escapeHtml(message)+'</p>';return;}
-    if(!neisGroups.length){box.innerHTML='<p class="google-neis-empty">Google 기본 캘린더에 T-ong이 올린 NEIS 학사일정이 없습니다.</p>';return;}
+    if(!neisGroups.length){box.innerHTML='<p class="google-neis-empty">Google 캘린더에 T-ong이 올린 NEIS 학사일정이 없습니다.</p>';return;}
     var disabled=syncing||!validToken()?' disabled':'',others=neisGroups.filter(function(g){return !g.isCurrent;});
     box.innerHTML=neisGroups.map(function(g,i){
       var title=g.name||'학교 이름을 알 수 없는 예전 NEIS 일정',range=g.start?(g.start===g.end?g.start:g.start+' ~ '+g.end):'';
@@ -7047,15 +7109,21 @@ var GoogleCalendarSync = (function () {
   }
   async function scanNeisGroups(){
     if(syncing)return;if(!validToken()){render();showToast('Google 계정을 먼저 연결해 주세요','error');return;}var state=activeState();if(!state)return;
-    setBusy(true);renderNeisGroups('Google 기본 캘린더에서 NEIS 학사일정을 찾고 있습니다…');
+    setBusy(true);renderNeisGroups('Google 캘린더에서 NEIS 학사일정을 찾고 있습니다…');
     try{var items=await listNeisRemote(state);neisGroups=groupNeisEvents(items);setBusy(false);render();renderNeisGroups();}
     catch(e){setBusy(false);renderNeisGroups('NEIS 학사일정을 찾지 못했습니다. 잠시 후 다시 눌러 주세요.');handleError(e);}
   }
   function wait(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
   // 한꺼번에 많이 지우면 Google이 잠시 막을 수 있어(요청 한도) 조금 기다렸다 다시 시도합니다.
-  async function deleteGoogleEvent(state,googleId){
+  async function apiRetry(pathname,options){
     for(var attempt=0;;attempt++){
-      try{await api('/calendars/'+encodeURIComponent(state.calendarId)+'/events/'+encodeURIComponent(googleId),{method:'DELETE'});return;}
+      try{return await api(pathname,options);}
+      catch(e){var limited=e.status===429||(e.status===403&&/rate|limit|quota/i.test(e.message||''));if(limited&&attempt<5){await wait(700*Math.pow(2,attempt));continue;}throw e;}
+    }
+  }
+  async function deleteGoogleEvent(state,googleId,cal){
+    for(var attempt=0;;attempt++){
+      try{await api(calPath(cal||state.calendarId)+'/events/'+encodeURIComponent(googleId),{method:'DELETE'});return;}
       catch(e){if(e.status===404||e.status===410)return;var limited=e.status===429||(e.status===403&&/rate|limit|quota/i.test(e.message||''));if(limited&&attempt<5){await wait(700*Math.pow(2,attempt));continue;}throw e;}
     }
   }
@@ -7067,20 +7135,20 @@ var GoogleCalendarSync = (function () {
     if(!confirm(message))return;
     setBusy(true);renderNeisGroups();
     var googleIds={},localIds={},schoolIds={};
-    list.forEach(function(g){if(g.schoolId)schoolIds[g.schoolId]=true;g.events.forEach(function(e){googleIds[e.googleId]=true;if(e.localId)localIds[e.localId]=true;});});
+    list.forEach(function(g){if(g.schoolId)schoolIds[g.schoolId]=true;g.events.forEach(function(e){googleIds[e.googleId]=e.cal||state.calendarId;if(e.localId)localIds[e.localId]=true;});});
     try{
       // 1) T-ong 달력에서도 지웁니다. 남겨 두면 다음 동기화 때 Google에 다시 올라갑니다.
       var local=ScheduleCalendar.getData(),keep=local.filter(function(x){return !(localIds[x.id]||(isNeisItem(x)&&x.neisSchool&&schoolIds[x.neisSchool]));});
-      local.forEach(function(x){if(keep.indexOf(x)>=0)return;var link=state.links[x.id];if(link&&link.googleId)googleIds[link.googleId]=true;delete state.links[x.id];});
+      local.forEach(function(x){if(keep.indexOf(x)>=0)return;var link=state.links[x.id];if(link&&link.googleId)googleIds[link.googleId]=linkCal(state,link);delete state.links[x.id];});
       Object.keys(state.links).forEach(function(id){if(googleIds[state.links[id].googleId])delete state.links[id];});
       state.pendingDeletes=state.pendingDeletes.filter(function(p){return !googleIds[p.googleId];});saveStates();
       if(keep.length!==local.length)ScheduleCalendar.setData(keep);
       if(hasCurrent){var cur=currentNeisSchool();if(cur)try{localStorage.setItem(NEIS_HOLD_KEY,JSON.stringify(cur.id));}catch(e){}}
       try{localStorage.removeItem(NEIS_UNDO_KEY);}catch(e){}if(window.TongCalRail&&window.TongCalRail.sync)window.TongCalRail.sync();
-      // 2) Google 기본 캘린더에서 지웁니다. (세 개씩 나눠서)
+      // 2) Google 캘린더에서 지웁니다. (세 개씩 나눠서)
       var queue=Object.keys(googleIds),count=queue.length,done=0,failed=0;
       setStatus('Google 캘린더에서 NEIS 학사일정을 지우고 있습니다.','busy','0 / '+count+'건');
-      var worker=async function(){while(queue.length){var id=queue.shift();try{await deleteGoogleEvent(state,id);}catch(e){if(e.status===401)throw e;failed++;}done++;setStatus('Google 캘린더에서 NEIS 학사일정을 지우고 있습니다.','busy',done+' / '+count+'건');}};
+      var worker=async function(){while(queue.length){var id=queue.shift();try{await deleteGoogleEvent(state,id,googleIds[id]);}catch(e){if(e.status===401)throw e;failed++;}done++;setStatus('Google 캘린더에서 NEIS 학사일정을 지우고 있습니다.','busy',done+' / '+count+'건');}};
       await Promise.all([worker(),worker(),worker()]);
       neisGroups=neisGroups.filter(function(g){return list.indexOf(g)<0;});
       setBusy(false);render();renderNeisGroups();
@@ -7101,12 +7169,34 @@ var GoogleCalendarSync = (function () {
   // 토큰(약 1시간)이 끝나면 탭 한 번으로 다시 연결하도록 안내합니다. 팝업은 사용자 탭에서만 열 수 있습니다.
   function promptReconnect(){if(expiryNotified||!config.clientId||!quickHint())return;expiryNotified=true;stopTimer();showToast('Google 캘린더 연결 시간이 끝났습니다','error','다시 연결',connect);}
   function onLocalChanged(){clearTimeout(debounceTimer);if(config.autoSync&&token&&!validToken()){promptReconnect();return;}if(!config.autoSync||!validToken())return;debounceTimer=setTimeout(function(){syncNow(true);},1400);}
-  function noteLocalDelete(item){var state=activeState(),link=state&&state.links&&state.links[item.id];if(!state||!link)return;state.pendingDeletes=state.pendingDeletes.filter(function(x){return x.localId!==item.id;});state.pendingDeletes.push({localId:item.id,googleId:link.googleId,deletedAt:Date.now()});saveStates();}
-  function disconnect(){var old=token;token='';expiresAt=0;stopTimer();chooseAccount=true;if(old&&window.google&&google.accounts&&google.accounts.oauth2&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(old,function(){});render();showToast('Google 계정 연결을 해제했습니다');}
+  function noteLocalDelete(item){var state=activeState(),link=state&&state.links&&state.links[item.id];if(!state||!link)return;state.pendingDeletes=state.pendingDeletes.filter(function(x){return x.localId!==item.id;});state.pendingDeletes.push({localId:item.id,googleId:link.googleId,cal:link.cal||undefined,deletedAt:Date.now()});saveStates();}
+  function disconnect(){var old=token;token='';tokenScopes='';expiresAt=0;stopTimer();chooseAccount=true;if(old&&window.google&&google.accounts&&google.accounts.oauth2&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(old,function(){});render();showToast('Google 계정 연결을 해제했습니다');}
   function saveClientId(){var input=el('googleClientIdInput'),value=String(input&&input.value||'').trim();if(value&&!/^[0-9A-Za-z._-]+\.apps\.googleusercontent\.com$/.test(value)){showToast('OAuth 클라이언트 ID 형식을 확인해 주세요','error');return;}config.clientId=value;tokenClient=null;saveConfig();render();showToast(value?'Google OAuth 클라이언트 ID를 저장했습니다':'클라이언트 ID를 비웠습니다');}
   function optionChanged(){config.autoSync=!!el('googleCalAutoInput').checked;config.includeConsult=!!el('googleCalConsultInput').checked;config.includeMemo=!!el('googleCalMemoInput').checked;saveConfig();startTimer();if(validToken())onLocalChanged();}
+  // 'NEIS 학사일정은 내 캘린더에 따로 넣기' — 켤 때 아직 권한이 없으면 Google 창에서 권한을 한 번 더 묻습니다.
+  function neisSeparateChanged(){
+    var input=el('googleCalNeisSeparateInput');if(!input)return;config.neisSeparate=!!input.checked;saveConfig();render();
+    if(config.neisSeparate&&!hasNeisScope()){
+      if(!config.clientId){render();return;}
+      var st=activeState(),hint=st&&st.email&&st.email.indexOf('@')>0?st.email:quickHint();
+      setBusy(true);setStatus('Google 창에서 캘린더 만들기 권한을 허용해 주세요.','busy','허용하면 내 캘린더에 \''+NEIS_CAL_NAME+'\'가 생깁니다.');
+      loadIdentity().then(function(){initTokenClient();tokenClient.requestAccessToken(hint?{prompt:'',login_hint:hint}:{prompt:'select_account'});}).catch(handleError);
+      return;
+    }
+    if(validToken())syncNow(false);
+  }
+  function renderNeisSeparate(){
+    var input=el('googleCalNeisSeparateInput'),note=el('googleCalNeisSeparateNote');if(input)input.checked=!!config.neisSeparate;if(!note)return;
+    var state=activeState(),text='';
+    if(config.neisSeparate&&validToken()){
+      if(!hasNeisScope())text='Google에서 캘린더 만들기 권한을 허용하지 않아, 학사일정은 아직 기본 캘린더에 넣고 있습니다. 체크를 껐다 다시 켜면 권한을 다시 묻습니다.';
+      else if(state&&state.neisCalendarId)text='학사일정은 내 캘린더의 \''+NEIS_CAL_NAME+'\'에 들어갑니다. Google 캘린더 왼쪽 목록에서 체크로 켜고 끌 수 있습니다.';
+      else text='학사일정을 올릴 때 내 캘린더에 \''+NEIS_CAL_NAME+'\'를 만듭니다.';
+    }else if(config.neisSeparate)text='Google에 연결하면 학사일정을 내 캘린더의 \''+NEIS_CAL_NAME+'\'로 옮깁니다.';
+    note.textContent=text;note.hidden=!text;
+  }
   function openPanel(){var panel=el('calGooglePanel');if(!panel)return;panel.open=!panel.open;render();if(panel.open)setTimeout(function(){panel.scrollIntoView({behavior:'smooth',block:'start'});},20);}
-  function init(){load();render();var connectButton=el('googleCalConnectBtn'),switchOnlyButton=el('googleCalSwitchOnlyBtn'),useMainButton=el('googleCalUseMainBtn'),syncButton=el('googleCalSyncBtn'),fullSyncButton=el('googleCalFullSyncBtn'),disconnectButton=el('googleCalDisconnectBtn'),saveButton=el('googleClientIdSaveBtn');if(connectButton)connectButton.addEventListener('click',loginUnified);if(switchOnlyButton)switchOnlyButton.addEventListener('click',switchCalendarAccountOnly);if(useMainButton)useMainButton.addEventListener('click',useMainAccountForCalendar);if(syncButton)syncButton.addEventListener('click',function(){syncNow(false);});if(fullSyncButton)fullSyncButton.addEventListener('click',fullSync);if(disconnectButton)disconnectButton.addEventListener('click',disconnect);if(saveButton)saveButton.addEventListener('click',saveClientId);var neisScanButton=el('googleNeisScanBtn'),neisGroupList=el('googleNeisGroupList');if(neisScanButton)neisScanButton.addEventListener('click',scanNeisGroups);if(neisGroupList)neisGroupList.addEventListener('click',onNeisGroupClick);var helpButton=el('googleOAuthHelpBtn');if(helpButton)helpButton.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openModal('googleOAuthHelpModal');});['googleCalAutoInput','googleCalConsultInput','googleCalMemoInput'].forEach(function(id){var node=el(id);if(node)node.addEventListener('change',optionChanged);});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&validToken()&&config.autoSync)syncNow(true);});}
+  function init(){load();render();var connectButton=el('googleCalConnectBtn'),switchOnlyButton=el('googleCalSwitchOnlyBtn'),useMainButton=el('googleCalUseMainBtn'),syncButton=el('googleCalSyncBtn'),fullSyncButton=el('googleCalFullSyncBtn'),disconnectButton=el('googleCalDisconnectBtn'),saveButton=el('googleClientIdSaveBtn');if(connectButton)connectButton.addEventListener('click',loginUnified);if(switchOnlyButton)switchOnlyButton.addEventListener('click',switchCalendarAccountOnly);if(useMainButton)useMainButton.addEventListener('click',useMainAccountForCalendar);if(syncButton)syncButton.addEventListener('click',function(){syncNow(false);});if(fullSyncButton)fullSyncButton.addEventListener('click',fullSync);if(disconnectButton)disconnectButton.addEventListener('click',disconnect);if(saveButton)saveButton.addEventListener('click',saveClientId);var neisScanButton=el('googleNeisScanBtn'),neisGroupList=el('googleNeisGroupList');if(neisScanButton)neisScanButton.addEventListener('click',scanNeisGroups);if(neisGroupList)neisGroupList.addEventListener('click',onNeisGroupClick);var helpButton=el('googleOAuthHelpBtn');if(helpButton)helpButton.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openModal('googleOAuthHelpModal');});['googleCalAutoInput','googleCalConsultInput','googleCalMemoInput'].forEach(function(id){var node=el(id);if(node)node.addEventListener('change',optionChanged);});var neisSeparateInput=el('googleCalNeisSeparateInput');if(neisSeparateInput)neisSeparateInput.addEventListener('change',neisSeparateChanged);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&validToken()&&config.autoSync)syncNow(true);});}
   return{init:init,openPanel:openPanel,onLocalChanged:onLocalChanged,noteLocalDelete:noteLocalDelete,syncNow:syncNow,syncWithAccount:syncWithAccount,validToken:validToken,connect:connect,loginUnified:loginUnified,switchCalendarAccountOnly:switchCalendarAccountOnly,useMainAccountForCalendar:useMainAccountForCalendar,getAccountSummary:getAccountSummary,scanNeisGroups:scanNeisGroups};
 })();
 // ===================================================================

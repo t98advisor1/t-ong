@@ -3049,6 +3049,9 @@ html[data-theme="night"] .rail-menu,html[data-theme="night"] .sp-menu { backgrou
 .google-sync-options label { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:2px 7px; min-width:0; padding:9px 10px; border:1px solid #e0e5f2; border-radius:10px; background:#fff; color:#4d5876; font-size:.72rem; font-weight:800; line-height:1.35; cursor:pointer; }
 .google-sync-options input { grid-row:1/3; width:16px !important; height:16px; margin:1px 0 0 !important; accent-color:#4f6bd8; }
 .google-sync-options small { grid-column:2; color:#8a92a8; font-size:.61rem; font-weight:650; }
+.google-sync-options > .google-neis-separate-note { grid-column:1/-1; padding:7px 10px; border-radius:9px; background:#eef2ff; color:#3f51a8; font-size:.66rem; font-weight:700; line-height:1.45; }
+.google-sync-options > .google-neis-separate-note[hidden] { display:none; }
+html[data-theme] .google-sync-options > .google-neis-separate-note { background:var(--tong-surface); color:var(--tong-text); border:1px solid var(--tong-border); }
 .google-sync-privacy { margin:0; padding:10px 11px; border-left:4px solid #55a273; border-radius:8px; background:#eef8f1; color:#526b5b; font-size:.68rem; line-height:1.55; word-break:keep-all; }
 .google-sync-privacy b { color:#267047; }
 .google-dev-settings { border-top:1px dashed #dce1ee; padding-top:7px; }
