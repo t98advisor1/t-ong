@@ -264,7 +264,7 @@
           '<button type="button" data-q="more" title="색 · 굵기 · 형광펜 · 스탬프 · 도형 등 도구 펼치기"><b><i class="tdy-qdot"></i></b><span>도구</span></button>' +
         '</div>' +
         '<label class="tdy-flip-pref"><input type="checkbox" id="tdyFlipPref"' + (prefs.flip ? ' checked' : '') + '> 넘김 효과</label>' +
-        '<label class="tdy-flip-pref" title="TONG을 켜면 다이어리부터 보여 줍니다"><input type="checkbox" id="tdyStartPref"' + (prefs.startDiary !== false ? ' checked' : '') + '> 첫 화면</label>' +
+        '<label class="tdy-flip-pref" title="켜 두면 TONG을 열 때 홈 대신 다이어리가 먼저 나옵니다"><input type="checkbox" id="tdyStartPref"' + (prefs.startDiaryOn === true ? ' checked' : '') + '> 첫 화면</label>' +
         '<button type="button" class="tdy-key-btn" id="tdyKeyBtn" title="단축키 (?)">⌨️ 단축키</button>' +
       '</div>' +
       '<div class="tdy-stage">' +
@@ -295,7 +295,7 @@
       e.stopPropagation(); openView(b.dataset.tab);
     });
     el('tdyFlipPref').addEventListener('change', function () { prefs.flip = this.checked; writeJson(PREF_KEY, prefs); });
-    el('tdyStartPref').addEventListener('change', function () { prefs.startDiary = this.checked; writeJson(PREF_KEY, prefs); flash(this.checked ? 'TONG을 켜면 다이어리가 먼저 나옵니다.' : 'TONG을 켜면 홈 화면이 먼저 나옵니다.'); });
+    el('tdyStartPref').addEventListener('change', function () { prefs.startDiaryOn = this.checked; delete prefs.startDiary; writeJson(PREF_KEY, prefs); flash(this.checked ? 'TONG을 켜면 다이어리가 먼저 나옵니다.' : 'TONG을 켜면 홈 화면이 먼저 나옵니다.'); });
     el('tdyPenBar').addEventListener('click', onPenBar);
     pane.querySelector('.tdy-quick').addEventListener('click', function (e) {
       var b = e.target.closest('[data-q]'); if (!b) return;
@@ -1594,8 +1594,10 @@
       b.addEventListener('click', function () { if (active) { hide(); if (window.ScheduleCalendar) ScheduleCalendar.render(); } }, true);
     });
     window.addEventListener('resize', function () { if (active) paint(); });
-    // TONG을 켜면 다이어리를 첫 화면으로 엽니다. (다른 창이 떠 있거나, 바로가기 주소로 들어왔으면 열지 않습니다)
-    if (prefs.startDiary !== false && !location.hash && !/[?&](open|tool|page|mode|guide)=/.test(location.search)) {
+    // 기본은 홈 화면으로 시작합니다. 다이어리의 [첫 화면]을 직접 켠 경우에만 다이어리를 먼저 엽니다.
+    // (예전 설정 startDiary 는 기본값이 '켜짐'이라 모두에게 다이어리가 먼저 떴으므로 읽지 않습니다)
+    // (다른 창이 떠 있거나, 바로가기 주소로 들어왔으면 열지 않습니다)
+    if (prefs.startDiaryOn === true && !location.hash && !/[?&](open|tool|page|mode|guide)=/.test(location.search)) {
       var tries = 0;
       (function tryOpen() {
         if (document.querySelector('.modal.show')) return;

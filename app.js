@@ -1360,6 +1360,7 @@ var CloudSheetSync = (function () {
         badge.className = 'dash-sync-badge offline';
         badge.textContent = '로컬 모드';
       }
+      if (typeof TodayBriefing !== 'undefined' && TodayBriefing.refreshHomeFlow) TodayBriefing.refreshHomeFlow();
     }
     if (desc) {
       if (url) {
@@ -11697,7 +11698,8 @@ var TeacherSchedule = (function () {
       var drawer = el('seatConfigDrawer');
       if (!drawer) return;
       drawer.hidden = !drawer.hidden;
-      this.textContent = drawer.hidden ? '교실 좌석 구조 설정 펼치기 ▾' : '교실 좌석 구조 설정 접기 ▴';
+      this.textContent = drawer.hidden ? '좌석 구조 ▾' : '좌석 구조 접기 ▴';
+      if (!drawer.hidden) drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 
@@ -12098,6 +12100,7 @@ var TodayBriefing = (function () {
     { key: 'weather', label: '날씨', hint: '학교 지역의 현재 날씨' }
   ];
   var cachedMealText = '';
+  var cachedMealWhen = '';
   var cachedMealKey = '';  // 학교:날짜 — 같은 날 급식을 반복 조회하지 않기 위한 표시
   var cachedWeather = { loc: '날씨', text: '날씨를 불러오는 중...' };
 
@@ -12131,24 +12134,54 @@ var TodayBriefing = (function () {
     try { localStorage.setItem(ORDER_KEY, JSON.stringify(order)); } catch (e) {}
   }
 
+  // 교시별 시작·끝 시각 (일반적인 고등학교 일과 기준)
+  var PERIOD_TIMES = { 1: ['09:00', '09:50'], 2: ['10:00', '10:50'], 3: ['11:00', '11:50'], 4: ['12:00', '12:50'],
+    5: ['13:40', '14:30'], 6: ['14:40', '15:30'], 7: ['15:40', '16:30'] };
+  function minutesOf(hhmm) { var p = String(hhmm).split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+
   function getTodayInfo() {
     var now = new Date();
     var month = now.getMonth() + 1;
     var date = now.getDate();
     var dayNames = ['일', '월', '화', '수', '목', '금', '토'];
     var dayKor = dayNames[now.getDay()];
-    var effectiveDay = (dayKor === '토' || dayKor === '일') ? '수' : dayKor;
+    // 주말에는 다음 월요일 시간표를 미리 보여 줍니다.
+    var weekend = (dayKor === '토' || dayKor === '일');
+    var hour = now.getHours();
+    var greeting = weekend ? '편안한 주말 보내세요!'
+      : (hour < 11 ? '좋은 아침이에요!' : (hour < 14 ? '점심 맛있게 드세요!' : (hour < 18 ? '오후도 힘내세요!' : '오늘도 수고 많으셨어요!')));
     return {
-      dateLabel: month + '월 ' + date + '일 ' + dayKor + '요일 · 오늘 브리핑',
-      effectiveDay: effectiveDay
+      dateLabel: month + '월 ' + date + '일 ' + dayKor + '요일',
+      greeting: greeting,
+      effectiveDay: weekend ? '월' : dayKor,
+      preview: weekend,
+      nowMin: weekend ? -1 : (hour * 60 + now.getMinutes())
     };
   }
 
-  function renderTeacherLessons(prefix, effectiveDay) {
+  // 지금 진행 중인 교시(now)와 다음 교시(next)를 표시하기 위한 상태
+  function periodState(period, nowMin, nextPeriod) {
+    if (nowMin < 0 || !PERIOD_TIMES[period]) return '';
+    var t = PERIOD_TIMES[period];
+    if (nowMin >= minutesOf(t[0]) && nowMin <= minutesOf(t[1])) return 'is-now';
+    if (period === nextPeriod) return 'is-next';
+    if (nowMin > minutesOf(t[1])) return 'is-done';
+    return '';
+  }
+  function findNextPeriod(periods, nowMin) {
+    if (nowMin < 0) return 0;
+    for (var i = 0; i < periods.length; i++) {
+      var t = PERIOD_TIMES[periods[i]];
+      if (t && minutesOf(t[0]) > nowMin) return periods[i];
+    }
+    return 0;
+  }
+
+  function renderTeacherLessons(prefix, info) {
+    var effectiveDay = info.effectiveDay;
     var tt = TeacherSchedule.getTimetable();
     var dayMap = (tt && tt[effectiveDay]) || {};
     var lessons = [];
-    var endTimes = { 1: '09:50', 2: '10:50', 3: '11:50', 4: '12:50', 5: '14:30', 6: '15:30', 7: '16:30' };
     var lastPeriod = 0;
 
     for (var p = 1; p <= 7; p++) {
@@ -12159,31 +12192,40 @@ var TodayBriefing = (function () {
       }
     }
 
+    var titleEl = el(prefix + 'LessonTitle');
     var countEl = el(prefix + 'LessonCount');
     var endEl = el(prefix + 'LessonEnd');
     var gridEl = el(prefix + 'LessonGrid');
+    if (titleEl) titleEl.textContent = info.preview ? '월요일 내 수업' : '오늘 내 수업';
     if (countEl) countEl.textContent = String(lessons.length);
-    if (endEl) endEl.textContent = lastPeriod ? (endTimes[lastPeriod] + ' 끝') : '수업 없음';
+    var nextPeriod = findNextPeriod(lessons.map(function (l) { return l.period; }), info.nowMin);
+    if (endEl) {
+      if (!lastPeriod) endEl.textContent = '';
+      else if (nextPeriod) endEl.textContent = '다음 ' + nextPeriod + '교시 ' + PERIOD_TIMES[nextPeriod][0];
+      else if (info.nowMin > minutesOf(PERIOD_TIMES[lastPeriod][1])) endEl.textContent = '오늘 수업 끝';
+      else endEl.textContent = PERIOD_TIMES[lastPeriod][1] + ' 끝';
+    }
     if (!gridEl) return;
 
     if (!lessons.length) {
-      gridEl.innerHTML = '<div class="cb-lesson-card" style="grid-column:1 / -1;" data-cb-action="openSchedule">' +
-        '<div class="cb-lesson-sub">오늘 등록된 수업이 없습니다</div>' +
-        '<div class="cb-lesson-cls">클릭하여 반별 과목 시간표를 선택하세요</div>' +
-      '</div>';
+      gridEl.innerHTML = '<button type="button" class="cb-empty-line" data-cb-action="openSchedule">' +
+        (info.preview ? '월요일에 등록된 수업이 없습니다.' : '오늘 등록된 수업이 없습니다.') + ' <u>시간표 설정</u></button>';
       return;
     }
 
     gridEl.innerHTML = lessons.map(function (item) {
-      return '<div class="cb-lesson-card" data-cb-action="openSchedule">' +
-        '<div class="cb-lesson-period">' + item.period + '교시</div>' +
-        '<div class="cb-lesson-sub">' + escapeHtml(item.subject) + '</div>' +
-        '<div class="cb-lesson-cls">' + escapeHtml(item.className) + '</div>' +
-      '</div>';
+      var st = periodState(item.period, info.nowMin, nextPeriod);
+      var tag = st === 'is-now' ? '<em>지금</em>' : (st === 'is-next' ? '<em>다음</em>' : '');
+      return '<button type="button" class="cb-lesson-card ' + st + '" data-cb-action="openSchedule">' +
+        '<span class="cb-lesson-period">' + item.period + '</span>' +
+        '<span class="cb-lesson-sub">' + escapeHtml(item.subject) + '</span>' +
+        '<span class="cb-lesson-cls">' + escapeHtml(item.className) + '</span>' + tag +
+      '</button>';
     }).join('');
   }
 
-  function renderHomeroomTimetable(prefix, effectiveDay) {
+  function renderHomeroomTimetable(prefix, info) {
+    var effectiveDay = info.effectiveDay;
     var school = TeacherSchedule.getSelectedSchool();
     var homeroom = TeacherSchedule.getSelectedHomeroom();
     var nonHomeroom = TeacherSchedule.isNonHomeroom ? TeacherSchedule.isNonHomeroom() : !homeroom;
@@ -12198,7 +12240,7 @@ var TodayBriefing = (function () {
       schoolBtn.textContent = school.schoolName + suffix + ' 설정 >';
     }
     if (titleEl) {
-      titleEl.textContent = nonHomeroom ? '담당 학급 시간표' : '우리 반 시간표';
+      titleEl.textContent = (info.preview ? '월요일 · ' : '') + (nonHomeroom ? '담당 학급' : '우리 반');
     }
     if (badgeEl) {
       if (nonHomeroom) {
@@ -12213,24 +12255,28 @@ var TodayBriefing = (function () {
     var hTt = TeacherSchedule.getHomeroomTimetable();
     var daySubjects = (hTt && hTt.days && hTt.days[effectiveDay]) || {};
     var chips = [];
-    for (var p = 1; p <= 7; p++) {
-      if (daySubjects[p]) {
-        chips.push('<span class="cb-period-chip"><b>' + p + '교시</b> ' + escapeHtml(daySubjects[p]) + '</span>');
-      }
-    }
+    var periods = [];
+    for (var pp = 1; pp <= 7; pp++) { if (daySubjects[pp]) periods.push(pp); }
+    var nextPeriod = findNextPeriod(periods, info.nowMin);
+    periods.forEach(function (p) {
+      chips.push('<span class="cb-period-chip ' + periodState(p, info.nowMin, nextPeriod) + '"><b>' + p + '</b>' + escapeHtml(daySubjects[p]) + '</span>');
+    });
     if (!chips.length) {
-      listEl.innerHTML = '<span style="font-size:0.78rem; color:#cbd5e1;">담임 학급을 선택하면 우리 반 1~7교시 시간표가 자동 표시됩니다.</span>';
+      listEl.innerHTML = '<button type="button" class="cb-empty-line" data-cb-action="openSchedule">담임 학급을 고르면 1~7교시가 여기에 보입니다. <u>학급 고르기</u></button>';
     } else {
       listEl.innerHTML = chips.join('');
     }
   }
 
-  // 오늘 급식만 조회합니다. 같은 학교·날짜는 한 번만 불러옵니다.
+  // 오늘부터 일주일 안에서 가장 가까운 중식을 보여 줍니다(주말·공휴일에는 다음 급식일).
+  // 같은 학교·날짜는 한 번만 불러옵니다.
+  function ymdOf(d) { return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
   async function loadMealInfo() {
     var school = TeacherSchedule.getSelectedSchool();
     if (!school) return;
     var now = new Date();
-    var ymdToday = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+    var ymdToday = ymdOf(now);
+    var ymdEnd = ymdOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
     var mealKey = school.atptCode + ':' + school.schoolCode + ':' + ymdToday;
     if (cachedMealKey === mealKey) return;
     cachedMealKey = mealKey;
@@ -12239,10 +12285,19 @@ var TodayBriefing = (function () {
       var rows = await TeacherSchedule.fetchNeis('mealServiceDietInfo', {
         ATPT_OFCDC_SC_CODE: school.atptCode,
         SD_SCHUL_CODE: school.schoolCode,
-        MLSV_YMD: ymdToday
+        MLSV_FROM_YMD: ymdToday,
+        MLSV_TO_YMD: ymdEnd,
+        pSize: '40'
       });
       if (cachedMealKey !== mealKey) return;
-      var lunch = rows.find(function (r) { return String(r.MMEAL_SC_NM || '').indexOf('중식') >= 0; }) || rows[0];
+      var lunches = (rows || []).filter(function (r) { return String(r.MLSV_YMD || '') >= ymdToday; })
+        .sort(function (a, b) {
+          var d = String(a.MLSV_YMD).localeCompare(String(b.MLSV_YMD));
+          if (d) return d;
+          return (String(a.MMEAL_SC_NM || '').indexOf('중식') >= 0 ? -1 : 0) - (String(b.MMEAL_SC_NM || '').indexOf('중식') >= 0 ? -1 : 0);
+        });
+      var firstDay = lunches.length ? String(lunches[0].MLSV_YMD) : '';
+      var lunch = lunches.find(function (r) { return String(r.MLSV_YMD) === firstDay && String(r.MMEAL_SC_NM || '').indexOf('중식') >= 0; }) || lunches[0];
       var rawMenu = lunch ? String(lunch.DDISH_NM || '')
         .replace(/<br\s*\/?>/gi, ' · ')
         .replace(/\([0-9.]+\)/g, '')
@@ -12251,43 +12306,103 @@ var TodayBriefing = (function () {
         .replace(/^ · | · $/g, '')
         .trim() : '';
       var cal = lunch ? String(lunch.CAL_INFO || '').trim() : '';
-      cachedMealText = rawMenu
-        ? escapeHtml(rawMenu) + (cal ? ' <small>' + escapeHtml(cal) + '</small>' : '')
-        : '오늘은 NEIS에 등록된 급식이 없습니다.';
+      if (rawMenu) {
+        var mealName = String(lunch.MMEAL_SC_NM || '중식');
+        if (firstDay === ymdToday) {
+          cachedMealWhen = '오늘 ' + mealName;
+        } else {
+          var md = new Date(Number(firstDay.slice(0, 4)), Number(firstDay.slice(4, 6)) - 1, Number(firstDay.slice(6, 8)));
+          cachedMealWhen = ['일', '월', '화', '수', '목', '금', '토'][md.getDay()] + ' ' + Number(firstDay.slice(4, 6)) + '/' + Number(firstDay.slice(6, 8)) + ' ' + mealName;
+        }
+        cachedMealText = escapeHtml(rawMenu) + (cal ? ' <small>' + escapeHtml(cal) + '</small>' : '');
+      } else {
+        cachedMealWhen = '';
+        cachedMealText = '일주일 안에 NEIS에 등록된 급식이 없습니다.';
+      }
     } catch (e) {
       if (cachedMealKey !== mealKey) return;
       cachedMealKey = '';  // 다음 새로고침 때 다시 시도
+      cachedMealWhen = '';
       cachedMealText = '급식 정보를 불러오지 못했습니다.';
     }
     updateMealDom();
   }
 
   function updateMealDom() {
-    ['cbHomeMealText', 'cbModalMealText'].forEach(function (id) {
-      var node = el(id);
+    ['cbHome', 'cbModal'].forEach(function (prefix) {
+      var node = el(prefix + 'MealText');
       if (node && cachedMealText) node.innerHTML = cachedMealText;
+      var when = el(prefix + 'MealWhen');
+      if (when) when.textContent = cachedMealWhen;
     });
+  }
+
+  // 오늘 진행 중이거나 앞으로 다가올 학사일정 (가까운 순, 같은 일정은 한 번만)
+  function upcomingAcademic(limit) {
+    var events = TeacherSchedule.getCachedAcademicEvents() || [];
+    var now = new Date();
+    var todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    var seen = {};
+    return events.filter(function (ev) { return ev && ev.start && (ev.end || ev.start) >= todayIso; })
+      .sort(function (a, b) { return a.start < b.start ? -1 : (a.start > b.start ? 1 : 0); })
+      .filter(function (ev) {
+        var k = ev.start + '|' + (ev.end || '') + '|' + ev.title;
+        if (seen[k]) return false;
+        seen[k] = true;
+        return true;
+      })
+      .slice(0, limit || 3)
+      .map(function (ev) {
+        var startDate = new Date(Number(ev.start.slice(0, 4)), Number(ev.start.slice(5, 7)) - 1, Number(ev.start.slice(8, 10)));
+        var today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diff = Math.round((startDate - today0) / 86400000);
+        return {
+          title: ev.title,
+          range: ev.start.slice(5).replace('-', '/') + (ev.end && ev.end !== ev.start ? '~' + ev.end.slice(5).replace('-', '/') : ''),
+          dday: diff <= 0 ? '오늘' : ('D-' + diff),
+          soon: diff <= 3
+        };
+      });
   }
 
   function renderAcademicSchedule(prefix) {
     var node = el(prefix + 'ScheduleText');
     if (!node) return;
-    var events = TeacherSchedule.getCachedAcademicEvents() || [];
-    var now = new Date();
-    var todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    // 오늘 진행 중이거나 앞으로 다가올 일정을 가까운 순서로 4개까지 보여 줍니다.
-    var upcoming = events.filter(function (ev) { return (ev.end || ev.start) >= todayIso; })
-      .sort(function (a, b) { return a.start < b.start ? -1 : (a.start > b.start ? 1 : 0); });
-    if (!upcoming.length) {
-      node.innerHTML = '다가오는 학사일정이 없습니다. <small>(학사일정 가져오기를 누르면 NEIS에서 다시 조회합니다)</small>';
+    var list = upcomingAcademic(3);
+    if (!list.length) {
+      node.innerHTML = '다가오는 학사일정이 없습니다. <small>(⟳ 가져오기로 NEIS에서 다시 조회)</small>';
       return;
     }
-    var labels = [];
-    upcoming.forEach(function (ev) {
-      var label = ev.start.slice(5).replace('-', '/') + (ev.end && ev.end !== ev.start ? '~' + ev.end.slice(5).replace('-', '/') : '') + ' ' + ev.title;
-      if (labels.indexOf(label) < 0 && labels.length < 4) labels.push(label);
-    });
-    node.innerHTML = escapeHtml(labels.join(' · '));
+    node.innerHTML = '<ul class="cb-ev-list">' + list.map(function (ev) {
+      return '<li><b class="cb-dday' + (ev.soon ? ' soon' : '') + '">' + escapeHtml(ev.dday) + '</b>' +
+        '<span class="cb-ev-title">' + escapeHtml(ev.title) + '</span><small>' + escapeHtml(ev.range) + '</small></li>';
+    }).join('') + '</ul>';
+  }
+
+  // 홈 왼쪽 '한눈에 보는 흐름' 카드의 상태 한 줄
+  function refreshHomeFlow() {
+    var roster = el('home2RosterStatus');
+    if (roster) {
+      var sel = el('currentClass');
+      var opt = sel && sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+      var txt = opt ? String(opt.textContent || '').trim() : '';
+      var m = txt.match(/^(.*?)\s*\((\d+)명\)$/);
+      if (m) { roster.textContent = m[1] + ' · 학생 ' + m[2] + '명'; roster.classList.add('ok'); }
+      else { roster.textContent = txt ? (txt + ' · 명렬표 없음') : '명렬표를 등록해 주세요'; roster.classList.remove('ok'); }
+    }
+    var nextEv = el('home2NextEvent');
+    if (nextEv) {
+      var first = upcomingAcademic(1)[0];
+      nextEv.textContent = first ? (first.dday + ' · ' + first.title) : '다가오는 학사일정 없음';
+      nextEv.classList.toggle('ok', Boolean(first));
+    }
+    var syncHint = el('home2SyncHint');
+    var badge = el('dashSyncStatusBadge');
+    if (syncHint) {
+      var connected = Boolean(badge && badge.classList.contains('connected'));
+      syncHint.textContent = connected ? '시트와 연결됨' : '시트 연결 전 · 이 기기에만 저장';
+      syncHint.classList.toggle('ok', connected);
+    }
   }
 
   async function loadWeatherInfo() {
@@ -12312,9 +12427,11 @@ var TodayBriefing = (function () {
         var maxTemp = Math.round(data.daily.temperature_2m_max[0]);
         var code = Number(data.current.weather_code || 0);
         var cond = code === 0 ? '맑음' : (code <= 3 ? '흐림' : (code <= 67 ? '비' : '눈'));
+        var ico = code === 0 ? '☀️' : (code <= 2 ? '🌤️' : (code <= 3 ? '☁️' : (code <= 48 ? '🌫️' : (code <= 67 ? '🌧️' : (code <= 77 ? '❄️' : '🌦️')))));
         cachedWeather = {
           loc: city,
-          text: '지금 ' + cond + ' ' + curTemp + '° · 최저/최고 ' + minTemp + '°/' + maxTemp + '°'
+          ico: ico,
+          text: cond + ' ' + curTemp + '° · ' + minTemp + '°/' + maxTemp + '°'
         };
       } else {
         cachedWeather = { loc: city, text: '날씨 정보를 불러오지 못했습니다.' };
@@ -12325,8 +12442,10 @@ var TodayBriefing = (function () {
     ['cbHome', 'cbModal'].forEach(function (prefix) {
       var locNode = el(prefix + 'WeatherLoc');
       var txtNode = el(prefix + 'WeatherText');
+      var icoNode = el(prefix + 'WeatherIco');
       if (locNode) locNode.textContent = cachedWeather.loc;
       if (txtNode) txtNode.textContent = cachedWeather.text;
+      if (icoNode && cachedWeather.ico) icoNode.textContent = cachedWeather.ico;
     });
   }
 
@@ -12352,12 +12471,15 @@ var TodayBriefing = (function () {
     ['cbHome', 'cbModal'].forEach(function (prefix) {
       var dNode = el(prefix + 'DateText');
       if (dNode) dNode.textContent = info.dateLabel;
-      renderTeacherLessons(prefix, info.effectiveDay);
-      renderHomeroomTimetable(prefix, info.effectiveDay);
+      var gNode = el(prefix + 'Greeting');
+      if (gNode) gNode.textContent = info.greeting;
+      renderTeacherLessons(prefix, info);
+      renderHomeroomTimetable(prefix, info);
       renderAcademicSchedule(prefix);
     });
     updateMealDom();
     applyWidgetLayout();
+    refreshHomeFlow();
     loadMealInfo();
     loadWeatherInfo();
   }
@@ -12460,6 +12582,33 @@ var TodayBriefing = (function () {
     });
     refreshAll();
 
+    // 홈 흐름 카드의 [1 G인증]·[6 교실]·[7 수업]·[8 시트] 단추는 위쪽 메뉴 단추를 대신 눌러 줍니다.
+    document.addEventListener('click', function (e) {
+      var go = e.target.closest && e.target.closest('[data-home-go]');
+      if (!go) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var targetId = go.getAttribute('data-home-go');
+      var target = el(targetId);
+      if (!target) return;
+      if (targetId === 'topSyncBtn') window.scrollTo({ top: 0, behavior: 'smooth' });
+      target.click();
+    }, true);
+    var classSel = el('currentClass');
+    if (classSel) classSel.addEventListener('change', function () { setTimeout(refreshHomeFlow, 0); });
+    var homeBtn = el('homeBtn');
+    if (homeBtn) homeBtn.addEventListener('click', function () { setTimeout(refreshAll, 50); });
+    setTimeout(refreshHomeFlow, 800);
+    // 교시가 바뀌면 '지금·다음' 표시가 따라가도록 1분마다 다시 그립니다(네트워크 조회는 하지 않습니다).
+    setInterval(function () {
+      if (document.hidden) return;
+      var info = getTodayInfo();
+      ['cbHome', 'cbModal'].forEach(function (prefix) {
+        renderTeacherLessons(prefix, info);
+        renderHomeroomTimetable(prefix, info);
+      });
+    }, 60000);
+
     var floatBtn = el('floatingTodayBtn');
     if (floatBtn) {
       floatBtn.addEventListener('click', function () {
@@ -12545,7 +12694,8 @@ var TodayBriefing = (function () {
     init: init,
     refreshAll: refreshAll,
     openSidebar: openSidebar,
-    closeSidebar: closeSidebar
+    closeSidebar: closeSidebar,
+    refreshHomeFlow: refreshHomeFlow
   };
 })();
 

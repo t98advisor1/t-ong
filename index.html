@@ -516,153 +516,98 @@
     </div>
   </div>
 
-  <!-- 통합 홈 대시보드 (학급 관리 + 수업 관리 + 구글 시트 메모장 + 오늘 브리핑 칠판) -->
+  <!-- 통합 홈 (흐름형): 왼쪽은 상단 메뉴 1→8 흐름, 오른쪽은 간결한 칠판 브리핑 -->
   <div id="setupWizard" class="wizard unified-dashboard-wrap">
-    <div class="wizard-hero wizard-hero-split">
-      <!-- 좌측: 학급 관리 · 수업 관리 통합 대시보드 & 구글 시트 메모장 -->
+    <div class="wizard-hero wizard-hero-split home2">
+      <!-- 좌측: 큰 흐름 + 자주 여는 시트 -->
       <div class="hero-main-col dashboard-main-col">
-        <!-- 1. 상단 교사 프로필 & 학교·학급 상태 바 -->
-        <div class="dash-profile-header">
-          <div class="dash-title-area">
-            <div class="dash-school-chip-row">
-              <span class="dash-school-chip" id="dashCurrentSchoolText">신천고등학교 · 2-2 담임</span>
-              <button type="button" class="dash-paste-icon-btn" id="introGuideBtn">사용법 가이드</button>
-            </div>
-            <div class="dash-title-inline">
-              <h2 class="dash-main-title">T-ong 교무수첩</h2>
-              <span class="dash-sub-pill">기능 한눈에 보기</span>
-              <a href="manual.html" target="_blank" rel="noopener noreferrer" class="dash-sub-pill manual-pill">올인원 동기화 매뉴얼 ↗</a>
-            </div>
-            <p class="dash-main-sub">수업 · 학급 · 구글 시트를 한 화면에서 바로 실행하세요.</p>
+        <!-- 1. 머리: 학교·학급 · 제목 · 한 줄 안내 -->
+        <header class="home2-head">
+          <div class="home2-head-text">
+            <span class="dash-school-chip" id="dashCurrentSchoolText">신천고등학교 · 2-2 담임</span>
+            <h2 class="dash-main-title">T-ong 교무수첩</h2>
+            <p class="home2-sub">위쪽 메뉴를 <b>1 → 8</b> 순서로 쓰면 됩니다. 자세한 사용법은 각 메뉴 안에서 볼 수 있어요.</p>
           </div>
-        </div>
+          <div class="home2-head-actions">
+            <button type="button" class="home2-ghost-btn" id="introGuideBtn">사용법 가이드</button>
+            <a href="manual.html" target="_blank" rel="noopener noreferrer" class="home2-ghost-btn">동기화 매뉴얼 ↗</a>
+          </div>
+        </header>
 
-        <!-- 1-1. STEP 1 출발점: 초슬림 Google 시트 연동 바 + ? 도움말 팝업 -->
-        <section class="dash-sync-hub-card slim" id="dashSyncHubCard">
-          <div class="dash-sync-hub-top">
-            <div class="dash-sync-hub-title">
-              <span class="dash-sync-step-pill">STEP 1</span>
-              <strong>Google 시트 연동</strong>
-              <span class="dash-sync-badge offline" id="dashSyncStatusBadge">로컬 모드</span>
-              <button type="button" class="dash-help-q-btn" id="dashSyncHelpBtn" title="기존 데이터 보호 · 시트 탭별 저장 위치 보기">?</button>
-              <button type="button" class="dash-tabmap-link-btn" id="dashSyncTabMapBtn" title="구글 시트 몇 번 탭에 무엇이 저장되는지 보기">시트 탭 위치 안내</button>
-            </div>
-            <button type="button" class="btn small" id="dashOpenGoogleSyncBtn" style="background:#ffffff; color:#3730a3; border:1px solid #c7d2fe; font-weight:700; padding:3px 9px; font-size:0.72rem;">로그인·시트 사본</button>
+        <!-- 2. 한눈에 보는 흐름: 상단 메뉴 1~8을 네 단계로 묶었습니다 -->
+        <section class="home2-flow" aria-label="교무수첩 사용 흐름">
+          <div class="home2-flow-head">
+            <strong>한눈에 보는 흐름</strong>
+            <span>준비 → 우리 반 → 일정·수업 → 기록</span>
           </div>
-          <div class="dash-sync-url-row">
-            <input type="url" id="dashQuickSheetUrlInput" placeholder="마스터 시트 웹앱 URL (https://script.google.com/macros/s/.../exec)" autocomplete="off" spellcheck="false">
-            <button type="button" class="btn small primary" id="dashQuickSheetSaveBtn" title="URL 저장 및 시트 데이터 자동 감지">연결</button>
-            <button type="button" class="btn small" id="dashPullFromSheetBtn" style="background:#0f766e; color:#fff; border:none; font-weight:700;" title="시트에 저장된 시간표·명렬을 이 기기로 가져오기">불러오기</button>
-            <button type="button" class="btn small" id="dashPushToSheetBtn" style="background:#1e293b; color:#fff; border:none; font-weight:700;" title="현재 기기의 시간표·기록을 시트로 올리기">시트 저장</button>
-          </div>
+          <ol class="home2-steps" id="heroTags">
+            <li class="home2-step s-prep">
+              <div class="home2-step-top"><span class="home2-step-no">STEP 1</span><strong>준비</strong></div>
+              <p class="home2-step-desc">Google 연동, 학교·시간표 설정</p>
+              <div class="home2-step-status"><span class="dash-sync-badge offline" id="dashSyncStatusBadge">로컬 모드</span></div>
+              <div class="home2-step-actions">
+                <button type="button" class="home2-go" data-home-go="topSyncBtn"><span>1</span>G인증</button>
+                <button type="button" class="home2-go" id="heroOpenScheduleBtn"><span>2</span>시간표</button>
+              </div>
+              <div class="home2-step-links">
+                <button type="button" class="home2-link" id="heroOpenStuTtBtn">학생별 시간표 올리기</button>
+              </div>
+            </li>
+            <li class="home2-step s-class">
+              <div class="home2-step-top"><span class="home2-step-no">STEP 2</span><strong>우리 반</strong></div>
+              <p class="home2-step-desc">명렬표, 자리배치, 출결</p>
+              <div class="home2-step-status"><span class="home2-chip" id="home2RosterStatus">명렬표 확인 중</span></div>
+              <div class="home2-step-actions">
+                <button type="button" class="home2-go" id="heroOpenSeatBtn"><span>3</span>자리</button>
+                <button type="button" class="home2-go" id="heroOpenAttendBtn"><span>4</span>출결</button>
+              </div>
+              <div class="home2-step-links">
+                <button type="button" class="home2-link" id="heroOpenRosterBtn">명렬표 등록</button>
+                <button type="button" class="home2-link" id="toggleSeatConfigDrawerBtn">좌석 구조 ▾</button>
+              </div>
+            </li>
+            <li class="home2-step s-plan">
+              <div class="home2-step-top"><span class="home2-step-no">STEP 3</span><strong>일정·수업</strong></div>
+              <p class="home2-step-desc">학사일정, 교실 도구, 수업 도구</p>
+              <div class="home2-step-status"><span class="home2-chip" id="home2NextEvent">학사일정 확인 중</span></div>
+              <div class="home2-step-actions three">
+                <button type="button" class="home2-go" id="heroOpenCalendarBtn"><span>5</span>일정</button>
+                <button type="button" class="home2-go" data-home-go="extraBtn"><span>6</span>교실</button>
+                <button type="button" class="home2-go" data-home-go="lessonToolBtn"><span>7</span>수업</button>
+              </div>
+            </li>
+            <li class="home2-step s-record">
+              <div class="home2-step-top"><span class="home2-step-no">STEP 4</span><strong>기록</strong></div>
+              <p class="home2-step-desc">구글 시트에 모으고 다른 기기에서 이어 쓰기</p>
+              <div class="home2-step-status"><span class="home2-chip" id="home2SyncHint">시트 연결 전</span></div>
+              <div class="home2-step-actions">
+                <button type="button" class="home2-go" data-home-go="topSheetMemoBtn"><span>8</span>시트</button>
+              </div>
+              <div class="home2-step-links">
+                <button type="button" class="home2-link" id="dashPullFromSheetBtn" title="시트에 저장된 시간표·명렬을 이 기기로 가져오기">불러오기</button>
+                <button type="button" class="home2-link" id="dashPushToSheetBtn" title="현재 기기의 시간표·기록을 시트로 올리기">시트 저장</button>
+              </div>
+            </li>
+          </ol>
         </section>
 
-        <!-- 2. [수업 관리] & [학급 관리] 양대 통합 모듈 카드 -->
-        <div class="dash-dual-pillars" id="heroTags">
-          <!-- 기둥 A: 수업 관리 (교과·시간표·관찰·세특) -->
-          <section class="dash-pillar-card pillar-lesson">
-            <div class="dash-pillar-head">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <div>
-                  <span class="dash-pillar-tag tag-lesson">LESSON</span>
-                  <h3>수업 관리</h3>
-                </div>
-                <button type="button" class="dash-help-q-btn" id="dashLessonHelpBtn" title="수업 관리 사용법 보기">?</button>
-              </div>
-              <small>시간표 · 이동수업 · 세특</small>
-            </div>
-            <div class="dash-pillar-actions">
-              <button type="button" class="dash-action-btn primary-action" id="heroOpenScheduleBtn">
-                <span class="dab-step">2</span>
-                <div class="dab-text">
-                  <strong>학교 · 시간표 · 동아리 설정</strong>
-                  <small>NEIS 반별 과목 및 동아리 원클릭</small>
-                </div>
-                <span class="dab-arrow">&gt;</span>
-              </button>
-              <button type="button" class="dash-action-btn" id="heroOpenStuTtBtn">
-                <span class="dab-step">3</span>
-                <div class="dab-text">
-                  <strong>학생별 이동수업 시간표</strong>
-                  <small>NEIS 엑셀(.xlsx) 일괄 업로드</small>
-                </div>
-                <span class="dab-arrow">&gt;</span>
-              </button>
-              <button type="button" class="dash-action-btn" id="heroOpenAttendBtn">
-                <span class="dab-step">4</span>
-                <div class="dab-text">
-                  <strong>수업관찰 · 출결 · 세특 기록</strong>
-                  <small>시트 6·7·8번 탭 실시간 연동</small>
-                </div>
-                <span class="dab-arrow">&gt;</span>
-              </button>
-            </div>
-          </section>
-
-          <!-- 기둥 B: 학급 관리 (담임·명렬·자리·일정·상담) -->
-          <section class="dash-pillar-card pillar-homeroom">
-            <div class="dash-pillar-head">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <div>
-                  <span class="dash-pillar-tag tag-homeroom">HOMEROOM</span>
-                  <h3>학급 관리</h3>
-                </div>
-                <button type="button" class="dash-help-q-btn" id="dashHomeroomHelpBtn" title="학급 관리 사용법 보기">?</button>
-              </div>
-              <small>명렬표 · 자리 · 학사달력</small>
-            </div>
-            <div class="dash-pillar-actions">
-              <button type="button" class="dash-action-btn primary-action-green" id="heroOpenRosterBtn">
-                <span class="dab-step">1</span>
-                <div class="dab-text">
-                  <strong>명렬표 등록 · 시트 연동</strong>
-                  <small>학생 명단 등록 및 마스터 시트 연결</small>
-                </div>
-                <span class="dab-arrow">&gt;</span>
-              </button>
-              <button type="button" class="dash-action-btn" id="heroOpenSeatBtn">
-                <span class="dab-step">2</span>
-                <div class="dab-text">
-                  <strong>자리배치 · 모둠 추첨</strong>
-                  <small>관계·고정석 반영 배치 및 인쇄</small>
-                </div>
-                <span class="dab-arrow">&gt;</span>
-              </button>
-              <button type="button" class="dash-action-btn" id="heroOpenCalendarBtn">
-                <span class="dab-step">3</span>
-                <div class="dab-text">
-                  <strong>학사일정 · 상담 달력</strong>
-                  <small>NEIS 학사일정 자동 입력 및 상담</small>
-                </div>
-                <span class="dab-arrow">&gt;</span>
-              </button>
-            </div>
-          </section>
-        </div>
-
-        <!-- 3. 자주 사용하는 구글 시트 & 즐겨찾는 사이트 메모장 (사용자 요청 핵심 기능) -->
-        <section class="dash-sheet-memo-card">
+        <!-- 3. 자주 여는 구글 시트 · 사이트 -->
+        <section class="dash-sheet-memo-card home2-memo">
           <div class="dash-sm-head">
             <div>
-              <strong>자주 쓰는 구글 시트 &amp; 즐겨찾는 사이트 메모장</strong>
-              <span>자주 여는 구글 스프레드시트나 업무 사이트 주소와 메모(용도·탭 번호·할 일)를 적어두고 원클릭으로 여세요.</span>
+              <strong>자주 여는 시트·사이트</strong>
+              <span>메뉴 8 시트에서 더 추가하고 정리할 수 있어요.</span>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn small primary" id="dashAddSheetMemoBtn">＋ 시트·사이트 메모 추가</button>
+            <div class="home2-memo-btns">
+              <button type="button" class="btn small primary" id="dashAddSheetMemoBtn">＋ 추가</button>
               <button type="button" class="btn small" id="dashOpenSheetMemoModalBtn">전체 관리</button>
             </div>
           </div>
           <div id="dashSheetMemoList" class="dash-sm-grid"></div>
         </section>
-
-        <!-- 4. 자리배치 교실 구조 설정 열기 토글 바 (평소에는 접어두어 대시보드 가독성 극대화) -->
-        <div class="dash-seat-toggle-bar">
-          <span>교실 책상 수 · 분단 · 짝꿍/모둠 형태를 변경하시겠습니까?</span>
-          <button type="button" class="btn small" id="toggleSeatConfigDrawerBtn">교실 좌석 구조 설정 펼치기 ▾</button>
-        </div>
       </div>
 
-      <!-- 우측: 칠판형 오늘 브리핑 위젯 -->
+      <!-- 우측: 칠판형 오늘 브리핑 (간결형) -->
       <div class="hero-briefing-col">
         <div class="chalkboard-card" id="homeChalkboardCard">
           <div class="cb-wood-frame">
@@ -670,77 +615,67 @@
               <div class="cb-top-bar">
                 <div>
                   <div class="cb-date-line" id="cbHomeDateText">오늘 브리핑</div>
-                  <h3 class="cb-greeting">오늘도 반가워요!</h3>
+                  <h3 class="cb-greeting" id="cbHomeGreeting">오늘도 반가워요!</h3>
                 </div>
                 <button type="button" class="cb-school-pill" id="cbHomeSchoolBtn" title="학교 및 학급 설정 변경">학교 설정 &gt;</button>
               </div>
 
-              <!-- 1. 오늘 수업 (교사 수업 시간표) -->
               <div class="cb-section" data-cb-sec="teacherTt">
                 <div class="cb-sec-head">
                   <div class="cb-sec-title">
-                    <span>오늘 내 수업</span>
+                    <i class="cb-ico" aria-hidden="true">📚</i>
+                    <span id="cbHomeLessonTitle">오늘 내 수업</span>
                     <span class="cb-count-badge" id="cbHomeLessonCount">0</span>
                     <small class="cb-end-time" id="cbHomeLessonEnd"></small>
                   </div>
-                  <button type="button" class="cb-open-link" data-cb-action="openSchedule">시간표·과목 설정 &gt;</button>
+                  <button type="button" class="cb-open-link" data-cb-action="openSchedule" title="시간표·과목 설정">설정 ›</button>
                 </div>
                 <div class="cb-lesson-grid" id="cbHomeLessonGrid"></div>
               </div>
 
-              <!-- 2. 우리 반 시간표 (담임 학급 NEIS 실시간 시간표) -->
               <div class="cb-section" data-cb-sec="homeroomTt">
                 <div class="cb-sec-head">
                   <div class="cb-sec-title">
+                    <i class="cb-ico" aria-hidden="true">🏫</i>
                     <span id="cbHomeHomeroomTitle">우리 반 시간표</span>
                     <span class="cb-class-badge" id="cbHomeHomeroomBadge">미설정</span>
                   </div>
-                  <button type="button" class="cb-open-link" data-cb-action="openSchedule">학급 변경 &gt;</button>
+                  <button type="button" class="cb-open-link" data-cb-action="openSchedule" title="담임 학급 변경">학급 ›</button>
                 </div>
                 <div class="cb-homeroom-strip" id="cbHomeHomeroomList"></div>
               </div>
 
-              <!-- 3. 급식 -->
               <div class="cb-section" data-cb-sec="meal">
                 <div class="cb-sec-head">
-                  <div class="cb-sec-title"><span>급식</span></div>
-                  <button type="button" class="cb-open-link" data-cb-action="openSchoolModal">열기 &gt;</button>
+                  <div class="cb-sec-title"><i class="cb-ico" aria-hidden="true">🍚</i><span>급식</span><small class="cb-end-time" id="cbHomeMealWhen"></small></div>
+                  <button type="button" class="cb-open-link" data-cb-action="openSchoolModal" title="오늘의 학교 열기">더보기 ›</button>
                 </div>
-                <div class="cb-info-row">
-                  <span class="cb-info-label">중식</span>
-                  <div class="cb-info-val" id="cbHomeMealText">학교를 설정하면 오늘의 급식 메뉴와 칼로리를 불러옵니다.</div>
-                </div>
+                <div class="cb-info-val" id="cbHomeMealText">학교를 설정하면 급식 메뉴를 불러옵니다.</div>
               </div>
 
-              <!-- 4. 학사일정 (NEIS 연동) -->
               <div class="cb-section" data-cb-sec="schedule">
                 <div class="cb-sec-head">
-                  <div class="cb-sec-title"><span>학사일정</span></div>
-                  <div style="display:flex; gap:8px;">
-                    <button type="button" class="cb-open-link cb-accent-link" data-cb-action="syncNeisCal">학사일정 가져오기</button>
-                    <button type="button" class="cb-open-link" data-cb-action="openCalendar">달력 열기 &gt;</button>
+                  <div class="cb-sec-title"><i class="cb-ico" aria-hidden="true">📅</i><span>학사일정</span></div>
+                  <div class="cb-sec-links">
+                    <button type="button" class="cb-open-link" data-cb-action="syncNeisCal" title="NEIS 학사일정 다시 가져오기">⟳ 가져오기</button>
+                    <button type="button" class="cb-open-link" data-cb-action="openCalendar" title="달력 열기">달력 ›</button>
                   </div>
                 </div>
-                <div class="cb-info-row">
-                  <span class="cb-info-label">일정</span>
-                  <div class="cb-info-val" id="cbHomeScheduleText">NEIS 학사일정 조회 중...</div>
+                <div class="cb-info-val" id="cbHomeScheduleText">NEIS 학사일정 조회 중...</div>
+              </div>
+
+              <div class="cb-section cb-section-weather" data-cb-sec="weather">
+                <div class="cb-weather-line">
+                  <i class="cb-ico" aria-hidden="true" id="cbHomeWeatherIco">⛅</i>
+                  <b id="cbHomeWeatherLoc">날씨</b>
+                  <span id="cbHomeWeatherText">날씨를 불러오는 중...</span>
                 </div>
               </div>
 
-              <!-- 5. 날씨 -->
-              <div class="cb-section" data-cb-sec="weather">
-                <div class="cb-sec-head">
-                  <div class="cb-sec-title"><span>날씨</span></div>
-                </div>
-                <div class="cb-info-row">
-                  <span class="cb-info-label" id="cbHomeWeatherLoc">날씨</span>
-                  <div class="cb-info-val" id="cbHomeWeatherText">날씨를 불러오는 중...</div>
-                </div>
-              </div>
-
-              <!-- 하단: 위젯 구성은 [오늘] 사이드바에서 합니다 -->
+              <!-- 분필 받침: 위젯 고르기 -->
               <div class="cb-bottom-bar">
-                <button type="button" class="cb-filter-toggle-btn" id="cbHomeWidgetConfigBtn">위젯 구성 (사이드바에서 고르기) &gt;</button>
+                <span class="cb-chalk" aria-hidden="true"></span><span class="cb-chalk c2" aria-hidden="true"></span>
+                <button type="button" class="cb-filter-toggle-btn" id="cbHomeWidgetConfigBtn">⚙ 위젯 고르기</button>
               </div>
             </div>
           </div>
@@ -2318,7 +2253,7 @@
             <div class="cb-top-bar">
               <div>
                 <div class="cb-date-line" id="cbModalDateText">오늘 브리핑</div>
-                <h3 class="cb-greeting">오늘도 반가워요!</h3>
+                <h3 class="cb-greeting" id="cbModalGreeting">오늘도 반가워요!</h3>
               </div>
               <button type="button" class="cb-school-pill" id="cbModalSchoolBtn">학교 설정 &gt;</button>
             </div>
@@ -2326,11 +2261,12 @@
             <div class="cb-section" data-cb-sec="teacherTt">
               <div class="cb-sec-head">
                 <div class="cb-sec-title">
-                  <span>오늘 내 수업</span>
+                  <i class="cb-ico" aria-hidden="true">📚</i>
+                  <span id="cbModalLessonTitle">오늘 내 수업</span>
                   <span class="cb-count-badge" id="cbModalLessonCount">0</span>
                   <small class="cb-end-time" id="cbModalLessonEnd"></small>
                 </div>
-                <button type="button" class="cb-open-link" data-cb-action="openSchedule">시간표·과목 설정 &gt;</button>
+                <button type="button" class="cb-open-link" data-cb-action="openSchedule" title="시간표·과목 설정">설정 ›</button>
               </div>
               <div class="cb-lesson-grid" id="cbModalLessonGrid"></div>
             </div>
@@ -2338,46 +2274,39 @@
             <div class="cb-section" data-cb-sec="homeroomTt">
               <div class="cb-sec-head">
                 <div class="cb-sec-title">
+                  <i class="cb-ico" aria-hidden="true">🏫</i>
                   <span id="cbModalHomeroomTitle">우리 반 시간표</span>
                   <span class="cb-class-badge" id="cbModalHomeroomBadge">미설정</span>
                 </div>
-                <button type="button" class="cb-open-link" data-cb-action="openSchedule">학급 변경 &gt;</button>
+                <button type="button" class="cb-open-link" data-cb-action="openSchedule" title="담임 학급 변경">학급 ›</button>
               </div>
               <div class="cb-homeroom-strip" id="cbModalHomeroomList"></div>
             </div>
 
             <div class="cb-section" data-cb-sec="meal">
               <div class="cb-sec-head">
-                <div class="cb-sec-title"><span>급식</span></div>
-                <button type="button" class="cb-open-link" data-cb-action="openSchoolModal">열기 &gt;</button>
+                <div class="cb-sec-title"><i class="cb-ico" aria-hidden="true">🍚</i><span>급식</span><small class="cb-end-time" id="cbModalMealWhen"></small></div>
+                <button type="button" class="cb-open-link" data-cb-action="openSchoolModal" title="오늘의 학교 열기">더보기 ›</button>
               </div>
-              <div class="cb-info-row">
-                <span class="cb-info-label">중식</span>
-                <div class="cb-info-val" id="cbModalMealText">학교를 설정하면 오늘의 급식 메뉴와 칼로리를 불러옵니다.</div>
-              </div>
+              <div class="cb-info-val" id="cbModalMealText">학교를 설정하면 급식 메뉴를 불러옵니다.</div>
             </div>
 
             <div class="cb-section" data-cb-sec="schedule">
               <div class="cb-sec-head">
-                <div class="cb-sec-title"><span>학사일정</span></div>
-                <div style="display:flex; gap:8px;">
-                  <button type="button" class="cb-open-link cb-accent-link" data-cb-action="syncNeisCal">학사일정 가져오기</button>
-                  <button type="button" class="cb-open-link" data-cb-action="openCalendar">달력 열기 &gt;</button>
+                <div class="cb-sec-title"><i class="cb-ico" aria-hidden="true">📅</i><span>학사일정</span></div>
+                <div class="cb-sec-links">
+                  <button type="button" class="cb-open-link" data-cb-action="syncNeisCal" title="NEIS 학사일정 다시 가져오기">⟳ 가져오기</button>
+                  <button type="button" class="cb-open-link" data-cb-action="openCalendar" title="달력 열기">달력 ›</button>
                 </div>
               </div>
-              <div class="cb-info-row">
-                <span class="cb-info-label">일정</span>
-                <div class="cb-info-val" id="cbModalScheduleText">NEIS 학사일정 조회 중...</div>
-              </div>
+              <div class="cb-info-val" id="cbModalScheduleText">NEIS 학사일정 조회 중...</div>
             </div>
 
-            <div class="cb-section" data-cb-sec="weather">
-              <div class="cb-sec-head">
-                <div class="cb-sec-title"><span>날씨</span></div>
-              </div>
-              <div class="cb-info-row">
-                <span class="cb-info-label" id="cbModalWeatherLoc">날씨</span>
-                <div class="cb-info-val" id="cbModalWeatherText">날씨를 불러오는 중...</div>
+            <div class="cb-section cb-section-weather" data-cb-sec="weather">
+              <div class="cb-weather-line">
+                <i class="cb-ico" aria-hidden="true" id="cbModalWeatherIco">⛅</i>
+                <b id="cbModalWeatherLoc">날씨</b>
+                <span id="cbModalWeatherText">날씨를 불러오는 중...</span>
               </div>
             </div>
 
