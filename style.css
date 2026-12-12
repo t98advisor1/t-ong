@@ -8933,3 +8933,103 @@ html[data-theme="night"] .home3-map { background-image: radial-gradient(rgba(148
   .home3-map { padding: 14px 10px; }
   .home3-grid { grid-template-columns: 1fr; grid-template-areas: "hub" "prep" "class" "plan" "record"; }
 }
+
+/* ===================================================================
+   홈 관계도 4차 — 2026-12-12
+   - 갈래 순서를 시계 방향(1 준비 → 2 우리 반 → 3 일정·수업 → 4 기록)으로, 단계 사이 점선 화살표
+   - 아래 줄: 자주 여는 시트(왼쪽) · 두 칸 칠판(오른쪽, 키를 줄여 학사일정까지 한눈에)
+   - 홈에서는 [오늘] 떠 있는 버튼을 숨겨 칠판을 가리지 않게
+   - 휴대폰: 세로 가지(나뭇가지) 모양으로 단계와 화살표가 보이게
+   =================================================================== */
+#setupWizard .wizard-hero.home2.home3 { grid-template-columns: minmax(0, 1fr) minmax(440px, 500px); align-items: start; }
+.home3-grid { grid-template-areas: "prep hub class" "record hub plan"; row-gap: 26px; }
+.home3-map { padding: 34px 18px 36px; }
+.h3-kids { gap: 6px; }
+
+/* 단계 번호 */
+.h3-head { position: relative; }
+.h3-step { position: absolute; top: -10px; left: 10px; padding: 1px 8px; border-radius: 999px; background: var(--g); color: #fff;
+  font-size: 0.62rem; font-weight: 900; letter-spacing: 0.02em; line-height: 1.5; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18); white-space: nowrap; }
+
+/* 단계 사이 흐름 화살표 (SVG) */
+.home3-wires .h3-flow { stroke: #475569; stroke-width: 2; stroke-dasharray: 7 6; opacity: 0.55; animation: h3-flow-move 1.4s linear infinite; }
+.home3-wires .h3-flow.is-loop { stroke-dasharray: 3 6; opacity: 0.4; }
+.home3-wires .h3-flow-label rect { fill: var(--tong-surface, #fff); stroke: #cbd5e1; stroke-width: 1; }
+.home3-wires .h3-flow-label text { fill: #334155; font-size: 11px; font-weight: 800; font-family: inherit; }
+@keyframes h3-flow-move { to { stroke-dashoffset: -26; } }
+@media (prefers-reduced-motion: reduce) { .home3-wires .h3-flow { animation: none; } }
+html[data-theme="night"] .home3-wires .h3-flow { stroke: #cbd5e1; }
+html[data-theme="night"] .home3-wires .h3-flow-label rect { fill: #1e293b; stroke: #475569; }
+html[data-theme="night"] .home3-wires .h3-flow-label text { fill: #e2e8f0; }
+
+/* 자주 여는 시트: 내용만큼만 (빈 칸 없이) */
+#setupWizard .wizard-hero.home3 > .home2-memo { align-self: start; }
+#setupWizard .wizard-hero.home3 .home2-memo #dashSheetMemoList { flex: 0 0 auto; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+/* 칠판: 두 칸으로 나눠 키를 줄임 */
+#setupWizard .wizard-hero.home3 > .hero-briefing-col { align-self: start; }
+#homeChalkboardCard .cb-board-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px;
+  grid-template-areas: "top top" "lesson sched" "room meal" "wea wea" "ledge ledge"; align-items: start; }
+#homeChalkboardCard .cb-top-bar { grid-area: top; }
+#homeChalkboardCard [data-cb-sec="teacherTt"] { grid-area: lesson; }
+#homeChalkboardCard [data-cb-sec="schedule"] { grid-area: sched; }
+#homeChalkboardCard [data-cb-sec="homeroomTt"] { grid-area: room; }
+#homeChalkboardCard [data-cb-sec="meal"] { grid-area: meal; }
+#homeChalkboardCard [data-cb-sec="weather"] { grid-area: wea; }
+#homeChalkboardCard .cb-bottom-bar { grid-area: ledge; }
+#homeChalkboardCard .cb-section:first-of-type { padding-top: 7px; }
+#homeChalkboardCard .cb-lesson-grid { grid-template-columns: minmax(0, 1fr); }
+#homeChalkboardCard .cb-greeting { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 홈에서는 [오늘] 버튼 숨김 (같은 내용이 칠판에 있음) */
+body.tong-home-view .floating-today-btn { display: none; }
+
+@media (max-width: 1240px) {
+  #setupWizard .wizard-hero.home2.home3 { grid-template-columns: minmax(0, 1fr) 420px; }
+}
+
+/* 좁은 화면: 세로 흐름 — 단계 사이에 ↓ 화살표, 갈래 머리 → 할 수 있는 일 */
+@media (max-width: 1060px) {
+  #setupWizard .wizard-hero.home2.home3 { grid-template-columns: 1fr; grid-template-areas: "map" "board" "memo"; }
+  #setupWizard .wizard-hero.home3 > .hero-briefing-col { max-width: 560px; width: 100%; justify-self: center; }
+  .home3-map { padding: 16px 14px 18px; }
+  .home3-grid { grid-template-columns: 1fr; grid-template-areas: "hub" "prep" "class" "plan" "record"; row-gap: 30px; }
+  .h3-hub { max-width: 420px; width: 100%; justify-self: center; }
+  .h3-group, .h3-group.side-left, .h3-group.side-right { position: relative; display: grid; grid-template-columns: 168px minmax(0, 1fr);
+    align-items: center; gap: 10px 26px; padding: 14px 12px 10px; }
+  .h3-group.side-left .h3-head, .h3-group .h3-head { order: 0; grid-column: 1; grid-row: 1; }
+  .h3-group .h3-kids { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+  .h3-head { grid-template-columns: auto auto; }
+  .h3-head .home2-chip, .h3-head .dash-sync-badge { grid-column: 1 / -1; justify-self: start; }
+  /* 머리 → 할 수 있는 일 */
+  .h3-group .h3-head::after { content: ""; position: absolute; top: 50%; right: -22px; width: 18px; height: 2px; background: var(--g); }
+  .h3-group .h3-head::before { content: ""; position: absolute; top: calc(50% - 5px); right: -26px; border: 5px solid transparent; border-left: 7px solid var(--g); }
+  /* 단계 → 다음 단계 (↓) */
+  .h3-hub, .h3-group { position: relative; }
+  .h3-hub::after, .h3-group:not(.g-record)::after { content: "↓"; position: absolute; left: 50%; bottom: -27px; transform: translateX(-50%);
+    width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: #475569; color: #fff; font-size: 0.8rem; font-weight: 900; line-height: 1; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2); }
+  .h3-group.g-record::after { content: "↺ 다음에 다시 1단계부터"; position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%);
+    font-size: 0.66rem; font-weight: 800; color: #64748b; white-space: nowrap; }
+  .home3-map { padding-bottom: 34px; }
+}
+
+/* 휴대폰: 머리 아래로 가지가 뻗는 나뭇가지 모양 */
+@media (max-width: 620px) {
+  .home3-map { padding: 14px 10px 34px; }
+  .home3-grid { row-gap: 32px; }
+  .h3-group, .h3-group.side-left, .h3-group.side-right { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 10px 10px; }
+  .h3-group .h3-head { order: -1; }
+  .h3-head { grid-template-columns: auto auto 1fr; padding: 8px 10px; }
+  .h3-head .home2-chip, .h3-head .dash-sync-badge { grid-column: auto; justify-self: end; max-width: 150px; }
+  .h3-group .h3-head::after, .h3-group .h3-head::before { display: none; }
+  .h3-group .h3-kids { display: flex; flex-direction: column; gap: 6px; margin-left: 16px; padding-left: 16px;
+    border-left: 2px solid color-mix(in srgb, var(--g) 70%, transparent); }
+  .h3-kid { position: relative; }
+  .h3-kid::before { content: ""; position: absolute; left: -17px; top: 50%; width: 12px; height: 2px; background: color-mix(in srgb, var(--g) 70%, transparent); }
+  .h3-kid::after { content: ""; position: absolute; left: -7px; top: calc(50% - 4px); border: 4px solid transparent; border-left: 5px solid var(--g); }
+  .h3-kid.sub::before { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--g) 70%, transparent) 0 3px, transparent 3px 5px); }
+  .h3-kid small { white-space: normal; }
+  /* 칠판은 휴대폰에서 한 칸으로 */
+  #homeChalkboardCard .cb-board-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "lesson" "sched" "room" "meal" "wea" "ledge"; }
+}

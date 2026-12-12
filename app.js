@@ -15946,6 +15946,64 @@ window.TodayBriefing = TodayBriefing;
         curve(svg, hb, rel(kid, base), color, kid.classList.contains('sub'), 'h3m-' + key);
       });
     });
+    drawCycle(svg, defs, map, base, hubBox);
+  }
+
+  // 단계 순서(1 준비 → 2 우리 반 → 3 일정·수업 → 4 기록 → 다시 1)를 갈래 머리 사이의 점선 화살표로 보여 줍니다.
+  function flowPath(svg, d, label, lx, ly, dashed) {
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('class', 'h3-flow' + (dashed ? ' is-loop' : ''));
+    path.setAttribute('marker-end', 'url(#h3m-flow)');
+    svg.appendChild(path);
+    if (!label) return;
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'h3-flow-label');
+    var text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', lx); text.setAttribute('y', ly + 4); text.setAttribute('text-anchor', 'middle');
+    text.textContent = label;
+    var rect = document.createElementNS(NS, 'rect');
+    g.appendChild(rect); g.appendChild(text); svg.appendChild(g);
+    var w = 12 + label.length * 11;
+    try { w = text.getComputedTextLength() + 16; } catch (e) {}
+    rect.setAttribute('x', lx - w / 2); rect.setAttribute('y', ly - 9); rect.setAttribute('width', w); rect.setAttribute('height', 18);
+    rect.setAttribute('rx', 9);
+  }
+
+  function drawCycle(svg, defs, map, base, hubBox) {
+    var heads = {};
+    ['prep', 'class', 'plan', 'record'].forEach(function (k) {
+      var el = map.querySelector('.h3-head[data-head="' + k + '"]');
+      if (el) heads[k] = rel(el, base);
+    });
+    if (!heads.prep || !heads['class'] || !heads.plan || !heads.record) return;
+    marker(defs, 'h3m-flow', '#475569');
+    var p = heads.prep, c = heads['class'], pl = heads.plan, r = heads.record;
+    // 1 → 2: 가운데 위쪽을 넘어서
+    var yTop = Math.max(10, Math.min(p.t, c.t, hubBox.t) - 22);
+    flowPath(svg, 'M' + p.cx + ',' + (p.t - 4) + ' C' + p.cx + ',' + yTop + ' ' + c.cx + ',' + yTop + ' ' + c.cx + ',' + (c.t - 4),
+      '2단계로', (p.cx + c.cx) / 2, yTop + 6);
+    // 2 → 3: 오른쪽 아래로
+    var midR = (c.b + pl.t) / 2;
+    flowPath(svg, 'M' + c.cx + ',' + (c.b + 4) + ' C' + c.cx + ',' + midR + ' ' + pl.cx + ',' + midR + ' ' + pl.cx + ',' + (pl.t - 4),
+      '3단계로', (c.cx + pl.cx) / 2, midR);
+    // 3 → 4: 가운데 아래쪽을 지나
+    var yBot = Math.min(base.height - 10, Math.max(pl.b, r.b, hubBox.b) + 22);
+    flowPath(svg, 'M' + pl.cx + ',' + (pl.b + 4) + ' C' + pl.cx + ',' + yBot + ' ' + r.cx + ',' + yBot + ' ' + r.cx + ',' + (r.b + 4),
+      '4단계로', (pl.cx + r.cx) / 2, yBot - 6);
+    // 4 → 1: 왼쪽 위로 (다음에 다시)
+    var midL = (r.t + p.b) / 2;
+    flowPath(svg, 'M' + r.cx + ',' + (r.t - 4) + ' C' + r.cx + ',' + midL + ' ' + p.cx + ',' + midL + ' ' + p.cx + ',' + (p.b + 4),
+      '다시 1단계', (r.cx + p.cx) / 2, midL, true);
+  }
+
+  // 홈 화면이 보일 때는 칠판이 이미 있으므로 오른쪽 아래 [오늘] 버튼을 숨겨 칠판(학사일정)을 가리지 않게 합니다.
+  function syncHomeClass() {
+    var wizard = document.getElementById('setupWizard');
+    var onHome = !!wizard && wizard.style.display !== 'none' && !wizard.classList.contains('hidden') &&
+      !wizard.classList.contains('seat-setup-only');
+    document.body.classList.toggle('tong-home-view', onHome);
   }
 
   function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
@@ -15961,8 +16019,9 @@ window.TodayBriefing = TodayBriefing;
     if (homeBtn) homeBtn.addEventListener('click', function () { setTimeout(schedule, 80); });
     var wizard = document.getElementById('setupWizard');
     if (wizard && window.MutationObserver) {
-      new MutationObserver(function () { setTimeout(schedule, 30); }).observe(wizard, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+      new MutationObserver(function () { setTimeout(schedule, 30); syncHomeClass(); }).observe(wizard, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
     }
+    syncHomeClass();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
     setTimeout(schedule, 600);
   }

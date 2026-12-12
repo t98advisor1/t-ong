@@ -519,7 +519,7 @@
   <!-- 통합 홈 (흐름형): 왼쪽은 상단 메뉴 1→8 흐름, 오른쪽은 간결한 칠판 브리핑 -->
   <div id="setupWizard" class="wizard unified-dashboard-wrap">
     <div class="wizard-hero wizard-hero-split home2 home3">
-      <!-- 관계도: 가운데 T-ong에서 네 갈래(준비·우리 반·일정·수업·기록)로 뻗고, 갈래마다 할 수 있는 일을 화살표로 잇습니다 -->
+      <!-- 관계도: 가운데 T-ong에서 네 갈래로 뻗고(1 준비 → 2 우리 반 → 3 일정·수업 → 4 기록, 시계 방향), 갈래마다 할 수 있는 일을 화살표로 잇습니다 -->
       <section class="home3-map" id="home3Map" aria-label="교무수첩 관계도">
         <svg class="home3-wires" id="home3Wires" aria-hidden="true"></svg>
         <div class="home3-grid" id="heroTags">
@@ -529,21 +529,31 @@
               <button type="button" class="h3-kid" data-wire="prep" id="heroOpenScheduleBtn"><i aria-hidden="true">🕒</i><span><b><em>2</em>시간표</b><small>내 수업 · 컴시간</small></span></button>
               <button type="button" class="h3-kid sub" data-wire="prep" id="heroOpenStuTtBtn"><i aria-hidden="true">📄</i><span><b>학생별 시간표</b><small>엑셀로 올리기</small></span></button>
             </div>
-            <div class="h3-head" data-head="prep"><i aria-hidden="true">🧭</i><strong>준비</strong><span class="dash-sync-badge offline" id="dashSyncStatusBadge">로컬 모드</span></div>
+            <div class="h3-head" data-head="prep"><span class="h3-step">1단계</span><i aria-hidden="true">🧭</i><strong>준비</strong><span class="dash-sync-badge offline" id="dashSyncStatusBadge">로컬 모드</span></div>
           </div>
 
           <div class="h3-hub" id="h3Hub">
             <span class="dash-school-chip" id="dashCurrentSchoolText">신천고등학교 · 2-2 담임</span>
             <h2 class="dash-main-title">T-ong 교무수첩</h2>
-            <p class="home2-sub">가운데에서 갈래를 따라가며<br>위쪽 메뉴 <b>1 → 8</b>을 쓰면 됩니다.</p>
+            <p class="home2-sub">점선 화살표를 따라 <b>1 → 4단계</b>로 돌며<br>갈래 끝 메뉴를 누르면 바로 열립니다.</p>
             <div class="home2-head-actions">
               <button type="button" class="home2-ghost-btn" id="introGuideBtn">사용법 가이드</button>
               <a href="manual.html" target="_blank" rel="noopener noreferrer" class="home2-ghost-btn">동기화 매뉴얼 ↗</a>
             </div>
           </div>
 
+          <div class="h3-group g-class side-right">
+            <div class="h3-head" data-head="class"><span class="h3-step">2단계</span><i aria-hidden="true">👩‍🏫</i><strong>우리 반</strong><span class="home2-chip" id="home2RosterStatus">명렬표 확인 중</span></div>
+            <div class="h3-kids">
+              <button type="button" class="h3-kid" data-wire="class" id="heroOpenSeatBtn"><i aria-hidden="true">🪑</i><span><b><em>3</em>자리</b><small>자리 배치 · 바꾸기</small></span></button>
+              <button type="button" class="h3-kid" data-wire="class" id="heroOpenAttendBtn"><i aria-hidden="true">✅</i><span><b><em>4</em>출결</b><small>출결 · 칭찬 기록</small></span></button>
+              <button type="button" class="h3-kid sub" data-wire="class" id="heroOpenRosterBtn"><i aria-hidden="true">📋</i><span><b>명렬표 등록</b><small>학생 명단 넣기</small></span></button>
+              <button type="button" class="h3-kid sub" data-wire="class" id="toggleSeatConfigDrawerBtn"><i aria-hidden="true">🏫</i><span><b>좌석 구조 ▾</b><small>교실 배치 설정</small></span></button>
+            </div>
+          </div>
+
           <div class="h3-group g-plan side-right">
-            <div class="h3-head" data-head="plan"><i aria-hidden="true">📆</i><strong>일정·수업</strong><span class="home2-chip" id="home2NextEvent">학사일정 확인 중</span></div>
+            <div class="h3-head" data-head="plan"><span class="h3-step">3단계</span><i aria-hidden="true">📆</i><strong>일정·수업</strong><span class="home2-chip" id="home2NextEvent">학사일정 확인 중</span></div>
             <div class="h3-kids">
               <button type="button" class="h3-kid" data-wire="plan" id="heroOpenCalendarBtn"><i aria-hidden="true">📅</i><span><b><em>5</em>일정</b><small>학사일정 · 달력</small></span></button>
               <button type="button" class="h3-kid" data-wire="plan" data-home-go="extraBtn"><i aria-hidden="true">🧰</i><span><b><em>6</em>교실</b><small>타이머 · 뽑기 · 알림장</small></span></button>
@@ -551,23 +561,13 @@
             </div>
           </div>
 
-          <div class="h3-group g-class side-left">
-            <div class="h3-kids">
-              <button type="button" class="h3-kid" data-wire="class" id="heroOpenSeatBtn"><i aria-hidden="true">🪑</i><span><b><em>3</em>자리</b><small>자리 배치 · 바꾸기</small></span></button>
-              <button type="button" class="h3-kid" data-wire="class" id="heroOpenAttendBtn"><i aria-hidden="true">✅</i><span><b><em>4</em>출결</b><small>출결 · 칭찬 기록</small></span></button>
-              <button type="button" class="h3-kid sub" data-wire="class" id="heroOpenRosterBtn"><i aria-hidden="true">📋</i><span><b>명렬표 등록</b><small>학생 명단 넣기</small></span></button>
-              <button type="button" class="h3-kid sub" data-wire="class" id="toggleSeatConfigDrawerBtn"><i aria-hidden="true">🏫</i><span><b>좌석 구조 ▾</b><small>교실 배치 설정</small></span></button>
-            </div>
-            <div class="h3-head" data-head="class"><i aria-hidden="true">👩‍🏫</i><strong>우리 반</strong><span class="home2-chip" id="home2RosterStatus">명렬표 확인 중</span></div>
-          </div>
-
-          <div class="h3-group g-record side-right">
-            <div class="h3-head" data-head="record"><i aria-hidden="true">🗂️</i><strong>기록</strong><span class="home2-chip" id="home2SyncHint">시트 연결 전</span></div>
+          <div class="h3-group g-record side-left">
             <div class="h3-kids">
               <button type="button" class="h3-kid" data-wire="record" data-home-go="topSheetMemoBtn"><i aria-hidden="true">📊</i><span><b><em>8</em>시트</b><small>시트·사이트 모아 두기</small></span></button>
               <button type="button" class="h3-kid sub" data-wire="record" id="dashPullFromSheetBtn" title="시트에 저장된 시간표·명렬을 이 기기로 가져오기"><i aria-hidden="true">⬇️</i><span><b>불러오기</b><small>시트 → 이 기기</small></span></button>
               <button type="button" class="h3-kid sub" data-wire="record" id="dashPushToSheetBtn" title="현재 기기의 시간표·기록을 시트로 올리기"><i aria-hidden="true">⬆️</i><span><b>시트 저장</b><small>이 기기 → 시트</small></span></button>
             </div>
+            <div class="h3-head" data-head="record"><span class="h3-step">4단계</span><i aria-hidden="true">🗂️</i><strong>기록</strong><span class="home2-chip" id="home2SyncHint">시트 연결 전</span></div>
           </div>
         </div>
       </section>
