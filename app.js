@@ -11698,7 +11698,8 @@ var TeacherSchedule = (function () {
       var drawer = el('seatConfigDrawer');
       if (!drawer) return;
       drawer.hidden = !drawer.hidden;
-      this.textContent = drawer.hidden ? '좌석 구조 ▾' : '좌석 구조 접기 ▴';
+      var label = this.querySelector('b') || this;
+      label.textContent = drawer.hidden ? '좌석 구조 ▾' : '좌석 구조 접기 ▴';
       if (!drawer.hidden) drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
@@ -15869,6 +15870,101 @@ window.TodayBriefing = TodayBriefing;
     btn.addEventListener('click', openComci);
     input.addEventListener('change', function () { save(cleanCode(input.value)); render(); });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); openComci(); } });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* =========================================================
+   홈 관계도 연결선 (가운데 → 갈래 → 할 수 있는 일)
+   - 요소 위치를 재서 SVG 곡선 화살표를 그립니다. 화면 크기가 바뀌면 다시 그립니다.
+   ========================================================= */
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var COLORS = { prep: '#6366f1', class: '#10b981', plan: '#f59e0b', record: '#0ea5e9' };
+  var raf = 0;
+
+  function rel(elm, base) {
+    var r = elm.getBoundingClientRect();
+    return { l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top,
+      cx: (r.left + r.right) / 2 - base.left, cy: (r.top + r.bottom) / 2 - base.top, w: r.width, h: r.height };
+  }
+
+  function curve(svg, a, b, color, dashed, markerId) {
+    var toRight = b.cx > a.cx;
+    var x1 = toRight ? a.r : a.l, y1 = a.cy;
+    var x2 = toRight ? b.l - 2 : b.r + 2, y2 = b.cy;
+    var dx = Math.max(24, Math.abs(x2 - x1) * 0.5) * (toRight ? 1 : -1);
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M' + x1 + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', dashed ? '1.5' : '2');
+    path.setAttribute('stroke-linecap', 'round');
+    if (dashed) path.setAttribute('stroke-dasharray', '4 4');
+    path.setAttribute('marker-end', 'url(#' + markerId + ')');
+    path.setAttribute('opacity', dashed ? '0.7' : '0.95');
+    svg.appendChild(path);
+    var dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('cx', x1); dot.setAttribute('cy', y1); dot.setAttribute('r', '3');
+    dot.setAttribute('fill', color);
+    svg.appendChild(dot);
+  }
+
+  function marker(defs, id, color) {
+    var m = document.createElementNS(NS, 'marker');
+    m.setAttribute('id', id); m.setAttribute('viewBox', '0 0 10 10'); m.setAttribute('refX', '8'); m.setAttribute('refY', '5');
+    m.setAttribute('markerWidth', '7'); m.setAttribute('markerHeight', '7'); m.setAttribute('orient', 'auto-start-reverse');
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M0,0 L10,5 L0,10 z'); p.setAttribute('fill', color);
+    m.appendChild(p); defs.appendChild(m);
+  }
+
+  function draw() {
+    raf = 0;
+    var map = document.getElementById('home3Map');
+    var svg = document.getElementById('home3Wires');
+    var hub = document.getElementById('h3Hub');
+    if (!map || !svg || !hub) return;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    if (!map.offsetParent || window.getComputedStyle(svg).display === 'none') return;
+    var base = map.getBoundingClientRect();
+    svg.setAttribute('width', base.width); svg.setAttribute('height', base.height);
+    svg.setAttribute('viewBox', '0 0 ' + base.width + ' ' + base.height);
+    var defs = document.createElementNS(NS, 'defs');
+    svg.appendChild(defs);
+    Object.keys(COLORS).forEach(function (k) { marker(defs, 'h3m-' + k, COLORS[k]); });
+    var hubBox = rel(hub, base);
+    Array.prototype.forEach.call(map.querySelectorAll('.h3-head[data-head]'), function (head) {
+      var key = head.getAttribute('data-head');
+      var color = COLORS[key] || '#94a3b8';
+      var hb = rel(head, base);
+      curve(svg, hubBox, hb, color, false, 'h3m-' + key);
+      Array.prototype.forEach.call(map.querySelectorAll('.h3-kid[data-wire="' + key + '"]'), function (kid) {
+        curve(svg, hb, rel(kid, base), color, kid.classList.contains('sub'), 'h3m-' + key);
+      });
+    });
+  }
+
+  function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
+  window.TongHomeMap = { redraw: schedule };
+
+  function init() {
+    var map = document.getElementById('home3Map');
+    if (!map) return;
+    schedule();
+    window.addEventListener('resize', schedule);
+    if (window.ResizeObserver) { try { new ResizeObserver(schedule).observe(map); } catch (e) {} }
+    var homeBtn = document.getElementById('homeBtn');
+    if (homeBtn) homeBtn.addEventListener('click', function () { setTimeout(schedule, 80); });
+    var wizard = document.getElementById('setupWizard');
+    if (wizard && window.MutationObserver) {
+      new MutationObserver(function () { setTimeout(schedule, 30); }).observe(wizard, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    setTimeout(schedule, 600);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

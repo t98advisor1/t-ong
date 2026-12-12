@@ -8837,3 +8837,99 @@ html[data-theme="night"] .home2-canvas { background-image: radial-gradient(rgba(
 .cb-chalk { width: 28px; height: 6px; }
 .cb-chalk.c2 { width: 18px; }
 .cb-filter-toggle-btn { font-size: 0.66rem; padding: 2px 9px; }
+
+/* ===================================================================
+   홈 관계도 (가운데 → 네 갈래 → 할 수 있는 일) — 2026-12-12 3차
+   =================================================================== */
+#setupWizard .wizard-hero.home2.home3 { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "map map" "memo board";
+  align-items: stretch; gap: 14px; }
+#setupWizard .wizard-hero.home3 > .home3-map { grid-area: map; }
+#setupWizard .wizard-hero.home3 > .home2-memo { grid-area: memo; margin: 0; }
+#setupWizard .wizard-hero.home3 > .hero-briefing-col { grid-area: board; position: static; }
+
+.home3-map { position: relative; border-radius: 18px; padding: 20px 18px; overflow: hidden;
+  border: 1px solid var(--tong-border, #e2e8f0); box-shadow: 0 4px 14px var(--tong-shadow, rgba(15, 23, 42, 0.06));
+  background-color: var(--tong-surface, #fff);
+  background-image: radial-gradient(rgba(100, 116, 139, 0.2) 1px, transparent 1.2px); background-size: 18px 18px; }
+.home3-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
+.home3-grid { position: relative; z-index: 1; display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 240px) minmax(0, 1fr);
+  grid-template-areas: "prep hub plan" "class hub record"; column-gap: 54px; row-gap: 22px; align-items: center; }
+.h3-group.g-prep { grid-area: prep; } .h3-group.g-class { grid-area: class; }
+.h3-group.g-plan { grid-area: plan; } .h3-group.g-record { grid-area: record; }
+.h3-group { --g: #6366f1; --g-soft: #eef2ff; display: flex; align-items: center; gap: 44px; min-width: 0; }
+.h3-group.g-prep { --g: #6366f1; --g-soft: #eef2ff; }
+.h3-group.g-class { --g: #10b981; --g-soft: #ecfdf5; }
+.h3-group.g-plan { --g: #f59e0b; --g-soft: #fffbeb; }
+.h3-group.g-record { --g: #0ea5e9; --g-soft: #f0f9ff; }
+.h3-group.side-left { justify-content: flex-end; }
+.h3-group.side-right { justify-content: flex-start; }
+
+/* 가운데 허브 */
+.h3-hub { grid-area: hub; align-self: center; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  padding: 16px 14px; border-radius: 20px; background: var(--tong-surface, #fff);
+  border: 2px solid var(--tong-primary, #4f46e5); box-shadow: 0 10px 26px rgba(79, 70, 229, 0.16); }
+#setupWizard .wizard-hero.home3 .h3-hub .dash-main-title { font-size: 1.35rem !important; margin: 0 !important; color: var(--tong-text, #0f172a); }
+.h3-hub .dash-school-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h3-hub .home2-sub { font-size: 0.74rem; line-height: 1.45; }
+.h3-hub .home2-head-actions { justify-content: center; }
+
+/* 갈래 머리 */
+.h3-head { flex: 0 0 auto; display: grid; grid-template-columns: auto auto; align-items: center; justify-items: start; column-gap: 7px; row-gap: 4px;
+  padding: 9px 12px; border-radius: 14px; background: var(--g-soft); border: 2px solid var(--g);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); max-width: 170px; }
+.h3-head i { font-style: normal; font-size: 1.15rem; line-height: 1; }
+.h3-head strong { font-size: 0.95rem; color: var(--tong-text, #111827); letter-spacing: -0.02em; white-space: nowrap; }
+.h3-head .home2-chip, .h3-head .dash-sync-badge { grid-column: 1 / -1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.66rem !important; padding: 2px 8px !important; }
+.h3-head .home2-chip { background: #fff; }
+.h3-head .home2-chip.ok { color: color-mix(in srgb, var(--g) 70%, #0f172a); }
+
+/* 할 수 있는 일 (자식 노드) */
+.h3-kids { display: flex; flex-direction: column; gap: 7px; min-width: 0; flex: 0 1 190px; }
+.h3-kid { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; text-align: left;
+  padding: 7px 10px 7px 7px; border-radius: 12px; border: 1px solid var(--tong-border, #e2e8f0);
+  background: var(--tong-surface, #fff); color: var(--tong-text, #1f2937); font: inherit; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+.h3-kid > i { font-style: normal; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--g-soft); font-size: 1rem; }
+.h3-kid > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.h3-kid b { display: inline-flex; align-items: center; gap: 4px; font-size: 0.84rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h3-kid b em { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--g); color: #fff; font-size: 0.6rem; flex: 0 0 auto; }
+.h3-kid small { font-size: 0.68rem; color: var(--tong-muted, #64748b); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h3-kid:hover { transform: translateY(-1px); border-color: var(--g); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.1); }
+.h3-kid:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+.h3-kid.sub { border-style: dashed; background: rgba(255, 255, 255, 0.82); box-shadow: none; padding-top: 5px; padding-bottom: 5px; }
+.h3-kid.sub > i { width: 24px; height: 24px; font-size: 0.8rem; background: transparent; border: 1px dashed color-mix(in srgb, var(--g) 50%, transparent); }
+.h3-kid.sub b { font-size: 0.76rem; font-weight: 800; }
+
+/* 아래 줄: 자주 여는 시트(왼쪽) · 작은 칠판(오른쪽) */
+#setupWizard .wizard-hero.home3 .home2-memo { display: flex; flex-direction: column; }
+#setupWizard .wizard-hero.home3 .home2-memo #dashSheetMemoList { flex: 1; align-content: start; }
+
+html[data-theme="night"] .h3-kid.sub { background: rgba(30, 41, 59, 0.8); }
+html[data-theme="night"] .h3-head .home2-chip { background: rgba(15, 23, 42, 0.6); }
+html[data-theme="night"] .home3-map { background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1.2px); }
+
+@media (max-width: 1240px) {
+  .home3-grid { column-gap: 40px; }
+  .h3-group { gap: 32px; }
+  .h3-kids { flex-basis: 170px; }
+}
+@media (max-width: 1060px) {
+  #setupWizard .wizard-hero.home2.home3 { grid-template-columns: 1fr; grid-template-areas: "map" "board" "memo"; }
+  #setupWizard .wizard-hero.home3 > .hero-briefing-col { max-width: 420px; width: 100%; justify-self: center; }
+  .home3-wires { display: none; }
+  .home3-grid { grid-template-columns: 1fr 1fr; grid-template-areas: "hub hub" "prep class" "plan record"; gap: 14px; align-items: stretch; }
+  .h3-group, .h3-group.side-left, .h3-group.side-right { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px;
+    padding: 10px; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--g) 45%, transparent); background: rgba(255, 255, 255, 0.7); }
+  .h3-group.side-left .h3-head { order: -1; }
+  .h3-head { max-width: none; grid-template-columns: auto auto 1fr; }
+  .h3-head .home2-chip, .h3-head .dash-sync-badge { grid-column: auto; justify-self: end; }
+  .h3-kids { flex-basis: auto; }
+}
+@media (max-width: 620px) {
+  .home3-map { padding: 14px 10px; }
+  .home3-grid { grid-template-columns: 1fr; grid-template-areas: "hub" "prep" "class" "plan" "record"; }
+}
