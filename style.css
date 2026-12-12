@@ -3049,6 +3049,9 @@ html[data-theme="night"] .rail-menu,html[data-theme="night"] .sp-menu { backgrou
 .google-sync-options label { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:2px 7px; min-width:0; padding:9px 10px; border:1px solid #e0e5f2; border-radius:10px; background:#fff; color:#4d5876; font-size:.72rem; font-weight:800; line-height:1.35; cursor:pointer; }
 .google-sync-options input { grid-row:1/3; width:16px !important; height:16px; margin:1px 0 0 !important; accent-color:#4f6bd8; }
 .google-sync-options small { grid-column:2; color:#8a92a8; font-size:.61rem; font-weight:650; }
+.google-sync-options > .google-neis-separate-note { grid-column:1/-1; padding:7px 10px; border-radius:9px; background:#eef2ff; color:#3f51a8; font-size:.66rem; font-weight:700; line-height:1.45; }
+.google-sync-options > .google-neis-separate-note[hidden] { display:none; }
+html[data-theme] .google-sync-options > .google-neis-separate-note { background:var(--tong-surface); color:var(--tong-text); border:1px solid var(--tong-border); }
 .google-sync-privacy { margin:0; padding:10px 11px; border-left:4px solid #55a273; border-radius:8px; background:#eef8f1; color:#526b5b; font-size:.68rem; line-height:1.55; word-break:keep-all; }
 .google-sync-privacy b { color:#267047; }
 .google-dev-settings { border-top:1px dashed #dce1ee; padding-top:7px; }
@@ -3058,6 +3061,25 @@ html[data-theme="night"] .rail-menu,html[data-theme="night"] .sp-menu { backgrou
 .google-dev-settings input { flex:1 1 auto; min-width:0; padding:8px 9px; border:1px solid #d8ddeb; border-radius:8px; font:inherit; font-size:.7rem; }
 .google-dev-settings > small { display:block; margin-top:5px; color:#9298a9; font-size:.6rem; }
 .google-last-sync { margin:0; color:#8a91a4; font-size:.63rem; text-align:right; }
+.google-neis-groups { display:grid; gap:8px; padding:10px 11px; border:1px solid #e0e5f2; border-radius:10px; background:#fbfcff; }
+.google-neis-groups-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.google-neis-groups-head b { display:block; color:#34405f; font-size:.76rem; }
+.google-neis-groups-head span { display:block; color:#78829e; font-size:.66rem; line-height:1.45; word-break:keep-all; }
+.google-neis-groups-head .btn { flex:0 0 auto; }
+.google-neis-group-list { display:grid; gap:6px; }
+.google-neis-group { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border:1px solid #e3e7f1; border-radius:9px; background:#fff; }
+.google-neis-group-text { min-width:0; }
+.google-neis-group-text b { color:#34405f; font-size:.74rem; word-break:keep-all; }
+.google-neis-group-text small { display:block; margin-top:2px; color:#8a92a8; font-size:.64rem; }
+.google-neis-badge { display:inline-block; margin-left:6px; padding:2px 7px; border-radius:999px; background:#e6f6ec; color:#1d7b4b; font-size:.6rem; font-weight:850; vertical-align:1px; }
+.google-neis-badge.muted { background:#fff4d9; color:#986c13; }
+.google-neis-delete,.google-neis-delete-others { flex:0 0 auto; color:#b34652; border-color:#f1c9ce; background:#fff7f8; }
+.google-neis-delete-others { justify-self:stretch; }
+.google-neis-empty { margin:0; color:#78829e; font-size:.68rem; }
+html[data-theme] .google-neis-groups,html[data-theme] .google-neis-group { background:var(--tong-surface); color:var(--tong-text); border-color:var(--tong-border); }
+html[data-theme] .google-neis-groups-head b,html[data-theme] .google-neis-group-text b { color:var(--tong-text); }
+html[data-theme] .google-neis-groups-head span,html[data-theme] .google-neis-group-text small,html[data-theme] .google-neis-empty { color:var(--tong-muted); }
+@media(max-width:560px){.google-neis-groups-head,.google-neis-group{flex-direction:column;align-items:stretch}.google-neis-groups-head .btn,.google-neis-delete{width:100%}}
 html[data-theme] .google-sync-panel,html[data-theme] .google-sync-intro,html[data-theme] .google-sync-options label,html[data-theme] .google-dev-settings input { background:var(--tong-surface); color:var(--tong-text); border-color:var(--tong-border); }
 html[data-theme] .google-sync-intro strong { color:var(--tong-text); }
 html[data-theme] .google-sync-intro span:not(.google-sync-badge),html[data-theme] .google-dev-settings p,html[data-theme] .google-dev-settings > summary,html[data-theme] .google-dev-settings > small,html[data-theme] .google-last-sync { color:var(--tong-muted); }
