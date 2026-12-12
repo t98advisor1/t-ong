@@ -2300,8 +2300,8 @@ var SAMPLE_CLEAR_TABS_ = [
   { name: "3_창체_행특" },
   { name: "4_대입상담" },
   { name: "5_상담기록" },
-  { name: "6_교과세특_연동" },
-  { name: "7_수업진도_학사일정" }
+  { name: "6_수업관찰_기록" },
+  { name: "7_AI세특_작성" }
 ];
 
 function hasSampleRoster_(ss) {
