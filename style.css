@@ -9159,3 +9159,4 @@ html[data-theme="night"] .hc-btn > i { background: #1e293b; border-color: #47556
 @media (max-width: 899px) {
   .hwp-panel { max-width: 720px; }
 }
+.hub-circles { display: grid; grid-template-columns: repeat(3, 52px); justify-content: center; gap: 10px 22px; }
