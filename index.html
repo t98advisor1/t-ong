@@ -522,20 +522,6 @@
       <!-- 관계도: 가운데 T-ong에서 네 갈래로 뻗고(1 준비 → 2 우리 반 → 3 일정·수업 → 4 기록, 시계 방향), 갈래마다 할 수 있는 일을 화살표로 잇습니다 -->
       <section class="home3-map" id="home3Map" aria-label="교무수첩 관계도">
         <svg class="home3-wires" id="home3Wires" aria-hidden="true"></svg>
-        <div class="home3-quick" aria-label="자주 쓰는 기능 바로 가기">
-          <span class="hq-label">⚡ 바로 가기</span>
-          <button type="button" class="hq-btn hq-widget" data-hwp-open><i aria-hidden="true">📋</i>오늘 위젯</button>
-          <button type="button" class="hq-btn" data-quick="timer"><i aria-hidden="true">⏱️</i>타이머</button>
-          <button type="button" class="hq-btn" data-quick="pick"><i aria-hidden="true">🎯</i>룰렛 뽑기</button>
-          <button type="button" class="hq-btn" data-quick="ladder"><i aria-hidden="true">🪜</i>사다리</button>
-          <button type="button" class="hq-btn" data-quick="notice"><i aria-hidden="true">📢</i>알림장</button>
-          <button type="button" class="hq-btn" data-quick="praise"><i aria-hidden="true">⭐</i>칭찬 포인트</button>
-          <button type="button" class="hq-btn" data-quick="teacherSchedule"><i aria-hidden="true">🕒</i>내 시간표</button>
-          <button type="button" class="hq-btn" data-quick="calendar"><i aria-hidden="true">📅</i>달력</button>
-          <button type="button" class="hq-btn" data-quick-click="heroOpenAttendBtn"><i aria-hidden="true">✅</i>출결</button>
-          <button type="button" class="hq-btn" data-quick-click="heroOpenSeatBtn"><i aria-hidden="true">🪑</i>자리 바꾸기</button>
-          <a class="hq-btn" href="https://t98advisor1.github.io/board-tong/" target="_blank" rel="noopener noreferrer"><i aria-hidden="true">🖊️</i>스마트 판서 ↗</a>
-        </div>
         <div class="home3-grid" id="heroTags">
           <div class="h3-group g-prep side-left">
             <div class="h3-kids">
@@ -572,6 +558,14 @@
               <button type="button" class="home2-ghost-btn hub-widget-btn" id="homeWidgetOpenBtn" data-hwp-open>📋 오늘 위젯</button>
               <button type="button" class="home2-ghost-btn" id="introGuideBtn">사용법 가이드</button>
               <a href="manual.html" target="_blank" rel="noopener noreferrer" class="home2-ghost-btn">동기화 매뉴얼 ↗</a>
+            </div>
+            <div class="hub-circles" aria-label="자주 쓰는 수업 도구">
+              <a class="hc-btn" href="https://t98advisor1.github.io/board-tong/" target="_blank" rel="noopener noreferrer" title="스마트 판서 (새 창)"><i aria-hidden="true">🖊️</i><span>판서</span></a>
+              <button type="button" class="hc-btn" data-quick="memoBoard" title="수업 메모보드 (패들렛)"><i aria-hidden="true">📌</i><span>패들렛</span></button>
+              <button type="button" class="hc-btn" data-quick="praise" title="칭찬 포인트"><i aria-hidden="true">⭐</i><span>칭찬</span></button>
+              <button type="button" class="hc-btn" data-quick="timer" title="타이머"><i aria-hidden="true">⏱️</i><span>타이머</span></button>
+              <button type="button" class="hc-btn" data-quick="pick" title="룰렛 뽑기"><i aria-hidden="true">🎯</i><span>뽑기</span></button>
+              <button type="button" class="hc-btn" data-quick="ladder" title="사다리 게임"><i aria-hidden="true">🪜</i><span>사다리</span></button>
             </div>
           </div>
 
