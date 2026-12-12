@@ -16029,3 +16029,53 @@ window.TodayBriefing = TodayBriefing;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* =========================================================
+   첫 화면: [오늘 위젯] 팝업 · 바로 가기 버튼
+   ========================================================= */
+(function () {
+  'use strict';
+  function pop() { return document.getElementById('homeWidgetPop'); }
+  function openPop() {
+    var el = pop(); if (!el) return;
+    el.hidden = false;
+    document.body.classList.add('hwp-open');
+    try { if (window.TodayBriefing && window.TodayBriefing.refreshAll) window.TodayBriefing.refreshAll(); } catch (e) {}
+    var close = el.querySelector('.hwp-close'); if (close) close.focus();
+  }
+  function closePop() {
+    var el = pop(); if (!el || el.hidden) return;
+    el.hidden = true;
+    document.body.classList.remove('hwp-open');
+  }
+  window.TongHomeWidget = { open: openPop, close: closePop };
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-hwp-open]')) { e.preventDefault(); openPop(); return; }
+    if (t.closest('[data-hwp-close]')) { e.preventDefault(); closePop(); return; }
+    var q = t.closest('[data-quick]');
+    if (q) {
+      e.preventDefault();
+      var fn = window.TongHeaderOpenMap && window.TongHeaderOpenMap[q.getAttribute('data-quick')];
+      if (typeof fn === 'function') fn();
+      return;
+    }
+    var qc = t.closest('[data-quick-click]');
+    if (qc) {
+      e.preventDefault();
+      var target = document.getElementById(qc.getAttribute('data-quick-click'));
+      if (target) target.click();
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+  // 팝업 안에서 다른 창(시간표·달력 등)을 열면 팝업은 닫아 둡니다.
+  document.addEventListener('click', function (e) {
+    var el = pop();
+    if (!el || el.hidden || !e.target || !e.target.closest) return;
+    if (e.target.closest('.home-widget-pop .cb-open-link:not([data-cb-action="syncNeisCal"]), .home-widget-pop .cb-empty-line, .home-widget-pop .cb-school-pill, .home-widget-pop .cb-lesson-card')) {
+      setTimeout(closePop, 0);
+    }
+  });
+})();

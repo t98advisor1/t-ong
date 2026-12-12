@@ -522,21 +522,54 @@
       <!-- 관계도: 가운데 T-ong에서 네 갈래로 뻗고(1 준비 → 2 우리 반 → 3 일정·수업 → 4 기록, 시계 방향), 갈래마다 할 수 있는 일을 화살표로 잇습니다 -->
       <section class="home3-map" id="home3Map" aria-label="교무수첩 관계도">
         <svg class="home3-wires" id="home3Wires" aria-hidden="true"></svg>
+        <div class="home3-quick" aria-label="자주 쓰는 기능 바로 가기">
+          <span class="hq-label">⚡ 바로 가기</span>
+          <button type="button" class="hq-btn hq-widget" data-hwp-open><i aria-hidden="true">📋</i>오늘 위젯</button>
+          <button type="button" class="hq-btn" data-quick="timer"><i aria-hidden="true">⏱️</i>타이머</button>
+          <button type="button" class="hq-btn" data-quick="pick"><i aria-hidden="true">🎯</i>룰렛 뽑기</button>
+          <button type="button" class="hq-btn" data-quick="ladder"><i aria-hidden="true">🪜</i>사다리</button>
+          <button type="button" class="hq-btn" data-quick="notice"><i aria-hidden="true">📢</i>알림장</button>
+          <button type="button" class="hq-btn" data-quick="praise"><i aria-hidden="true">⭐</i>칭찬 포인트</button>
+          <button type="button" class="hq-btn" data-quick="teacherSchedule"><i aria-hidden="true">🕒</i>내 시간표</button>
+          <button type="button" class="hq-btn" data-quick="calendar"><i aria-hidden="true">📅</i>달력</button>
+          <button type="button" class="hq-btn" data-quick-click="heroOpenAttendBtn"><i aria-hidden="true">✅</i>출결</button>
+          <button type="button" class="hq-btn" data-quick-click="heroOpenSeatBtn"><i aria-hidden="true">🪑</i>자리 바꾸기</button>
+          <a class="hq-btn" href="https://t98advisor1.github.io/board-tong/" target="_blank" rel="noopener noreferrer"><i aria-hidden="true">🖊️</i>스마트 판서 ↗</a>
+        </div>
         <div class="home3-grid" id="heroTags">
           <div class="h3-group g-prep side-left">
             <div class="h3-kids">
-              <button type="button" class="h3-kid" data-wire="prep" data-home-go="topSyncBtn"><i aria-hidden="true">🔑</i><span><b><em>1</em>G인증</b><small>구글 시트와 연결</small></span></button>
-              <button type="button" class="h3-kid" data-wire="prep" id="heroOpenScheduleBtn"><i aria-hidden="true">🕒</i><span><b><em>2</em>시간표</b><small>내 수업 · 컴시간</small></span></button>
-              <button type="button" class="h3-kid sub" data-wire="prep" id="heroOpenStuTtBtn"><i aria-hidden="true">📄</i><span><b>학생별 시간표</b><small>엑셀로 올리기</small></span></button>
+              <button type="button" class="h3-kid" data-wire="prep" data-home-go="topSyncBtn"><i class="ic-gsheet ic-key" aria-hidden="true"></i><span><b><em>1</em>G인증</b><small>구글 시트와 연결</small><small class="h3-note">처음 한 번 로그인하면 기록이 시트에 쌓여요</small></span></button>
+              <button type="button" class="h3-kid" data-wire="prep" id="heroOpenScheduleBtn"><i aria-hidden="true">🕒</i><span><b><em>2</em>시간표</b><small>내 수업 · 컴시간</small><small class="h3-note">교사 시간표 입력 · 학교 코드로 컴시간 열기</small></span></button>
+              <button type="button" class="h3-kid sub" data-wire="prep" id="heroOpenStuTtBtn"><i aria-hidden="true">📄</i><span><b>학생별 시간표</b><small>엑셀로 올리기</small><small class="h3-note">선택과목 학생 시간표를 한 번에</small></span></button>
             </div>
             <div class="h3-head" data-head="prep"><span class="h3-step">1단계</span><i aria-hidden="true">🧭</i><strong>준비</strong><span class="dash-sync-badge offline" id="dashSyncStatusBadge">로컬 모드</span></div>
           </div>
 
           <div class="h3-hub" id="h3Hub">
+            <div class="hub-art" aria-hidden="true">
+              <svg viewBox="0 0 160 104" width="150" height="98" xmlns="http://www.w3.org/2000/svg">
+                <rect x="22" y="6" width="116" height="74" rx="8" fill="#1e293b"/>
+                <rect x="28" y="12" width="104" height="62" rx="4" fill="#f8fafc"/>
+                <rect x="28" y="12" width="104" height="11" rx="4" fill="#4f46e5"/>
+                <circle cx="35" cy="17.5" r="2" fill="#fde68a"/><circle cx="42" cy="17.5" r="2" fill="#a7f3d0"/><circle cx="49" cy="17.5" r="2" fill="#fecaca"/>
+                <rect x="34" y="28" width="40" height="40" rx="3" fill="#fff" stroke="#cbd5e1"/>
+                <g fill="#e0e7ff"><rect x="37" y="36" width="7" height="6"/><rect x="46" y="36" width="7" height="6"/><rect x="55" y="36" width="7" height="6"/><rect x="64" y="36" width="7" height="6"/>
+                <rect x="37" y="44" width="7" height="6"/><rect x="55" y="44" width="7" height="6"/><rect x="64" y="44" width="7" height="6"/>
+                <rect x="37" y="52" width="7" height="6"/><rect x="46" y="52" width="7" height="6"/><rect x="55" y="52" width="7" height="6"/></g>
+                <rect x="46" y="44" width="7" height="6" fill="#f59e0b"/><rect x="64" y="52" width="7" height="6" fill="#10b981"/>
+                <rect x="34" y="28" width="40" height="5" rx="2" fill="#6366f1"/>
+                <g stroke="#10b981" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M81 34 l3 3 l5 -6"/><path d="M81 47 l3 3 l5 -6"/></g>
+                <g fill="#cbd5e1"><rect x="93" y="32" width="32" height="4" rx="2"/><rect x="93" y="45" width="26" height="4" rx="2"/><rect x="81" y="58" width="44" height="4" rx="2"/></g>
+                <path d="M10 82 h140 l-8 10 h-124 z" fill="#94a3b8"/><rect x="66" y="82" width="28" height="3" rx="1.5" fill="#64748b"/>
+                <g transform="translate(130 50) rotate(35)"><rect x="0" y="0" width="7" height="34" rx="2" fill="#f59e0b"/><path d="M0 34 l3.5 7 l3.5 -7 z" fill="#fcd34d"/><rect x="0" y="0" width="7" height="5" rx="2" fill="#f472b6"/></g>
+              </svg>
+            </div>
             <span class="dash-school-chip" id="dashCurrentSchoolText">신천고등학교 · 2-2 담임</span>
             <h2 class="dash-main-title">T-ong 교무수첩</h2>
-            <p class="home2-sub">점선 화살표를 따라 <b>1 → 4단계</b>로 돌며<br>갈래 끝 메뉴를 누르면 바로 열립니다.</p>
+            <p class="home2-sub">점선 화살표를 따라 <b>1 → 4단계</b>로 돌며<br>갈래 끝 메뉴를 누르면 바로 열립니다.<br>오늘 수업·급식·학사일정은 <b>오늘 위젯</b>에서 봐요.</p>
             <div class="home2-head-actions">
+              <button type="button" class="home2-ghost-btn hub-widget-btn" id="homeWidgetOpenBtn" data-hwp-open>📋 오늘 위젯</button>
               <button type="button" class="home2-ghost-btn" id="introGuideBtn">사용법 가이드</button>
               <a href="manual.html" target="_blank" rel="noopener noreferrer" class="home2-ghost-btn">동기화 매뉴얼 ↗</a>
             </div>
@@ -545,27 +578,27 @@
           <div class="h3-group g-class side-right">
             <div class="h3-head" data-head="class"><span class="h3-step">2단계</span><i aria-hidden="true">👩‍🏫</i><strong>우리 반</strong><span class="home2-chip" id="home2RosterStatus">명렬표 확인 중</span></div>
             <div class="h3-kids">
-              <button type="button" class="h3-kid" data-wire="class" id="heroOpenSeatBtn"><i aria-hidden="true">🪑</i><span><b><em>3</em>자리</b><small>자리 배치 · 바꾸기</small></span></button>
-              <button type="button" class="h3-kid" data-wire="class" id="heroOpenAttendBtn"><i aria-hidden="true">✅</i><span><b><em>4</em>출결</b><small>출결 · 칭찬 기록</small></span></button>
-              <button type="button" class="h3-kid sub" data-wire="class" id="heroOpenRosterBtn"><i aria-hidden="true">📋</i><span><b>명렬표 등록</b><small>학생 명단 넣기</small></span></button>
-              <button type="button" class="h3-kid sub" data-wire="class" id="toggleSeatConfigDrawerBtn"><i aria-hidden="true">🏫</i><span><b>좌석 구조 ▾</b><small>교실 배치 설정</small></span></button>
+              <button type="button" class="h3-kid" data-wire="class" id="heroOpenSeatBtn"><i aria-hidden="true">🪑</i><span><b><em>3</em>자리</b><small>자리 배치 · 바꾸기</small><small class="h3-note">랜덤 추첨 · 짝 고정 · 학생용/교탁용 인쇄</small></span></button>
+              <button type="button" class="h3-kid" data-wire="class" id="heroOpenAttendBtn"><i aria-hidden="true">✅</i><span><b><em>4</em>출결</b><small>출결 · 칭찬 기록</small><small class="h3-note">결석·지각 사유 기록 · 출결 모아보기</small></span></button>
+              <button type="button" class="h3-kid sub" data-wire="class" id="heroOpenRosterBtn"><i aria-hidden="true">📋</i><span><b>명렬표 등록</b><small>학생 명단 넣기</small><small class="h3-note">엑셀에서 복사해 붙여넣기</small></span></button>
+              <button type="button" class="h3-kid sub" data-wire="class" id="toggleSeatConfigDrawerBtn"><i aria-hidden="true">🏫</i><span><b>좌석 구조 ▾</b><small>교실 배치 설정</small><small class="h3-note">책상 수 · 모둠 형태 · 학생 수</small></span></button>
             </div>
           </div>
 
           <div class="h3-group g-plan side-right">
             <div class="h3-head" data-head="plan"><span class="h3-step">3단계</span><i aria-hidden="true">📆</i><strong>일정·수업</strong><span class="home2-chip" id="home2NextEvent">학사일정 확인 중</span></div>
             <div class="h3-kids">
-              <button type="button" class="h3-kid" data-wire="plan" id="heroOpenCalendarBtn"><i aria-hidden="true">📅</i><span><b><em>5</em>일정</b><small>학사일정 · 달력</small></span></button>
-              <button type="button" class="h3-kid" data-wire="plan" data-home-go="extraBtn"><i aria-hidden="true">🧰</i><span><b><em>6</em>교실</b><small>타이머 · 뽑기 · 알림장</small></span></button>
-              <button type="button" class="h3-kid" data-wire="plan" data-home-go="lessonToolBtn"><i aria-hidden="true">✏️</i><span><b><em>7</em>수업</b><small>수업 도구 모음</small></span></button>
+              <button type="button" class="h3-kid" data-wire="plan" id="heroOpenCalendarBtn"><i aria-hidden="true">📅</i><span><b><em>5</em>일정</b><small>학사일정 · 달력</small><small class="h3-note">NEIS 학사일정 · 상담·개인 일정</small></span></button>
+              <button type="button" class="h3-kid" data-wire="plan" data-home-go="extraBtn"><i aria-hidden="true">🧰</i><span><b><em>6</em>교실</b><small>타이머 · 뽑기 · 알림장</small><small class="h3-note">뽑기 · 사다리 · 판서 · 칭찬 포인트</small></span></button>
+              <button type="button" class="h3-kid" data-wire="plan" data-home-go="lessonToolBtn"><i aria-hidden="true">✏️</i><span><b><em>7</em>수업</b><small>수업 도구 모음</small><small class="h3-note">판서 · 출제·평가 · 문서 변환 · 그래프</small></span></button>
             </div>
           </div>
 
           <div class="h3-group g-record side-left">
             <div class="h3-kids">
-              <button type="button" class="h3-kid" data-wire="record" data-home-go="topSheetMemoBtn"><i aria-hidden="true">📊</i><span><b><em>8</em>시트</b><small>시트·사이트 모아 두기</small></span></button>
-              <button type="button" class="h3-kid sub" data-wire="record" id="dashPullFromSheetBtn" title="시트에 저장된 시간표·명렬을 이 기기로 가져오기"><i aria-hidden="true">⬇️</i><span><b>불러오기</b><small>시트 → 이 기기</small></span></button>
-              <button type="button" class="h3-kid sub" data-wire="record" id="dashPushToSheetBtn" title="현재 기기의 시간표·기록을 시트로 올리기"><i aria-hidden="true">⬆️</i><span><b>시트 저장</b><small>이 기기 → 시트</small></span></button>
+              <button type="button" class="h3-kid" data-wire="record" data-home-go="topSheetMemoBtn"><i class="ic-gsheet" aria-hidden="true"></i><span><b><em>8</em>시트</b><small>시트·사이트 모아 두기</small><small class="h3-note">자주 여는 시트·사이트 링크와 메모</small></span></button>
+              <button type="button" class="h3-kid sub" data-wire="record" id="dashPullFromSheetBtn" title="시트에 저장된 시간표·명렬을 이 기기로 가져오기"><i class="ic-gsheet ic-down" aria-hidden="true"></i><span><b>불러오기</b><small>시트 → 이 기기</small><small class="h3-note">다른 기기에서 저장한 자료 가져오기</small></span></button>
+              <button type="button" class="h3-kid sub" data-wire="record" id="dashPushToSheetBtn" title="현재 기기의 시간표·기록을 시트로 올리기"><i class="ic-gsheet ic-up" aria-hidden="true"></i><span><b>시트 저장</b><small>이 기기 → 시트</small><small class="h3-note">이 기기 자료를 구글 시트에 백업</small></span></button>
             </div>
             <div class="h3-head" data-head="record"><span class="h3-step">4단계</span><i aria-hidden="true">🗂️</i><strong>기록</strong><span class="home2-chip" id="home2SyncHint">시트 연결 전</span></div>
           </div>
@@ -587,80 +620,7 @@
         <div id="dashSheetMemoList" class="dash-sm-grid"></div>
       </section>
 
-      <!-- 아래 오른쪽: 칠판형 오늘 브리핑 (작게) -->
-      <div class="hero-briefing-col">
-        <div class="chalkboard-card" id="homeChalkboardCard">
-          <div class="cb-wood-frame">
-            <div class="cb-board-inner">
-              <div class="cb-top-bar">
-                <div>
-                  <div class="cb-date-line" id="cbHomeDateText">오늘 브리핑</div>
-                  <h3 class="cb-greeting" id="cbHomeGreeting">오늘도 반가워요!</h3>
-                </div>
-                <button type="button" class="cb-school-pill" id="cbHomeSchoolBtn" title="학교 및 학급 설정 변경">학교 설정 &gt;</button>
-              </div>
 
-              <div class="cb-section" data-cb-sec="teacherTt">
-                <div class="cb-sec-head">
-                  <div class="cb-sec-title">
-                    <i class="cb-ico" aria-hidden="true">📚</i>
-                    <span id="cbHomeLessonTitle">오늘 내 수업</span>
-                    <span class="cb-count-badge" id="cbHomeLessonCount">0</span>
-                    <small class="cb-end-time" id="cbHomeLessonEnd"></small>
-                  </div>
-                  <button type="button" class="cb-open-link" data-cb-action="openSchedule" title="시간표·과목 설정">설정 ›</button>
-                </div>
-                <div class="cb-lesson-grid" id="cbHomeLessonGrid"></div>
-              </div>
-
-              <div class="cb-section" data-cb-sec="homeroomTt">
-                <div class="cb-sec-head">
-                  <div class="cb-sec-title">
-                    <i class="cb-ico" aria-hidden="true">🏫</i>
-                    <span id="cbHomeHomeroomTitle">우리 반 시간표</span>
-                    <span class="cb-class-badge" id="cbHomeHomeroomBadge">미설정</span>
-                  </div>
-                  <button type="button" class="cb-open-link" data-cb-action="openSchedule" title="담임 학급 변경">학급 ›</button>
-                </div>
-                <div class="cb-homeroom-strip" id="cbHomeHomeroomList"></div>
-              </div>
-
-              <div class="cb-section" data-cb-sec="meal">
-                <div class="cb-sec-head">
-                  <div class="cb-sec-title"><i class="cb-ico" aria-hidden="true">🍚</i><span>급식</span><small class="cb-end-time" id="cbHomeMealWhen"></small></div>
-                  <button type="button" class="cb-open-link" data-cb-action="openSchoolModal" title="오늘의 학교 열기">더보기 ›</button>
-                </div>
-                <div class="cb-info-val" id="cbHomeMealText">학교를 설정하면 급식 메뉴를 불러옵니다.</div>
-              </div>
-
-              <div class="cb-section" data-cb-sec="schedule">
-                <div class="cb-sec-head">
-                  <div class="cb-sec-title"><i class="cb-ico" aria-hidden="true">📅</i><span>학사일정</span></div>
-                  <div class="cb-sec-links">
-                    <button type="button" class="cb-open-link" data-cb-action="syncNeisCal" title="NEIS 학사일정 다시 가져오기">⟳ 가져오기</button>
-                    <button type="button" class="cb-open-link" data-cb-action="openCalendar" title="달력 열기">달력 ›</button>
-                  </div>
-                </div>
-                <div class="cb-info-val" id="cbHomeScheduleText">NEIS 학사일정 조회 중...</div>
-              </div>
-
-              <div class="cb-section cb-section-weather" data-cb-sec="weather">
-                <div class="cb-weather-line">
-                  <i class="cb-ico" aria-hidden="true" id="cbHomeWeatherIco">⛅</i>
-                  <b id="cbHomeWeatherLoc">날씨</b>
-                  <span id="cbHomeWeatherText">날씨를 불러오는 중...</span>
-                </div>
-              </div>
-
-              <!-- 분필 받침: 위젯 고르기 -->
-              <div class="cb-bottom-bar">
-                <span class="cb-chalk" aria-hidden="true"></span><span class="cb-chalk c2" aria-hidden="true"></span>
-                <button type="button" class="cb-filter-toggle-btn" id="cbHomeWidgetConfigBtn">⚙ 위젯 고르기</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- 접이식 교실 좌석 구조 설정 패널 (기존 기능 100% 보존 + 평소에는 숨김 처리로 화면 정돈) -->
@@ -2189,6 +2149,87 @@
   <div id="toast" class="toast"></div>
 
   
+  <!-- 오늘 위젯 팝업: 첫 화면의 [오늘 위젯] 버튼으로 엽니다 (칠판형 오늘 브리핑) -->
+  <div class="home-widget-pop" id="homeWidgetPop" role="dialog" aria-modal="true" aria-label="오늘 위젯" hidden>
+    <div class="hwp-backdrop" data-hwp-close></div>
+    <div class="hwp-panel">
+      <div class="hwp-head"><strong>📋 오늘 위젯</strong><button type="button" class="hwp-close" data-hwp-close aria-label="닫기">✕ 닫기</button></div>
+      <div class="hero-briefing-col">      
+        <div class="chalkboard-card" id="homeChalkboardCard">
+          <div class="cb-wood-frame">
+            <div class="cb-board-inner">
+              <div class="cb-top-bar">
+                <div>
+                  <div class="cb-date-line" id="cbHomeDateText">오늘 브리핑</div>
+                  <h3 class="cb-greeting" id="cbHomeGreeting">오늘도 반가워요!</h3>
+                </div>
+                <button type="button" class="cb-school-pill" id="cbHomeSchoolBtn" title="학교 및 학급 설정 변경">학교 설정 &gt;</button>
+              </div>
+
+              <div class="cb-section" data-cb-sec="teacherTt">
+                <div class="cb-sec-head">
+                  <div class="cb-sec-title">
+                    <i class="cb-ico" aria-hidden="true">📚</i>
+                    <span id="cbHomeLessonTitle">오늘 내 수업</span>
+                    <span class="cb-count-badge" id="cbHomeLessonCount">0</span>
+                    <small class="cb-end-time" id="cbHomeLessonEnd"></small>
+                  </div>
+                  <button type="button" class="cb-open-link" data-cb-action="openSchedule" title="시간표·과목 설정">설정 ›</button>
+                </div>
+                <div class="cb-lesson-grid" id="cbHomeLessonGrid"></div>
+              </div>
+
+              <div class="cb-section" data-cb-sec="homeroomTt">
+                <div class="cb-sec-head">
+                  <div class="cb-sec-title">
+                    <i class="cb-ico" aria-hidden="true">🏫</i>
+                    <span id="cbHomeHomeroomTitle">우리 반 시간표</span>
+                    <span class="cb-class-badge" id="cbHomeHomeroomBadge">미설정</span>
+                  </div>
+                  <button type="button" class="cb-open-link" data-cb-action="openSchedule" title="담임 학급 변경">학급 ›</button>
+                </div>
+                <div class="cb-homeroom-strip" id="cbHomeHomeroomList"></div>
+              </div>
+
+              <div class="cb-section" data-cb-sec="meal">
+                <div class="cb-sec-head">
+                  <div class="cb-sec-title"><i class="cb-ico" aria-hidden="true">🍚</i><span>급식</span><small class="cb-end-time" id="cbHomeMealWhen"></small></div>
+                  <button type="button" class="cb-open-link" data-cb-action="openSchoolModal" title="오늘의 학교 열기">더보기 ›</button>
+                </div>
+                <div class="cb-info-val" id="cbHomeMealText">학교를 설정하면 급식 메뉴를 불러옵니다.</div>
+              </div>
+
+              <div class="cb-section" data-cb-sec="schedule">
+                <div class="cb-sec-head">
+                  <div class="cb-sec-title"><i class="cb-ico" aria-hidden="true">📅</i><span>학사일정</span></div>
+                  <div class="cb-sec-links">
+                    <button type="button" class="cb-open-link" data-cb-action="syncNeisCal" title="NEIS 학사일정 다시 가져오기">⟳ 가져오기</button>
+                    <button type="button" class="cb-open-link" data-cb-action="openCalendar" title="달력 열기">달력 ›</button>
+                  </div>
+                </div>
+                <div class="cb-info-val" id="cbHomeScheduleText">NEIS 학사일정 조회 중...</div>
+              </div>
+
+              <div class="cb-section cb-section-weather" data-cb-sec="weather">
+                <div class="cb-weather-line">
+                  <i class="cb-ico" aria-hidden="true" id="cbHomeWeatherIco">⛅</i>
+                  <b id="cbHomeWeatherLoc">날씨</b>
+                  <span id="cbHomeWeatherText">날씨를 불러오는 중...</span>
+                </div>
+              </div>
+
+              <!-- 분필 받침: 위젯 고르기 -->
+              <div class="cb-bottom-bar">
+                <span class="cb-chalk" aria-hidden="true"></span><span class="cb-chalk c2" aria-hidden="true"></span>
+                <button type="button" class="cb-filter-toggle-btn" id="cbHomeWidgetConfigBtn">⚙ 위젯 고르기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 우측 하단 플로팅 [오늘] 버튼: 누르면 오른쪽 [오늘] 사이드바가 열립니다 (커스텀 아이콘 지원) -->
   <button type="button" id="floatingTodayBtn" class="floating-today-btn" title="오늘 브리핑 열기 (사이드바에서 내 사진으로 변경 가능)" aria-controls="todaySidebar" aria-expanded="false">
     <span class="ft-avatar-ring">
