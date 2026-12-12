@@ -15801,3 +15801,76 @@ window.TodayBriefing = TodayBriefing;
 
   window.DocConverterModule = { open: open };
 })();
+
+/* =========================================================
+   컴시간 알리미 바로 보기 (2 시간표 메뉴)
+   - 학교 코드를 이 기기에 저장하고, 공식 컴시간 알리미(교사용)를 새 창으로 엽니다.
+   - 컴시간 사이트는 https가 아니어서 T-ong 안에 띄우거나 데이터를 가져오지 않습니다.
+   ========================================================= */
+(function () {
+  'use strict';
+  var KEY = 'tong_comcigan_school_code';
+  var URL = 'http://컴시간교사.kr';
+
+  function $(id) { return document.getElementById(id); }
+  function cleanCode(v) { return String(v || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 12); }
+  function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function save(code) { try { if (code) localStorage.setItem(KEY, code); else localStorage.removeItem(KEY); } catch (e) {} }
+
+  function render() {
+    var code = load();
+    var input = $('comciCodeInput');
+    var saved = $('comciSavedText');
+    if (input && document.activeElement !== input) input.value = code;
+    if (saved) {
+      saved.textContent = code ? '저장된 코드 ' + code : '저장된 학교 코드 없음';
+      saved.classList.toggle('ok', !!code);
+    }
+  }
+
+  function copyText(text) {
+    if (!text) return Promise.resolve(false);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve(ok);
+    } catch (e) { return Promise.resolve(false); }
+  }
+
+  function openComci() {
+    var input = $('comciCodeInput');
+    var code = cleanCode(input ? input.value : load());
+    save(code);
+    render();
+    // 팝업 차단을 피하려고 창은 클릭 즉시 엽니다.
+    var win = window.open(URL, '_blank');
+    if (win) { try { win.opener = null; } catch (e) {} }
+    copyText(code).then(function (copied) {
+      var msg;
+      if (!code) msg = '컴시간 알리미를 새 창에서 열었습니다. 학교 코드를 입력해 주세요.';
+      else if (copied) msg = '학교 코드 ' + code + '를 복사했어요. 컴시간 창의 코드 칸에 붙여 넣으세요.';
+      else msg = '컴시간 창에 학교 코드 ' + code + '를 입력해 주세요.';
+      if (!win) msg = '팝업이 막혀 창이 열리지 않았어요. 브라우저에서 팝업을 허용해 주세요.';
+      if (typeof showToast === 'function') showToast(msg, win ? 'success' : 'error');
+    });
+  }
+
+  function init() {
+    var input = $('comciCodeInput');
+    var btn = $('comciOpenBtn');
+    if (!input || !btn) return;
+    render();
+    btn.addEventListener('click', openComci);
+    input.addEventListener('change', function () { save(cleanCode(input.value)); render(); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); openComci(); } });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

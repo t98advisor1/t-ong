@@ -526,7 +526,7 @@
           <div class="home2-head-text">
             <span class="dash-school-chip" id="dashCurrentSchoolText">신천고등학교 · 2-2 담임</span>
             <h2 class="dash-main-title">T-ong 교무수첩</h2>
-            <p class="home2-sub">위쪽 메뉴를 <b>1 → 8</b> 순서로 쓰면 됩니다. 자세한 사용법은 각 메뉴 안에서 볼 수 있어요.</p>
+            <p class="home2-sub">아래 흐름대로 위쪽 메뉴를 <b>1 → 8</b> 순서로 쓰면 됩니다. 자세한 사용법은 각 메뉴 안에 있어요.</p>
           </div>
           <div class="home2-head-actions">
             <button type="button" class="home2-ghost-btn" id="introGuideBtn">사용법 가이드</button>
@@ -534,61 +534,47 @@
           </div>
         </header>
 
-        <!-- 2. 한눈에 보는 흐름: 상단 메뉴 1~8을 네 단계로 묶었습니다 -->
-        <section class="home2-flow" aria-label="교무수첩 사용 흐름">
+        <!-- 2. 흐름도: 상단 메뉴 1~8을 왼쪽에서 오른쪽으로 이어지는 흐름으로 보여 줍니다 (단계 묶음 = 프레임) -->
+        <section class="home2-flow" aria-label="교무수첩 사용 흐름도">
           <div class="home2-flow-head">
             <strong>한눈에 보는 흐름</strong>
-            <span>준비 → 우리 반 → 일정·수업 → 기록</span>
+            <span>왼쪽에서 오른쪽으로 · 상단 메뉴 1 → 8</span>
           </div>
-          <ol class="home2-steps" id="heroTags">
-            <li class="home2-step s-prep">
-              <div class="home2-step-top"><span class="home2-step-no">STEP 1</span><strong>준비</strong></div>
-              <p class="home2-step-desc">Google 연동, 학교·시간표 설정</p>
-              <div class="home2-step-status"><span class="dash-sync-badge offline" id="dashSyncStatusBadge">로컬 모드</span></div>
-              <div class="home2-step-actions">
-                <button type="button" class="home2-go" data-home-go="topSyncBtn"><span>1</span>G인증</button>
-                <button type="button" class="home2-go" id="heroOpenScheduleBtn"><span>2</span>시간표</button>
-              </div>
-              <div class="home2-step-links">
-                <button type="button" class="home2-link" id="heroOpenStuTtBtn">학생별 시간표 올리기</button>
-              </div>
-            </li>
-            <li class="home2-step s-class">
-              <div class="home2-step-top"><span class="home2-step-no">STEP 2</span><strong>우리 반</strong></div>
-              <p class="home2-step-desc">명렬표, 자리배치, 출결</p>
-              <div class="home2-step-status"><span class="home2-chip" id="home2RosterStatus">명렬표 확인 중</span></div>
-              <div class="home2-step-actions">
-                <button type="button" class="home2-go" id="heroOpenSeatBtn"><span>3</span>자리</button>
-                <button type="button" class="home2-go" id="heroOpenAttendBtn"><span>4</span>출결</button>
-              </div>
-              <div class="home2-step-links">
-                <button type="button" class="home2-link" id="heroOpenRosterBtn">명렬표 등록</button>
-                <button type="button" class="home2-link" id="toggleSeatConfigDrawerBtn">좌석 구조 ▾</button>
-              </div>
-            </li>
-            <li class="home2-step s-plan">
-              <div class="home2-step-top"><span class="home2-step-no">STEP 3</span><strong>일정·수업</strong></div>
-              <p class="home2-step-desc">학사일정, 교실 도구, 수업 도구</p>
-              <div class="home2-step-status"><span class="home2-chip" id="home2NextEvent">학사일정 확인 중</span></div>
-              <div class="home2-step-actions three">
-                <button type="button" class="home2-go" id="heroOpenCalendarBtn"><span>5</span>일정</button>
-                <button type="button" class="home2-go" data-home-go="extraBtn"><span>6</span>교실</button>
-                <button type="button" class="home2-go" data-home-go="lessonToolBtn"><span>7</span>수업</button>
-              </div>
-            </li>
-            <li class="home2-step s-record">
-              <div class="home2-step-top"><span class="home2-step-no">STEP 4</span><strong>기록</strong></div>
-              <p class="home2-step-desc">구글 시트에 모으고 다른 기기에서 이어 쓰기</p>
-              <div class="home2-step-status"><span class="home2-chip" id="home2SyncHint">시트 연결 전</span></div>
-              <div class="home2-step-actions">
-                <button type="button" class="home2-go" data-home-go="topSheetMemoBtn"><span>8</span>시트</button>
-              </div>
-              <div class="home2-step-links">
-                <button type="button" class="home2-link" id="dashPullFromSheetBtn" title="시트에 저장된 시간표·명렬을 이 기기로 가져오기">불러오기</button>
-                <button type="button" class="home2-link" id="dashPushToSheetBtn" title="현재 기기의 시간표·기록을 시트로 올리기">시트 저장</button>
-              </div>
-            </li>
-          </ol>
+          <div class="home2-canvas">
+            <ol class="home2-steps" id="heroTags">
+              <li class="home2-step s-prep">
+                <div class="home2-frame-label"><span>준비</span><span class="dash-sync-badge offline" id="dashSyncStatusBadge">로컬 모드</span></div>
+                <div class="home2-nodes">
+                  <button type="button" class="home2-node" data-home-go="topSyncBtn"><i aria-hidden="true">🔑</i><b><em>1</em>G인증</b><small>구글 연결</small></button>
+                  <button type="button" class="home2-node" id="heroOpenScheduleBtn"><i aria-hidden="true">🕒</i><b><em>2</em>시간표</b><small>학교·내 수업</small></button>
+                </div>
+                <div class="home2-step-links"><button type="button" class="home2-link" id="heroOpenStuTtBtn">학생별 시간표</button></div>
+              </li>
+              <li class="home2-step s-class">
+                <div class="home2-frame-label"><span>우리 반</span><span class="home2-chip" id="home2RosterStatus">명렬표 확인 중</span></div>
+                <div class="home2-nodes">
+                  <button type="button" class="home2-node" id="heroOpenSeatBtn"><i aria-hidden="true">🪑</i><b><em>3</em>자리</b><small>자리 배치</small></button>
+                  <button type="button" class="home2-node" id="heroOpenAttendBtn"><i aria-hidden="true">✅</i><b><em>4</em>출결</b><small>출결·칭찬</small></button>
+                </div>
+                <div class="home2-step-links"><button type="button" class="home2-link" id="heroOpenRosterBtn">명렬표 등록</button><button type="button" class="home2-link" id="toggleSeatConfigDrawerBtn">좌석 구조 ▾</button></div>
+              </li>
+              <li class="home2-step s-plan">
+                <div class="home2-frame-label"><span>일정·수업</span><span class="home2-chip" id="home2NextEvent">학사일정 확인 중</span></div>
+                <div class="home2-nodes">
+                  <button type="button" class="home2-node" id="heroOpenCalendarBtn"><i aria-hidden="true">📅</i><b><em>5</em>일정</b><small>학사·달력</small></button>
+                  <button type="button" class="home2-node" data-home-go="extraBtn"><i aria-hidden="true">🧰</i><b><em>6</em>교실</b><small>타이머·뽑기</small></button>
+                  <button type="button" class="home2-node" data-home-go="lessonToolBtn"><i aria-hidden="true">✏️</i><b><em>7</em>수업</b><small>수업 도구</small></button>
+                </div>
+              </li>
+              <li class="home2-step s-record">
+                <div class="home2-frame-label"><span>기록</span><span class="home2-chip" id="home2SyncHint">시트 연결 전</span></div>
+                <div class="home2-nodes">
+                  <button type="button" class="home2-node" data-home-go="topSheetMemoBtn"><i aria-hidden="true">📊</i><b><em>8</em>시트</b><small>모아 두기</small></button>
+                </div>
+                <div class="home2-step-links"><button type="button" class="home2-link" id="dashPullFromSheetBtn" title="시트에 저장된 시간표·명렬을 이 기기로 가져오기">불러오기</button><button type="button" class="home2-link" id="dashPushToSheetBtn" title="현재 기기의 시간표·기록을 시트로 올리기">시트 저장</button></div>
+              </li>
+            </ol>
+          </div>
         </section>
 
         <!-- 3. 자주 여는 구글 시트 · 사이트 -->
@@ -1485,7 +1471,7 @@
             <section class="school-setting-section">
               <h4>2. 조회할 학급</h4>
               <div class="school-class-fields"><label>학년<input type="number" id="schoolGradeInput" min="1" max="6" value="1" inputmode="numeric"></label><label>반<input type="number" id="schoolClassInput" min="1" max="30" value="1" inputmode="numeric"></label></div>
-              <p class="school-setting-hint">NEIS에 공개된 학급 시간표를 조회하기 위한 값입니다. 교사용 개인 시간표는 교실운영 맨 위의 ‘컴시간알리미(교사용)’을 이용해 주세요.</p>
+              <p class="school-setting-hint">NEIS에 공개된 학급 시간표를 조회하기 위한 값입니다. 교사용 개인 시간표는 [2 시간표] 메뉴의 ‘컴시간 알리미로 바로 보기’에서 학교 코드로 열 수 있습니다.</p>
               <div class="school-setting-actions"><button type="button" id="schoolSettingsCancelBtn" class="btn">취소</button><button type="button" id="schoolSettingsSaveBtn" class="btn primary">저장하고 조회</button></div>
             </section>
           </div>
@@ -2446,6 +2432,19 @@
             <button type="button" id="tsSchoolSearchBtn" class="btn primary" style="padding:8px 14px;">검색</button>
           </div>
           <div id="tsSchoolSearchResults" style="margin-top:8px; max-height:150px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- 컴시간 알리미: 학교 코드를 저장해 두고 공식 사이트를 새 창으로 엽니다 (표는 컴시간 사이트에서 확인) -->
+        <div class="tt-section-box comci-box" id="comciBox">
+          <div class="tt-section-head">
+            <h4>🕒 컴시간 알리미로 바로 보기</h4>
+            <span class="comci-saved" id="comciSavedText">저장된 학교 코드 없음</span>
+          </div>
+          <div class="comci-row">
+            <input type="text" id="comciCodeInput" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" placeholder="컴시간 학교 코드 (예: 12345)" aria-label="컴시간 학교 코드">
+            <button type="button" id="comciOpenBtn" class="btn primary">컴시간 열기 ↗</button>
+          </div>
+          <p class="comci-hint">코드는 이 기기에 저장되고, [컴시간 열기]를 누르면 코드가 복사된 채로 컴시간 알리미(교사용)가 새 창에서 열립니다. 코드 칸에 붙여 넣기만 하면 됩니다. 컴시간 사이트는 보안 연결(https)을 쓰지 않아 T-ong 화면 안에는 띄울 수 없습니다.</p>
         </div>
 
         <!-- 2. 담당 수업 추가: 학년 → 학급 → 교과 순서로 고르고, 고른 학급·수업은 오른쪽 패널에 쌓입니다 -->
