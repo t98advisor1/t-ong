@@ -4,9 +4,9 @@
  * =========================================================================================
  * 
  * 1. 커스텀 함수 제공:
- *    - =AI(프롬프트, 활동내용, [추가맥락], [지침셀]): 셀 안에서 Gemini API 즉시 호출
- *    - =AI_SETUK(과목명, 탐구활동내용, 희망진로, [지침셀]): 과목별 세부능력 및 특기사항 초안 자동 생성
- *    - =AI_HAENGTEUK(성명, 자율인성메모, 동아리진로메모, 강점키워드, [지침셀]): 행동특성 및 종합의견 초안 생성
+ *    - 🤖 AI 초안 칸은 구글 시트 기본 =AI(프롬프트칸, 참조칸) 함수를 씁니다.
+ *      (예: =AI('_스킬지침'!$D$5, C5:G5) → 칸 선택 후 [생성 및 삽입])
+ *      이 스크립트는 AI API를 부르지 않으며, API 키도 필요 없습니다.
  *    - =NEIS_BYTES(텍스트): 교육부 나이스 바이트 수(한글 3B, 영문/숫자 1B, 엔터 2B) 자동 계산
  * 
  * 2. 올인원 마스터 통합 시트 동기화 API (Web App):
@@ -18,18 +18,6 @@
  *    - [교사입력] 굵은 테두리 + 연노랑 음영 / [AI자동] 연파랑 음영 / [자동연동] 회색 음영
  *    - 긴 표(학생 명단 하위 행 및 수시 4~6지망 열) 접기/펼치기([+]/[-]) 그룹 자동 설정
  */
-
-// ==========================================
-// [설정] 개인 Gemini API 키 등록 (시트 메뉴에서 입력 가능)
-// ==========================================
-function getGeminiApiKey() {
-  var props = PropertiesService.getScriptProperties();
-  var key = props.getProperty("GEMINI_API_KEY");
-  if (!key) {
-    key = "AIzaSy_YOUR_API_KEY_HERE"; 
-  }
-  return key;
-}
 
 // 시트 상단 메뉴 생성
 function onOpen() {
@@ -55,7 +43,6 @@ function onOpen() {
     .addSeparator()
     .addItem("[원클릭 빠른 설정] 전체 10개 탭 자동 점검 & 상단 바로가기 링크 구성", "formatMasterAllInOneSheet")
     .addItem("[시트 서식·테두리·접기버튼 일괄 적용] 입력칸 구분 및 양방향 바로가기 구성", "formatMasterAllInOneSheet")
-    .addItem("[API 설정] Gemini API 키 등록", "promptSetApiKey")
     .addItem("[서식 정리] 전체 탭 텍스트 자동 줄바꿈(Wrap) 적용", "formatWrapAllSheets")
     .addSeparator()
     .addItem("[동기화] 학번 기준 명렬표 자동 동기화", "syncAllTabsByNameList")
@@ -142,7 +129,7 @@ function formatMasterAllInOneSheet() {
     "4_대입상담": [["[4_대입상담] 대입 수시 지원 전략 및 모의고사 성적"], ["학번", "성명", "내신등급", "모의고사", "희망대학1", "희망학과1", "희망대학2", "희망학과2", "전형유형", "지원전략"]],
     "5_상담기록": [["[5_상담기록] 학생 및 학부모 1:1 심층상담 누가기록"], ["상담일시", "학번", "성명", "상담구분", "상담내용 및 학생특이사항", "향후지도계획"]],
     "6_수업관찰_기록": [["[6_수업관찰_기록] 모바일 교무수첩(T-ong) 수업관찰 실시간 연동 누가기록"], ["관찰일시 [앱동기화]", "학번 [앱동기화]", "성명 [자동연동]", "과목명 [앱동기화]", "수업관찰세부메모 [앱동기화]", "핵심역량 [앱동기화]"]],
-    "7_AI세특_작성": [["[7_AI세특_작성] Gemini Pro 기반 맞춤형 교과세특 초안 자동 생성"], ["학번", "성명", "과목명", "누적수업관찰요약", "AI세특초안 [AI자동]", "NEIS바이트수", "검증상태"]],
+    "7_AI세특_작성": [["[7_AI세특_작성] 수업관찰 누적 → 교과세특 초안 (🤖 칸은 시트 =AI 함수 또는 앱에서 작성)"], ["학번", "성명", "과목명", "누적수업관찰요약", "AI세특초안 [AI자동]", "NEIS바이트수", "검증상태"]],
     "8_출결_칭찬_기록": [["[출결·칭찬·역할] 8_출결_칭찬_기록 — 모바일 교무수첩(T-ong) 출결·칭찬포인트·1인1역·생활관찰 실시간 동기화 탭"], ["기록일시 [교사/앱동기화]", "학번 [교사/앱동기화]", "성명 [자동연동]", "학급 [교사/앱동기화]", "구분(출결/칭찬/학급역할/학생관찰) [교사/앱동기화]", "상태·점수·역할명 [교사/앱동기화]", "사유 및 세부 관찰메모 [교사/앱동기화]", "대시보드 복귀 [자동연동]"]],
     "_스킬지침": [["[_스킬지침] 2026 교육부 학교생활기록부 기재요령 및 금지어 검증 규칙"], ["구분", "기재금지어 및 제약조건", "NEIS 입력 가이드"]]
   };
@@ -580,18 +567,6 @@ function openWebApp() {
   SpreadsheetApp.getUi().showModalDialog(html, "NEIS 올인원 웹앱");
 }
 
-function promptSetApiKey() {
-  var ui = SpreadsheetApp.getUi();
-  var resp = ui.prompt("Gemini API 키 등록", "Google AI Studio에서 발급받은 API 키를 입력하세요:", ui.ButtonSet.OK_CANCEL);
-  if (resp.getSelectedButton() === ui.Button.OK) {
-    var key = resp.getResponseText().trim();
-    if (key) {
-      PropertiesService.getScriptProperties().setProperty("GEMINI_API_KEY", key);
-      ui.alert("API 키가 성공적으로 저장되었습니다! 이제 =AI() 및 =AI_SETUK() 함수를 사용하실 수 있습니다.");
-    }
-  }
-}
-
 // ==========================================
 // 1. 구글 시트 전용 커스텀 함수 (Custom Functions)
 // ==========================================
@@ -619,15 +594,6 @@ function NEIS_BYTES(text) {
   }
   return bytes;
 }
-
-/**
- * 구글 시트 셀 안에서 제미나이 AI를 호출하는 함수
- * @param {string} prompt 지시사항
- * @param {string} context1 활동 내용 또는 학생 관찰 데이터
- * @param {string} context2 추가 맥락 (희망진로 등)
- * @return {string} AI가 작성한 초안
- * @customfunction
- */
 
 // ==========================================
 // [신규] 숨겨진/보호된 '_설정_프롬프트지침' 탭에서 지침 자동 참조
@@ -665,125 +631,6 @@ function getSystemPromptInstructions() {
   return "교육부 훈령 기재요령 준수 3단 논법 1,500 Byte 작성.";
 }
 
-/**
- * 구글 시트 셀 안에서 제미나이 AI를 호출하는 커스텀 함수
- * @param {string} prompt 지시사항 또는 활동내용
- * @param {string} [context1] 추가 맥락 1 (예: 과목명 또는 학생 특성)
- * @param {string} [context2] 추가 맥락 2 (예: 희망진로)
- * @param {string} [customGuideline] 셀에 기록된 스킬 지침 (예: '0_AI함수_사용안내_및_스킬지침'!$B$5)
- * @return {string} AI가 작성한 초안
- * @customfunction
- */
-function AI(prompt, context1, context2, customGuideline) {
-  if (!prompt && !context1) return "";
-
-  // [배열/범위 자동 파싱 지원] F2:I2 또는 단일 셀 등 구글 시트 범위 매끄럽게 처리
-  var parseArg = function(v) {
-    if (v === null || v === undefined) return "";
-    if (Array.isArray(v)) {
-      return v.map(function(row) {
-        if (Array.isArray(row)) {
-          return row.map(function(c) { return String(c || "").trim(); }).filter(Boolean).join(" | ");
-        }
-        return String(row || "").trim();
-      }).filter(Boolean).join("\n");
-    }
-    return String(v).trim();
-  };
-
-  var pStr = parseArg(prompt);
-  var c1Str = parseArg(context1);
-  var c2Str = parseArg(context2);
-  var fullText = [pStr, c1Str, c2Str].filter(Boolean).join("\n\n");
-  
-  // 1순위: 파라미터로 직접 전달된 스킬 지침 셀 텍스트
-  var sysPrompt = "";
-  if (customGuideline && String(customGuideline).trim().length > 10) {
-    sysPrompt = String(customGuideline).trim();
-  } else {
-    // 2순위: 시트 첫 번째 탭 '0_AI함수_사용안내_및_스킬지침'의 B5 또는 설정탭 B2:B8
-    sysPrompt = getSystemPromptInstructions();
-  }
-  
-  // 캐싱 적용 (동일 입력에 대한 과도한 API 호출 방지)
-  var cache = CacheService.getDocumentCache();
-  var cacheKey = "ai_" + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, fullText + sysPrompt)).slice(0, 30);
-  var cached = cache ? cache.get(cacheKey) : null;
-  if (cached) return cached;
-
-  var apiKey = getGeminiApiKey();
-  if (!apiKey || apiKey.includes("YOUR_API_KEY")) {
-    return "[안내] 상단 메뉴 [NEIS 생기부 마스터] > [Gemini API Key 등록]에서 API 키를 먼저 등록해 주세요.";
-  }
-
-  try {
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + apiKey;
-    var payload = {
-      contents: [{
-        parts: [{ text: "[작성 지침 및 기재요령]:\n" + sysPrompt + "\n\n[학생 활동 관찰 데이터]:\n" + fullText }]
-      }],
-      generationConfig: { temperature: 0.35, maxOutputTokens: 700 }
-    };
-
-    var res = UrlFetchApp.fetch(url, {
-      method: "post",
-      contentType: "application/json",
-      payload: JSON.stringify(payload),
-      muteHttpExceptions: true
-    });
-
-    var json = JSON.parse(res.getContentText());
-    var resultText = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts[0].text;
-    
-    if (resultText) {
-      resultText = resultText.trim();
-      if (cache) cache.put(cacheKey, resultText, 21600); // 6시간 캐시
-      return resultText;
-    }
-    return "생성 실패: AI 모델 응답 없음";
-  } catch(e) {
-    return "API 호출 오류: " + e.toString();
-  }
-}
-
-/**
- * 3단 구조(동기-활동-성장) 과목별 세특 초안 생성 커스텀 함수
- * @param {string} subject 과목명 (예: 경제, 수학I)
- * @param {string} activity 학생 탐구활동 및 수행평가 관찰 내용
- * @param {string} [careerHope] 학생 희망진로/학과 (선택)
- * @param {string} [skillCell] '0_AI함수_사용안내_및_스킬지침'!$B$5 와 같은 지침 셀 참조 (선택)
- * @return {string} 1,500 Byte 3단 논법 세특 초안
- * @customfunction
- */
-function AI_SETUK(subject, activity, careerHope, skillCell) {
-  if (!activity) return "";
-  var prompt = subject + " 과목 세부능력 및 특기사항 작성. " +
-               (careerHope ? "희망 진로: " + careerHope + ". " : "") +
-               "수업 관찰 및 탐구 내용: " + activity + ". " +
-               "지침: '탐구 동기 및 계기 -> 자기주도적 탐구 수행 과정 -> 배움과 학업적/역량적 성장'의 3단계 흐름으로 완성할 것.";
-  return AI(prompt, "", "", skillCell);
-}
-
-/**
- * 학급 담임용 행동특성 및 종합의견 초안 생성 커스텀 함수
- * @param {string} studentName 학생 성명
- * @param {string} obsAutonomy 자율/인성/리더십 관찰 메모
- * @param {string} obsCareer 동아리/진로/학업 관찰 메모
- * @param {string} [personality] 교사가 파악한 핵심 인성 및 강점 키워드
- * @param {string} [skillCell] '0_AI함수_사용안내_및_스킬지침'!$B$5 스킬 지침 셀
- * @return {string} 행동특성 및 종합의견 초안 (1,500 Byte 이내)
- * @customfunction
- */
-function AI_HAENGTEUK(studentName, obsAutonomy, obsCareer, personality, skillCell) {
-  if (!obsAutonomy && !obsCareer) return "";
-  var prompt = "학생 성명: " + (studentName || "학생") + "\n" +
-               "자율·인성·학급기여 관찰: " + (obsAutonomy || "성실하고 책임감 있게 학급 활동에 임함") + "\n" +
-               "동아리·진로·학업역량 관찰: " + (obsCareer || "자기주도적으로 학업과 진로 탐구에 몰입함") + "\n" +
-               (personality ? "교사 총평 키워드: " + personality + "\n" : "") +
-               "작성 요청: 교육부 훈령 기재요령을 준수하여 인성과 잠재력이 돋보이도록 행동특성 및 종합의견 400~500자(1,500 Byte 이내)를 개조식 종결어미(~함, ~임)로 작성할 것.";
-  return AI(prompt, "", "", skillCell);
-}
-
 function aggregateClubActivities() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getActiveSheet();
@@ -812,10 +659,10 @@ function aggregateClubActivities() {
   var targetTab = ss.getSheetByName("취합_통합결과");
   if (!targetTab) {
     targetTab = ss.insertSheet("취합_통합결과");
-    targetTab.appendRow(["학번", "성명", "통합 활동내용", "나이스 바이트 수", "=AI() 세특/창체 초안"]);
+    targetTab.appendRow(["학번", "성명", "통합 활동내용", "나이스 바이트 수", "🤖 AI 초안 (=AI 함수)"]);
   } else {
     targetTab.clear();
-    targetTab.appendRow(["학번", "성명", "통합 활동내용", "나이스 바이트 수", "=AI() 세특/창체 초안"]);
+    targetTab.appendRow(["학번", "성명", "통합 활동내용", "나이스 바이트 수", "🤖 AI 초안 (=AI 함수)"]);
   }
 
   var rows = [];
@@ -826,7 +673,7 @@ function aggregateClubActivities() {
       map[id].name,
       combined,
       '=NEIS_BYTES(C' + (rows.length + 2) + ')',
-      '=AI("창의적체험활동 특기사항 작성: ", C' + (rows.length + 2) + ')'
+      '=AI(\'_스킬지침\'!$D$8, C' + (rows.length + 2) + ')'
     ]);
   }
 

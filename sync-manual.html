@@ -167,6 +167,13 @@ b.k::after{content:"\A";white-space:pre}
 .fx li,.box li{margin-bottom:12px}
 .fx ul{margin:6px 0 0;padding-left:18px}
 .fx ul li{margin:4px 0}
+.shot{display:block;max-width:540px;margin:12px 0 6px}
+.shot a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px -10px rgba(0,0,0,.3);background:#fff}
+.shot img{display:block;width:100%;height:auto}
+.shot.wide{max-width:640px}
+.you{display:block;background:#fef2f2;border-left:4px solid #dc2626;border-radius:8px;padding:10px 14px;margin:10px 0 4px;font-weight:700;color:#991b1b;line-height:1.7}
+figure.big figcaption b{color:var(--ink)}
+.prompt{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:14px 18px;margin:12px 0 20px;font-size:15.5px;line-height:1.8;white-space:pre-wrap}
 
 /* grid of small cards */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 28px}
@@ -211,6 +218,7 @@ footer{text-align:center;color:var(--ink3);font-size:14.5px;padding:40px 20px 60
     <li><a href="#start">1. 전체 그림 한눈에</a></li>
     <li><a href="#join">2. 가입과 승인</a></li>
     <li><a href="#connect">3. 내 구글 시트 연결 (최초 1회)</a></li>
+    <li><a href="#gemini">3-1. Gemini 태스크로 도움받기</a></li>
     <li class="part p2">T-ong 교무수첩</li>
     <li><a href="#tong-map">4. 첫 화면과 메뉴 지도</a></li>
     <li><a href="#tong-diary">5. 다이어리 (5 일정)</a></li>
@@ -266,12 +274,12 @@ footer{text-align:center;color:var(--ink3);font-size:14.5px;padding:40px 20px 60
   <div class="fx">
     <b class="h">흐름도 1 자세히 읽기</b>
     <ol>
-      <li><b class="k">A. T-ong에서 매일 기록합니다.</b> 아침에 출결을 찍고, 수업 중 자리 배치 화면에서 학생을 눌러 칭찬 점수와 관찰 메모를 남깁니다. 이 기록은 먼저 <b>지금 쓰는 기기(브라우저)</b>에 저장됩니다. 인터넷이 잠깐 끊겨도 기록이 사라지지 않는 이유입니다.</li>
-      <li><b class="k">T-ong → 시트로 보내기.</b> 위쪽 메뉴 <b>1 G인증</b>에서 시트 주소를 한 번 저장해 두면, [시트로 보내기]를 누를 때(또는 Google 로그인 상태에서는 자동으로) 기록이 B의 정해진 탭에 쌓입니다. 같은 기록은 두 번 올라가지 않습니다.</li>
-      <li><b class="k">시트 → T-ong 가져오기.</b> 태블릿이나 집 컴퓨터처럼 다른 기기에서도 같은 시트 주소를 저장하고 [시트에서 가져오기]를 누르면 명렬표와 기록을 받아옵니다. 그 기기에 이미 있는 자료는 덮어쓰지 않습니다.</li>
-      <li><b class="k">B. 시트는 선생님 것입니다.</b> 시트는 선생님 구글 드라이브에 있는 사본이고, 사이트는 선생님이 배포한 Apps Script 웹 앱 주소(끝이 <code>/exec</code>)를 통해서만 시트에 접근합니다. 상담 기록이나 창체 메모처럼 시트에서 직접 쓰는 칸도 있습니다.</li>
-      <li><b class="k">B → C. neis-help가 시트를 읽습니다.</b> neis-help의 <b>① 기록·시트 동기화</b>에 같은 <code>/exec</code> 주소를 넣으면, T-ong에서 쌓은 관찰 기록과 명렬표를 불러와 <b>④ 생기부 초안</b> 작성에 씁니다. 만든 초안과 메모는 다시 시트에 저장할 수 있습니다.</li>
-      <li><b class="k">C. 학기말에는 neis-help에서 마무리합니다.</b> 초안을 다듬고 <b>② 생기부 제약 점검</b>으로 금지어·바이트·종결어미·중복을 확인한 뒤 나이스에 옮겨 적습니다.</li>
+      <li><b class="k">A. T-ong에서 매일 기록합니다.</b> 아침에 출결을 찍고, 수업 중 자리 배치 화면에서 학생을 눌러 칭찬 점수와 관찰 메모를 남깁니다. 이 기록은 먼저 <b>지금 쓰는 기기(브라우저)</b>에 저장됩니다. 인터넷이 잠깐 끊겨도 기록이 사라지지 않는 이유입니다.<span class="shot"><a href="guide/manual-v2/flow1-a-record.webp" target="_blank"><img src="guide/manual-v2/flow1-a-record.webp" alt="T-ong 학생 팝업의 칭찬·관찰·출결 버튼" loading="lazy" width="720" height="285"></a></span></li>
+      <li><b class="k">T-ong → 시트로 보내기.</b> 위쪽 메뉴 <b>1 G인증</b>에서 시트 주소를 한 번 저장해 두면, [시트로 보내기]를 누를 때(또는 Google 로그인 상태에서는 자동으로) 기록이 B의 정해진 탭에 쌓입니다. 같은 기록은 두 번 올라가지 않습니다.<span class="shot wide"><a href="guide/manual-v2/flow1-b-push.webp" target="_blank"><img src="guide/manual-v2/flow1-b-push.webp" alt="T-ong G인증 창의 웹 앱 URL 칸과 시트로 보내기 버튼" loading="lazy" width="1000" height="425"></a></span></li>
+      <li><b class="k">시트 → T-ong 가져오기.</b> 태블릿이나 집 컴퓨터처럼 다른 기기에서도 같은 시트 주소를 저장하고 [시트에서 가져오기]를 누르면 명렬표와 기록을 받아옵니다. 그 기기에 이미 있는 자료는 덮어쓰지 않습니다.<span class="shot wide"><a href="guide/manual-v2/flow1-c-pull.webp" target="_blank"><img src="guide/manual-v2/flow1-c-pull.webp" alt="T-ong G인증 창의 시트에서 가져오기 버튼" loading="lazy" width="1000" height="110"></a></span></li>
+      <li><b class="k">B. 시트는 선생님 것입니다.</b> 시트는 선생님 구글 드라이브에 있는 사본이고, 사이트는 선생님이 배포한 Apps Script 웹 앱 주소(끝이 <code>/exec</code>)를 통해서만 시트에 접근합니다. 상담 기록이나 창체 메모처럼 시트에서 직접 쓰는 칸도 있습니다.<span class="shot wide"><a href="guide/manual-v2/flow1-d-sheet.webp" target="_blank"><img src="guide/manual-v2/flow1-d-sheet.webp" alt="내 드라이브의 시트 사본과 아래쪽 탭들" loading="lazy" width="824" height="349"></a></span></li>
+      <li><b class="k">B → C. neis-help가 시트를 읽습니다.</b> neis-help의 <b>① 기록·시트 동기화</b>에 같은 <code>/exec</code> 주소를 넣으면, T-ong에서 쌓은 관찰 기록과 명렬표를 불러와 <b>④ 생기부 초안</b> 작성에 씁니다. 만든 초안과 메모는 다시 시트에 저장할 수 있습니다.<span class="shot"><a href="guide/manual-v2/flow1-e-neishub.webp" target="_blank"><img src="guide/manual-v2/flow1-e-neishub.webp" alt="neis-help 기록·시트 동기화의 3단계 주소 등록 칸" loading="lazy" width="672" height="518"></a></span><span class="shot wide"><a href="guide/manual-v2/flow1-f-draft.webp" target="_blank"><img src="guide/manual-v2/flow1-f-draft.webp" alt="neis-help 생기부 초안 화면의 학생 불러오기 버튼" loading="lazy" width="799" height="305"></a></span></li>
+      <li><b class="k">C. 학기말에는 neis-help에서 마무리합니다.</b> 초안을 다듬고 <b>② 생기부 제약 점검</b>으로 금지어·바이트·종결어미·중복을 확인한 뒤 나이스에 옮겨 적습니다.<span class="shot wide"><a href="guide/manual-v2/flow1-g-check.webp" target="_blank"><img src="guide/manual-v2/flow1-g-check.webp" alt="neis-help 생기부 제약 점검 화면" loading="lazy" width="799" height="221"></a></span></li>
     </ol>
   </div>
 
@@ -372,10 +380,10 @@ footer{text-align:center;color:var(--ink3);font-size:14.5px;padding:40px 20px 60
   <div class="fx">
     <b class="h">흐름도 3 자세히 읽기</b>
     <ol>
-      <li><b class="k">시트 사본 만들기.</b> T-ong 위쪽 메뉴 <b>1 G인증</b>을 누르고 [시트 사본 만들기 ↗]를 누릅니다(neis-help에서는 ① 화면 1단계 카드). 구글이 "사본 만들기"를 물으면 [사본 만들기]를 누르세요. 선생님 드라이브에 <b>[학급담임용] 생기부·진학상담 관계형 표준시트</b>가 생깁니다. 이 파일은 선생님 것이며 다른 사람과 공유되지 않습니다.</li>
-      <li><b class="k">샘플 학생 지우기.</b> 사본에는 연습용 가상 학생 30명이 들어 있습니다. <b>2_학생명렬표</b> 5행부터 흰색 칸(학번·성명 등)을 지우고, 창체·상담·세특 탭의 흰색 샘플 메모도 지웁니다. <b>회색 칸에는 수식이 있으니 지우지 마세요.</b> 우리 반 명렬표는 5단계에서 T-ong이 자동으로 채웁니다.</li>
-      <li><b class="k">Apps Script 코드 붙여넣기.</b> [Apps Script 코드 복사 📋]를 누른 뒤, 사본 위쪽 메뉴 <b>확장 프로그램 → Apps Script</b>를 엽니다. 편집기에 있던 내용을 모두 지우고 붙여넣은 다음 💾 저장을 누릅니다. 이 코드는 사이트가 시트에 기록을 쓰고 읽게 해 주는 연결 통로입니다.</li>
-      <li><b class="k">웹 앱으로 배포하고 주소 복사.</b> 편집기 오른쪽 위 <b>배포 → 새 배포</b>를 누르고 유형은 <b>웹 앱</b>, 실행은 <b>나</b>, 액세스는 <b>모든 사용자</b>로 고른 뒤 배포합니다. 권한 창이 뜨면 내 계정을 고르고 <b>고급 → (안전하지 않음)으로 이동 → 허용</b>을 누릅니다. 이 경고는 구글이 직접 만든 코드가 아닐 때 항상 나오는 안내입니다. 마지막에 나오는 <b>끝이 /exec인 웹 앱 URL</b>을 복사합니다.</li>
+      <li><b class="k">시트 사본 만들기.</b> T-ong 위쪽 메뉴 <b>1 G인증</b>을 누르고 [시트 사본 만들기 ↗]를 누릅니다(neis-help에서는 ① 화면 1단계 카드). 구글이 "사본 만들기"를 물으면 [사본 만들기]를 누르세요. 선생님 드라이브에 <b>[학급담임용] 생기부·진학상담 관계형 표준시트</b>가 생깁니다. 이 파일은 선생님 것이며 다른 사람과 공유되지 않습니다.<span class="shot"><a href="guide/manual-v2/step1-copy.webp" target="_blank"><img src="guide/manual-v2/step1-copy.webp" alt="문서 복사 화면의 사본 만들기 버튼" loading="lazy" width="680" height="210"></a></span></li>
+      <li><b class="k">샘플 학생 지우기.</b> 사본에는 연습용 가상 학생 30명이 들어 있습니다. 사본을 열면 나오는 <b>0_사용안내</b> 탭의 ① 샘플 지우기 줄에서 오른쪽 <b>빨간 네모 칸을 체크</b>하면 샘플이 한 번에 지워집니다. 위쪽 메뉴 <b>[NEIS 생기부 마스터] → 샘플 자료 한 번에 지우기</b>로도 됩니다. 그래도 남은 흰색 칸은 직접 지우세요. <b>회색 칸에는 수식이 있으니 지우지 마세요.</b> 우리 반 명렬표는 5단계에서 T-ong이 자동으로 채웁니다.<span class="shot"><a href="guide/manual-v2/step2-sample.webp" target="_blank"><img src="guide/manual-v2/step2-sample.webp" alt="0_사용안내 탭의 샘플 지우기 체크 칸" loading="lazy" width="860" height="137"></a></span></li>
+      <li><b class="k">Apps Script 코드 붙여넣기.</b> [Apps Script 코드 복사 📋]를 누른 뒤, 사본 위쪽 메뉴 <b>확장 프로그램 → Apps Script</b>를 엽니다. 편집기에 있던 내용을 모두 지우고 붙여넣은 다음 💾 저장을 누릅니다(Ctrl+S도 됩니다). 이 코드는 사이트가 시트에 기록을 쓰고 읽게 해 주는 연결 통로입니다.<span class="shot"><a href="guide/manual-v2/step3-menu.webp" target="_blank"><img src="guide/manual-v2/step3-menu.webp" alt="확장 프로그램 메뉴의 Apps Script" loading="lazy" width="780" height="260"></a></span><span class="shot wide"><a href="guide/manual-v2/step4-paste.webp" target="_blank"><img src="guide/manual-v2/step4-paste.webp" alt="코드를 붙여넣은 Apps Script 편집기와 저장 아이콘" loading="lazy" width="1140" height="270"></a></span></li>
+      <li><b class="k">웹 앱으로 배포하고 주소 복사.</b> 편집기 오른쪽 위 <b>배포 → 새 배포</b>를 누릅니다.<span class="shot"><a href="guide/manual-v2/step5-deploy.webp" target="_blank"><img src="guide/manual-v2/step5-deploy.webp" alt="배포 메뉴의 새 배포" loading="lazy" width="522" height="230"></a></span>유형 선택 옆 <b>톱니바퀴 → 웹 앱</b>을 고릅니다.<span class="shot"><a href="guide/manual-v2/step6-type.webp" target="_blank"><img src="guide/manual-v2/step6-type.webp" alt="새 배포 창에서 톱니바퀴와 웹 앱" loading="lazy" width="759" height="284"></a></span>실행은 <b>나</b>, 액세스는 <b>모든 사용자</b>로 고른 뒤 [배포]를 누릅니다.<span class="shot"><a href="guide/manual-v2/step7-config.webp" target="_blank"><img src="guide/manual-v2/step7-config.webp" alt="실행은 나, 액세스는 모든 사용자로 고른 새 배포 설정" loading="lazy" width="759" height="600"></a></span><span class="you">👆 여기부터는 선생님이 직접 눌러 주세요. [액세스 승인] → 내 계정 선택 → <b>고급</b> → <b>(안전하지 않음)으로 이동</b> → <b>허용</b> 순서입니다.</span>이 경고는 구글이 직접 만든 코드가 아닐 때 항상 나오는 안내입니다. 내 계정이 내 시트에 쓰도록 허락하는 단계라서, AI나 다른 사람이 대신 눌러 줄 수 없습니다.<span class="shot"><a href="guide/manual-v2/step8-authorize.webp" target="_blank"><img src="guide/manual-v2/step8-authorize.webp" alt="새 배포 창의 액세스 승인 버튼" loading="lazy" width="759" height="224"></a></span>허용까지 마치면 배포 완료 창이 뜹니다. <b>웹 앱 URL 아래 [복사]</b>를 눌러 <b>끝이 /exec인 주소</b>를 복사합니다.<span class="shot"><a href="guide/manual-v2/step9-url.webp" target="_blank"><img src="guide/manual-v2/step9-url.webp" alt="배포 완료 창의 웹 앱 URL과 복사 버튼" loading="lazy" width="759" height="404"></a></span>확인하고 싶으면 복사한 주소를 새 탭에 붙여 열어 보세요. 아래처럼 <b>"success":true</b>와 내 시트 이름이 보이면 연결 통로가 잘 열린 것입니다.<span class="shot wide"><a href="guide/manual-v2/step10-ok.webp" target="_blank"><img src="guide/manual-v2/step10-ok.webp" alt="웹 앱 주소를 열었을 때 나오는 success true 응답" loading="lazy" width="1148" height="56"></a></span></li>
       <li><b class="k">주소 저장.</b> T-ong의 G인증 창 오른쪽 칸에 URL을 붙여넣고 [저장]을 누릅니다. 저장하는 순간 이 기기에 이미 쌓인 기록이 모두 시트로 올라갑니다. neis-help에서는 ① 화면 3단계 칸에 같은 주소를 넣습니다. 이후에는 [시트로 보내기]를 누르거나, Google 로그인 상태라면 새 기록이 자동으로 올라갑니다.</li>
     </ol>
   </div>
@@ -395,6 +403,63 @@ footer{text-align:center;color:var(--ink3);font-size:14.5px;padding:40px 20px 60
       <li><b class="k">권한 창에서 막혔어요:</b> "고급"을 눌러야 "(안전하지 않음)으로 이동"이 보입니다. 학교 계정은 학교 정책으로 막힐 수 있으니, 그때는 개인 Gmail 계정으로 사본을 만들어 진행하세요.</li>
       <li><b class="k">코드를 고쳤는데 반영이 안 돼요:</b> Apps Script는 고친 뒤 <b>배포 → 배포 관리 → 수정 → 새 버전</b>으로 다시 배포해야 같은 주소에 반영됩니다.</li>
       <li><b class="k">주소가 /dev로 끝나요:</b> 테스트용 주소입니다. 반드시 <b>/exec</b>로 끝나는 주소를 쓰세요.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="card" id="gemini">
+  <h3>3-1. Gemini 태스크로 도움받기 (선택)</h3>
+  <p class="lead">Gemini의 <b>태스크</b>는 AI가 브라우저를 직접 움직여 일을 대신해 주는 모드입니다. 시트 연결을 맡겨 보면 어떻게 되는지 2026년 12월 13일에 실제로 해 보고, 그 화면을 그대로 담았습니다.</p>
+
+  <div class="box tip"><b class="h">먼저 결론</b>
+    <ul>
+      <li><b class="k">Gemini가 해 주는 것:</b> 코드 주소를 열어 확인하고, 해야 할 순서를 차근차근 알려 줍니다.</li>
+      <li><b class="k">Gemini가 못 하는 것:</b> Gemini가 쓰는 원격 브라우저에서는 구글 시트(docs.google.com)가 막혀 있어, 붙여넣기·배포·권한 허용을 대신하지 못합니다. 선생님 컴퓨터의 Chrome도 직접 조작하지 못합니다.</li>
+      <li><b class="k">그래서 권하는 방법:</b> 위 <a href="#connect">3. 흐름도 3</a>의 그림대로 선생님이 직접 진행하고, 막히는 곳만 Gemini 채팅에 화면을 붙여 물어보세요.</li>
+    </ul>
+  </div>
+
+  <h4><span class="num">1</span>태스크 모드 고르기</h4>
+  <p>gemini.google.com을 열고 입력창 아래 <b>채팅 / 태스크</b> 중 <b>태스크</b>를 누릅니다. 입력창 안내 문구가 "태스크를 설명하세요"로 바뀝니다. 왼쪽 + 메뉴의 Canvas가 아닙니다.</p>
+  <figure class="big">
+    <a href="guide/manual-v2/gem1-task.webp" target="_blank"><img src="guide/manual-v2/gem1-task.webp" alt="Gemini 입력창 아래 태스크 선택" loading="lazy" width="880" height="380"></a>
+    <figcaption><b>채팅 옆 태스크.</b> 누르면 Gemini가 브라우저를 써서 일을 처리하는 모드가 됩니다.</figcaption>
+  </figure>
+
+  <h4><span class="num">2</span>시트 주소와 할 일을 문장으로 맡기기</h4>
+  <p>내 시트 사본 주소를 붙여넣고, 이어서 할 일을 문장으로 씁니다. 저희가 실제로 넣은 문장은 아래와 같습니다.</p>
+  <div class="prompt">(내 시트 사본 주소) 내 구글 시트에서 확장 프로그램 &gt; Apps Script를 열어 줘. 편집기 내용을 모두 지우고 https://neis-help-one.vercel.app/google_apps_script_dual_relational.js 의 코드 전체를 붙여넣은 뒤 저장해 줘. 그다음 배포 &gt; 새 배포에서 유형은 웹 앱, 실행은 나, 액세스 권한은 모든 사용자로 배포하고, 끝이 /exec인 웹 앱 URL을 알려 줘. 구글 권한 허용 화면이 나오면 멈추고 나에게 알려 줘.</div>
+  <figure class="big">
+    <a href="guide/manual-v2/gem2-prompt.webp" target="_blank"><img src="guide/manual-v2/gem2-prompt.webp" alt="시트 주소와 할 일을 입력한 Gemini 태스크 입력창" loading="lazy" width="730" height="320"></a>
+    <figcaption><b>입력 예시.</b> 시트 주소를 붙여넣으면 시트 이름이 칩으로 바뀝니다.</figcaption>
+  </figure>
+
+  <h4><span class="num">3</span>브라우저 사용 허용</h4>
+  <p>Gemini가 "브라우저를 사용하여 작업을 처리하도록 허용하시겠습니까?"라고 묻습니다. <b>한 번 허용</b> 또는 <b>항상 허용</b>을 누르면 작업을 시작합니다.</p>
+  <figure class="big">
+    <a href="guide/manual-v2/gem3-allow.webp" target="_blank"><img src="guide/manual-v2/gem3-allow.webp" alt="Gemini의 브라우저 사용 허용 카드" loading="lazy" width="730" height="360"></a>
+    <figcaption><b>브라우저 허용 카드.</b> 한 번 허용은 이번 작업에만, 항상 허용은 다음부터 묻지 않습니다. 설정에서 언제든 바꿀 수 있습니다.</figcaption>
+  </figure>
+
+  <h4><span class="num">4</span>결과: 구글 시트에서 멈춤</h4>
+  <p>Gemini는 오른쪽 <b>원격 브라우저</b>에서 코드 페이지까지는 열었습니다. 하지만 구글 시트 주소(docs.google.com)는 "이 페이지는 차단됨"으로 열리지 않아, Apps Script를 열지 못하고 직접 진행하라는 안내로 끝났습니다.</p>
+  <figure class="big">
+    <a href="guide/manual-v2/gem4-blocked.webp" target="_blank"><img src="guide/manual-v2/gem4-blocked.webp" alt="원격 브라우저에서 코드 페이지는 열렸지만 구글 시트는 막혔다는 Gemini 답변" loading="lazy" width="1405" height="500"></a>
+    <figcaption><b>원격 브라우저.</b> 오른쪽 창이 Gemini가 쓰는 브라우저입니다. 왼쪽 답변에 구글 시트 접근이 막혔다고 나옵니다.</figcaption>
+  </figure>
+
+  <h4><span class="num">5</span>내 Chrome으로 해 달라고 해도</h4>
+  <p>"지금 내가 쓰는 Chrome에서 해 달라"고 다시 부탁해도, Gemini는 선생님 컴퓨터의 Chrome을 직접 조작할 수 없다고 답했습니다. 이 단계부터는 위 흐름도 3의 그림을 보며 선생님이 직접 하시면 됩니다.</p>
+  <figure class="big">
+    <a href="guide/manual-v2/gem5-local.webp" target="_blank"><img src="guide/manual-v2/gem5-local.webp" alt="내 Chrome은 조작할 수 없다는 Gemini 답변" loading="lazy" width="1405" height="480"></a>
+    <figcaption><b>로컬 Chrome 요청 결과.</b> 대신 손으로 하는 순서를 정리해 알려 줍니다.</figcaption>
+  </figure>
+
+  <div class="box info"><b class="h">Gemini를 이렇게 쓰면 편합니다</b>
+    <ul>
+      <li><b class="k">막힌 화면 물어보기:</b> 권한 창이나 오류 화면을 캡처해 Gemini <b>채팅</b>에 붙이고 "다음에 뭘 눌러야 해?"라고 물어보세요.</li>
+      <li><b class="k">순서 다시 듣기:</b> "Apps Script를 웹 앱으로 배포하는 순서를 하나씩 알려 줘"라고 하면 단계별로 설명해 줍니다.</li>
+      <li><b class="k">권한은 직접:</b> 액세스 승인과 허용은 내 계정의 권한을 주는 일이라 어떤 AI에게도 맡기지 말고 직접 누르세요.</li>
     </ul>
   </div>
 </section>
@@ -838,14 +903,16 @@ footer{text-align:center;color:var(--ink3);font-size:14.5px;padding:40px 20px 60
     <tr><th>0_사용안내</th><td>시트 사용법과 샘플 지우기 체크박스</td></tr>
     <tr><th>1_대시보드</th><td>학생별 기록 완성도 자동 집계 (입력하지 않음)</td></tr>
     <tr><th>2_학생명렬표</th><td>학번·성명 등. T-ong 명렬표가 자동으로 채움</td></tr>
-    <tr><th>3_창체_행특</th><td>자율·동아리·진로 메모와 행특 관찰 메모. T-ong 기록 일부가 덧붙고, 선생님이 직접 정리</td></tr>
-    <tr><th>4_대입상담</th><td>진학상담 기록. neis-help ③과 함께 씀</td></tr>
+    <tr><th>3_창체_행특</th><td>자율·동아리·진로 메모와 행특 관찰 메모. T-ong 기록 일부가 덧붙고, 선생님이 직접 정리. 🤖 칸은 시트 =AI 함수로 행특 초안</td></tr>
+    <tr><th>4_대입상담</th><td>진학상담 기록. neis-help ③과 함께 씀. 🤖 칸은 시트 =AI 함수로 상담 요약</td></tr>
     <tr><th>5_상담기록</th><td>학생·학부모 상담 기록. 시트에서 직접 입력</td></tr>
     <tr><th>6_수업관찰_기록<br><small>(수업 관찰 기록)</small></th><td>T-ong 수업관찰과 교과 세특 메모</td></tr>
     <tr><th>7_AI세특_작성</th><td>neis-help ④에서 만든 세특 초안과 바이트 수</td></tr>
     <tr><th>8_출결_칭찬_기록</th><td>T-ong 출결·칭찬·1인1역·메모. 처음 보낼 때 자동 생성</td></tr>
     <tr><th>9_교무수첩_시간표_동기화</th><td>시간표와 학교 설정. 기기 간 공유용</td></tr>
+    <tr><th>_스킬지침</th><td>생기부 작성 지침(B열)과 =AI 함수가 쓰는 짧은 프롬프트(D열). D열 문구를 고치면 AI 결과가 바뀜</td></tr>
   </table>
+  <div class="box info"><b class="h">🤖 AI 초안 칸은 시트 기본 =AI 함수를 씁니다</b><p>3_창체_행특 H열과 4_대입상담 M열에는 <code>=AI('_스킬지침'!$D$5, C5:G5)</code>처럼 <b>프롬프트 칸</b>과 <b>참조 칸</b>을 지정한 구글 시트 기본 <code>=AI</code> 함수가 들어 있습니다. 메모를 채운 뒤 🤖 칸을 선택하고 <b>[생성 및 삽입]</b>을 누르면 초안이 생기고, 메모를 고친 뒤에는 <b>[새로고침 및 삽입]</b>을 누릅니다. API 키는 필요 없지만 Google AI Pro 같은 지원 요금제가 있어야 하고, 한 번에 350칸까지 만들어집니다. 초안은 반드시 사실을 확인하고 고쳐서 나이스에 옮겨 주세요.</p></div>
   <div class="box warn"><b class="h">회색 칸은 지우지 마세요</b><p>회색 칸에는 탭끼리 이어 주는 수식이 들어 있습니다. 지우면 대시보드와 neis-help 불러오기가 틀어질 수 있습니다. 실수로 지웠다면 구글 시트의 <b>파일 → 버전 기록</b>에서 되돌릴 수 있습니다.</p></div>
 </section>
 
